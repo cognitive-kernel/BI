@@ -3,9 +3,9 @@
   "name": "bf36d3ea82eeefaf0244",
   "position": {
     "x": 115,
-    "y": 300,
+    "y": 290,
     "z": 17000,
-    "height": 690,
+    "height": 700,
     "width": 560,
     "tabOrder": 17000
   },
@@ -107,18 +107,13 @@
         "sort": [
           {
             "field": {
-              "Aggregation": {
+              "Column": {
                 "Expression": {
-                  "Column": {
-                    "Expression": {
-                      "SourceRef": {
-                        "Entity": "Target"
-                      }
-                    },
-                    "Property": "Sale_M"
+                  "SourceRef": {
+                    "Entity": "Target"
                   }
                 },
-                "Function": 0
+                "Property": "Seller_Name"
               }
             },
             "direction": "Ascending"
@@ -155,9 +150,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 1,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#0B1F3A'"
                     }
                   }
                 }
@@ -201,9 +195,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 1,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#0B1F3A'"
                     }
                   }
                 }
@@ -213,9 +206,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 1,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#344054'"
                     }
                   }
                 }
@@ -596,7 +588,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -604,9 +596,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 1,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -615,7 +606,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "18D"
                 }
               }
             }
@@ -628,7 +619,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -650,9 +641,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "ThemeDataColor": {
-                      "ColorId": 1,
-                      "Percent": 0
+                    "Literal": {
+                      "Value": "'#000000'"
                     }
                   }
                 }
@@ -661,7 +651,7 @@
             "transparency": {
               "expr": {
                 "Literal": {
-                  "Value": "70L"
+                  "Value": "78L"
                 }
               }
             },
@@ -675,7 +665,7 @@
             "shadowBlur": {
               "expr": {
                 "Literal": {
-                  "Value": "20L"
+                  "Value": "18L"
                 }
               }
             },
@@ -702,7 +692,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -710,6 +700,17 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
                 }
               }
             }
