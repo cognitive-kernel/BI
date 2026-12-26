@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "فروش",
   "name": "Bookmark9239ad5e6d3a924a4daa",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "afbfcc969c488f0ec561",
       "44614f6e81a037d8c325",
