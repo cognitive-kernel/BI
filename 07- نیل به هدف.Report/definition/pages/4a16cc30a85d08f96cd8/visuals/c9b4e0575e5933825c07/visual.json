@@ -303,13 +303,6 @@
                   "Value": "3D"
                 }
               }
-            },
-            "shadowTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "78D"
-                }
-              }
             }
           }
         }
