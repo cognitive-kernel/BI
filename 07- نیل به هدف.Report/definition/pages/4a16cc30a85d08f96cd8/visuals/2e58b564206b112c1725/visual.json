@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "2e58b564206b112c1725",
   "position": {
-    "x": 1437.7659574468084,
-    "y": 812.23404255319144,
+    "x": 1425,
+    "y": 300,
     "z": 22000,
-    "height": 119.68085106382978,
-    "width": 419.68085106382978,
-    "tabOrder": 35001
+    "height": 690,
+    "width": 650,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "tableEx",
@@ -15,6 +15,21 @@
       "queryState": {
         "Values": {
           "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target"
+                    }
+                  },
+                  "Property": "Seller_Name"
+                }
+              },
+              "queryRef": "Target.Seller_Name",
+              "nativeQueryRef": "Seller_Name",
+              "displayName": "فروشنده"
+            },
             {
               "field": {
                 "Aggregation": {
@@ -120,7 +135,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "18D"
+                  "Value": "15D"
                 }
               }
             },
@@ -166,7 +181,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "23D"
+                  "Value": "18D"
                 }
               }
             },
