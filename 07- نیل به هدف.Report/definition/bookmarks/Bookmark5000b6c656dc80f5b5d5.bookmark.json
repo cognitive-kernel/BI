@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "ALL",
   "name": "Bookmark5000b6c656dc80f5b5d5",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "002fa8c28ec7d8dd1814",
       "3478612d5524187ea192",
