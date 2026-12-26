@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "تعداد مشتری",
   "name": "Bookmark031ec9b84a09fd391044",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "0948aa952b292bde6bbd",
       "c401504e12440dee5630",
