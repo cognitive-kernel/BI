@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "منو باز جزئیات",
   "name": "Bookmark60237ba370b0d3643b76",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "58c0ced304ad05037a52",
       "efe8f663c960ba0b55a6",
