@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "میانگین ویزیت",
   "name": "Bookmark79214320e353432c4236",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "d5011f1048e0100c552e",
       "c6a3343e2b97c5926914",
