@@ -69,7 +69,7 @@ def page_filter(include_project):
             "Values": [[{"Literal": {"Value": "'جلال کاویانی'"}}]],
         }
     }
-    condition = {"In": in_expression} if include_project else {"Not": {"Expression": in_expression}}
+    condition = in_expression if include_project else {"Not": {"Expression": in_expression}}
     return [{
         "name": "FilterSalesAudience_" + ("Project" if include_project else "Store"),
         "expression": {
