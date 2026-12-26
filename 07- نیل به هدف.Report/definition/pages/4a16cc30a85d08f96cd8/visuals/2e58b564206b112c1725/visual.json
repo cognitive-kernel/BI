@@ -23,6 +23,21 @@
                       "Entity": "Target"
                     }
                   },
+                  "Property": "logo-f"
+                }
+              },
+              "queryRef": "Target.logo-f",
+              "nativeQueryRef": " ",
+              "displayName": " "
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target"
+                    }
+                  },
                   "Property": "Seller_Name"
                 }
               },
@@ -464,6 +479,20 @@
           "selector": {
             "metadata": "Target.Neil2"
           }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Target.logo-f"
+          }
         }
       ],
       "columnFormatting": [
@@ -571,6 +600,62 @@
               "expr": {
                 "Literal": {
                   "Value": "'Center'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Target.Neil2"
+          }
+        },
+        {
+          "properties": {
+            "dataBars": {
+              "positiveColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#2563EB'"
+                      }
+                    }
+                  }
+                }
+              },
+              "negativeColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#DC6B6B'"
+                      }
+                    }
+                  }
+                }
+              },
+              "axisColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#D0D5DD'"
+                      }
+                    }
+                  }
+                }
+              },
+              "reverseDirection": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "hideText": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
                 }
               }
             }
