@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "منو بسته اصلی",
   "name": "Bookmarke74166a9301e53580451",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "92488215c2075031c4e2",
       "ea8f1fd59e5c58d980c3",
