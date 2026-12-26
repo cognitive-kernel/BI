@@ -757,13 +757,6 @@
                   "Value": "2D"
                 }
               }
-            },
-            "shadowTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "75D"
-                }
-              }
             }
           }
         }
