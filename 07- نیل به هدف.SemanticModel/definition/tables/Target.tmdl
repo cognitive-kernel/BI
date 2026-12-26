@@ -1,0 +1,253 @@
+table Target
+	lineageTag: d68eb08b-1c8e-4232-a5a8-ea6220b46d6e
+
+	measure 'Target neil' = sum(Target[Sale])/sum(Target[Target])
+		formatString: 0\ %;0-\ %;0\ %
+		lineageTag: e491ef77-f5be-4fee-a3be-fc126adb4af5
+
+	measure 'Target neil to day' = sum(Target[Sale]) / sum(Target[Target_today])
+		formatString: 0\ %;0-\ %;0\ %
+		lineageTag: 3259bca9-5f38-44c1-a80c-98002ff79872
+
+	measure Neil2 = SUM(Target[Sale])/sum(Target[Target])
+		formatString: 0%;-0%;0%
+		lineageTag: 5c346c96-1bc6-429f-b97c-00522c398471
+
+	column Seller_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: b9609fc0-58e9-45f0-ab35-70c3883b4de0
+		summarizeBy: none
+		sourceColumn: Seller_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Seller_Name
+		dataType: string
+		lineageTag: 4cba45da-1a2d-43e1-8891-61c21fa0c3f8
+		summarizeBy: none
+		sourceColumn: Seller_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Target
+		dataType: int64
+		formatString: #,0
+		lineageTag: acd985a2-f1fa-4115-99e7-3f6e24eb7cbb
+		summarizeBy: sum
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f2c44015-ed01-43af-b05d-0b1f9121efb6
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: de04ca39-4817-4dfe-b2d2-567963949ea1
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year_Month
+		dataType: string
+		lineageTag: 48738153-6b25-46c1-a38f-647442c3a6f4
+		summarizeBy: none
+		sourceColumn: Year_Month
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sale = ```
+			
+			VAR _Seller = Target[Seller_ID_BK]
+			VAR _YM     = Target[Y-M]
+			RETURN
+			CALCULATE(
+			    SUM ( 'sale Fact_Invoice'[Total_price] ),
+			    FILTER(
+			        ALL ( 'sale Fact_Invoice' ),
+			        'sale Fact_Invoice'[Seller_ID] = _Seller
+			            && 'sale Fact_Invoice'[Shamsi 2] = _YM
+			            && NOT ( 'sale Fact_Invoice'[Invoice_Status] IN { 1, 6 } )
+			    )
+			)
+			
+			```
+		lineageTag: 91a4d29f-eb31-4846-9f19-fc9c5901751d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Neil = SUM(Target[Sale])/sum(Target[Target])
+		formatString: 0\ %;0-\ %;0\ %
+		lineageTag: 1f0ec072-adf9-4276-be66-c963cf21ceed
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Targe_M = Target[Target]/1000000
+		formatString: #,0
+		lineageTag: ab13215c-1779-4f48-9698-56ea504574d4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column Sale_M = Target[Sale]/1000000
+		formatString: #,0
+		lineageTag: 290e836a-08a6-438b-801f-bee5c4281850
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column Max_Shamsi_Day = ```
+			
+			VAR _YM = Target[Y-M]
+			RETURN
+			CALCULATE (
+			    MAX ( 'sale Fact_Invoice'[shamsi] ),
+			    FILTER (
+			        ALL ( 'sale Fact_Invoice' ),
+			        'sale Fact_Invoice'[Shamsi 2] = _YM
+			    )
+			)
+			
+			```
+		lineageTag: 7826c020-cde9-485b-acdd-7555bd86e45a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Days_In_Month = SWITCH( Target[Month], "01", 31, "02", 31, "03", 31, "04", 31, "05", 31, "06", 31, "07", 30, "08", 30, "09", 30, "10", 30, "11", 30, "12", 29)
+		formatString: 0
+		lineageTag: d64f3741-318f-4f0f-8826-2f53a8b550af
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column DAY_Pass = right(Target[Max_Shamsi_Day],2)
+		dataType: int64
+		formatString: 0
+		lineageTag: ae24edd6-a759-4a39-88b0-b005cc590785
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_day_pass = Target[Target]/Target[Days_In_Month]
+		formatString: #,0
+		lineageTag: 9b576175-a61f-442b-9790-a2cf59883502
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column Target_today = Target[target_day_pass]*Target[DAY_Pass]
+		formatString: #,0
+		lineageTag: 1cbb20e1-0834-4f65-bc25-b7f3a1b1c251
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column Neil_today = Target[Sale]/Target[Target_today]
+		formatString: #,0\ %;#,0-\ %;#,0\ %
+		lineageTag: 218b1397-15c1-49de-8880-55de5c7af42d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Y-M =
+			Target[Year]&"/"&
+			if(Target[Month]="1","01",Target[Month])
+		lineageTag: 70ec5788-b11a-4fd0-b66d-af89b2ae89b3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank = rankx(FILTER(Target,Target[Y-M]=EARLIER(Target[Y-M])),Target[Sale_M])
+		formatString: 0
+		lineageTag: d4d083a1-e75b-4182-8676-9ec84e789b5c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column logo-f = RELATED(Target_pic[Logo])
+		lineageTag: f9e0b612-cc5f-4687-ad69-24279b939e5d
+		dataCategory: ImageUrl
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column7
+		dataType: string
+		lineageTag: 2c00c9a9-f2a8-4be8-befc-55c1bbd81365
+		summarizeBy: none
+		sourceColumn: Column7
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column8
+		dataType: string
+		lineageTag: 821fdffd-5277-496f-8ad9-5c7388895d40
+		summarizeBy: none
+		sourceColumn: Column8
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column9
+		dataType: string
+		lineageTag: dd89e354-e0b2-41ca-9e03-f7bd6487e5f2
+		summarizeBy: none
+		sourceColumn: Column9
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column10
+		dataType: string
+		lineageTag: 6badf075-55e6-4f73-9c74-081764d05811
+		summarizeBy: none
+		sourceColumn: Column10
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column11
+		dataType: string
+		lineageTag: 694a8c4d-e5ed-4ac4-b2e2-613965b4e1ae
+		summarizeBy: none
+		sourceColumn: Column11
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Target = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("\\192.168.1.76\Share\Target.xlsx"), null, true),
+				    Target_Sheet = Source{[Item="Target",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Target_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Seller_ID_BK", Int64.Type}, {"Seller_Name", type text}, {"Target", Int64.Type}, {"Year", Int64.Type}, {"Month", type text}, {"Year_Month", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

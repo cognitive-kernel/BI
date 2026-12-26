@@ -1,0 +1,70 @@
+table Last_ETL_Date
+	lineageTag: c868ed28-6e20-49d3-b7b8-3972cb0af70f
+
+	column ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 36d3d8c2-f7be-4ce4-9a3b-dd5aa721c740
+		summarizeBy: count
+		sourceColumn: ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ETL_Name
+		dataType: string
+		lineageTag: 6e84e5ec-2763-4d7b-98d1-7fd5aa0fd618
+		summarizeBy: none
+		sourceColumn: ETL_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Last_Date
+		dataType: dateTime
+		formatString: yyyy"-"mm"-"dd"T"hh":"nn":"ss
+		lineageTag: 5f159482-eb66-4bea-bfe9-f9e809ab9df8
+		summarizeBy: none
+		sourceColumn: Last_Date
+
+		variation Variation
+			isDefault
+			relationship: 3ea52948-1f93-4d02-beb2-ccbb980e4f50
+			defaultHierarchy: LocalDateTable_5076071f-a2ad-46d7-b43e-10f03ba4d854.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'last date' =
+			
+			var a = Last_ETL_Date[Last_Date].[Date]
+			return
+			LOOKUPVALUE('sale Dim_Date'[Jalali_1],'sale Dim_Date'[Miladi1],a)
+		lineageTag: a5737228-7ba9-4eaf-8338-a6c6699d63b2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column time = Last_ETL_Date[Last_Date]
+		formatString: hh:nn
+		lineageTag: d2f67c62-7877-454a-a636-968477e2996d
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition Last_ETL_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(".", "DWH"),
+				    dbo_Last_ETL_Date = Source{[Schema="dbo",Item="Last_ETL_Date"]}[Data]
+				in
+				    dbo_Last_ETL_Date
+
+	annotation PBI_ResultType = Table
+

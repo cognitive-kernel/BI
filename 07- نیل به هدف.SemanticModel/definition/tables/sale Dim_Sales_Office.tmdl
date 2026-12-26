@@ -1,0 +1,49 @@
+table 'sale Dim_Sales_Office'
+	lineageTag: d6378734-39a6-4394-a984-e78673a8536b
+
+	column Sales_Office_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: dc2df990-76bc-4706-b96a-9d773540c6e2
+		summarizeBy: sum
+		sourceColumn: Sales_Office_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Office_Name
+		dataType: string
+		lineageTag: 1d4d4d6d-b1a2-456e-80cc-5299363a2698
+		summarizeBy: none
+		sourceColumn: Sales_Office_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Corporation_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e3e58e8-dde4-4923-8bf7-086241c4d389
+		summarizeBy: count
+		sourceColumn: Corporation_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Application_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fc474ff-f889-482e-9bb7-4b7810d88ac7
+		summarizeBy: count
+		sourceColumn: Application_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'sale Dim_Sales_Office' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(".", "DWH"),
+				    sale_Dim_Sales_Office = Source{[Schema="sale",Item="Dim_Sales_Office"]}[Data]
+				in
+				    sale_Dim_Sales_Office
+
+	annotation PBI_ResultType = Table
+
