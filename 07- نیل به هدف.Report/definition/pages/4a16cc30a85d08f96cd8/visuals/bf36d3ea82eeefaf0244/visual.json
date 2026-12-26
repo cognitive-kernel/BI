@@ -5,8 +5,8 @@
     "x": 245.7446808510638,
     "y": 327.12765957446805,
     "z": 17000,
-    "height": 119.68085106382978,
-    "width": 419.68085106382978,
+    "height": 605,
+    "width": 760,
     "tabOrder": 17000
   },
   "visual": {
@@ -15,6 +15,21 @@
       "queryState": {
         "Values": {
           "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target"
+                    }
+                  },
+                  "Property": "Seller_Name"
+                }
+              },
+              "queryRef": "Target.Seller_Name",
+              "nativeQueryRef": "Seller_Name",
+              "displayName": "فروشنده"
+            },
             {
               "field": {
                 "Aggregation": {
@@ -869,28 +884,32 @@
           "Where": [
             {
               "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "t"
+                              }
+                            },
+                            "Property": "Seller_Name"
                           }
-                        },
-                        "Property": "Seller_Name"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'سبا ایمانی'"
                         }
-                      }
-                    ]
-                  ]
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'جلال کاویانی'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
                 }
               }
             }
