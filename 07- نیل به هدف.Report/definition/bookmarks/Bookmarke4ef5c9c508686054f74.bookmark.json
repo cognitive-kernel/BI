@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "میزان فروش",
   "name": "Bookmarke4ef5c9c508686054f74",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "afbfcc969c488f0ec561",
       "b961f7a243d4d3f8d443",
