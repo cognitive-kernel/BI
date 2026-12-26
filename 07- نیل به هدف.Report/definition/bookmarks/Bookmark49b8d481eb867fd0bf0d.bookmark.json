@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "سطر به تعداد",
   "name": "Bookmark49b8d481eb867fd0bf0d",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "44614f6e81a037d8c325",
       "6079e9ec50a48ef7d726",
