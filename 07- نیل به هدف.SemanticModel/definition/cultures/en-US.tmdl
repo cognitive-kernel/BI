@@ -1,0 +1,858 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "bi_goodssale_representative.year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "BI GoodsSale_Representative",
+			          "ConceptualProperty": "Year"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "bi_goodssale_representative.dealer_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "BI GoodsSale_Representative",
+			          "ConceptualProperty": "Dealer name"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "bi_goodssale_representative.goodsname": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "BI GoodsSale_Representative",
+			          "ConceptualProperty": "GoodsName"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "bi_goodssale_representative.gradetitle": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "BI GoodsSale_Representative",
+			          "ConceptualProperty": "GradeTitle"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "dim_month.month_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dim month",
+			          "ConceptualProperty": "Month name"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasures.total_blank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "Total Blank"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasures.total_mr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "Total MR"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasures.total_dollar": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "Total Dollar"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasures.total_euro": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "Total Euro"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_dim_date.j_month_text": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Date",
+			          "ConceptualProperty": "J_Month_Text"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ماه": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_date.jyear": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Date",
+			          "ConceptualProperty": "jyear"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "سال": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.total_price_mr_nb": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Total_Price_MR_NB"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "میلیون ریال": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.total_discount_mr_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Total_Discount_MR_B"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "میلیون ریال": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.count_invoice_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Count_Invoice_B"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تعداد فاکتور": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.count_invoice_item_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Count_Invoice_Item_B"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasure.ratio_item_invoice": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Ratio_ITem_invoice"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "نسبت سطر به تعداد فاکتور": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.count_day_without_buy": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "count day without buy"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasure.average_visit_perday": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Average_Visit_Perday"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.invoice_item_id": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Invoice_Item_ID"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.dc_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "DC_Name"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.invoice_qty": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Invoice_QTY"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.total_qty": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Total_Qty"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "مقدار و": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_product.product_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Product_Name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "محصول": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.avrg_totalprice": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_TotalPrice"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "خط میانگین سال جاری": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.avrg_retprice": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_RetPrice"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "خط میانگین سال جاری": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.avrg_discount": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_Discount"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasure.avrg_cntinvoice": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_CNTInvoice"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "خط میانگین سال جاری": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.avrg_cntinvoiceitem": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_CNTInvoiceItem"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "خط میانگین سال جاری": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_seller.seller_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Seller",
+			          "ConceptualProperty": "Seller_Name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "فروشنده": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_fact_invoice.shamsi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Shamsi"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تاریخ": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_fact_invoice.product_unit": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Product_Unit"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.major_unit": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Major_Unit"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "واحد راهکاران": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_customer.full_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Customer",
+			          "ConceptualProperty": "Full_Name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "نام مشتری": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.avrg_qty": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Avrg_QTY"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_dim_product.hierarch2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Hierarch2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "گروه کالا سطح2": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_product.hierarch1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Hierarch1"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "گروه کالا سطح1": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_product.main_unit": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Main_Unit"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_dim_product.hierarch3": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Hierarch3"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "گروه کالا سطح3": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_product.hierarch4": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Hierarch4"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "گروه کالا سطح4": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasures.total_milioni_nb": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "total_milioni_NB"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "mymeasure.total_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Total_price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ریال": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasures.total_milioni": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "MyMeasures",
+			          "ConceptualProperty": "total_milioni"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "sale_fact_invoice.final_unit": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Final Unit"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "واحد": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_fact_invoice.invoice_number": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Fact_Invoice",
+			          "ConceptualProperty": "Invoice_Number"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "شماره فاکتور": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "sale_dim_product.product_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "sale Dim_Product",
+			          "ConceptualProperty": "Product_Code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "کد محصول": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target.neil": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target",
+			          "ConceptualProperty": "Neil"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تحقق": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target.target_neil_to_day": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target",
+			          "ConceptualProperty": "Target neil to day"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تحقق روز": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "تحقق تا روز": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target.target_neil": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target",
+			          "ConceptualProperty": "Target neil"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تحقق هدف": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.total_price_mr_nbb": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "Total_Price_MR_NBb"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "میلیون ریال": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "mymeasure.net_finalqty_b": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "mymeasure",
+			          "ConceptualProperty": "NET_FinalQTY_B"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "میزان خالص فروش": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "target_pic.logo": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target_pic",
+			          "ConceptualProperty": "Logo"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "target.logof": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target",
+			          "ConceptualProperty": "logo-f"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "target.neil2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Target",
+			          "ConceptualProperty": "Neil2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "تحقق": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

@@ -1,0 +1,100 @@
+table 'sale Dim_DC'
+	lineageTag: 483601dd-c51a-44b7-aac7-5103469b4389
+
+	column DC_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: d6f526ec-8c1c-4c7c-915f-b87245a50e2a
+		summarizeBy: none
+		sourceColumn: DC_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Application_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: d917c8fe-b2ab-44ce-a8e4-5e5ddd8f817b
+		summarizeBy: none
+		sourceColumn: Application_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Corporation_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: f98f3e53-4640-497b-b2ae-c2de1e56f516
+		summarizeBy: none
+		sourceColumn: Corporation_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dc_Name
+		dataType: string
+		lineageTag: 36edee1a-4b9e-4172-9024-3cae14abc197
+		summarizeBy: none
+		sourceColumn: Dc_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dc_Code
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b8bb3d8-f14d-41c6-9f5c-ac6a905be4e7
+		summarizeBy: none
+		sourceColumn: Dc_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dc_Status
+		dataType: string
+		lineageTag: 4a35f34f-2f13-4ccc-b2bb-31d0529b7a78
+		summarizeBy: none
+		sourceColumn: Dc_Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ac72e1f-c6fc-498f-aad6-178212d2bfe6
+		summarizeBy: none
+		sourceColumn: Company_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_Name
+		dataType: string
+		lineageTag: a131be24-a1ab-4e70-a9e0-3bf41ceee2f0
+		summarizeBy: none
+		sourceColumn: Company_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Active_SCD
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2db0c08d-729d-46db-9ca1-ad5d5c388672
+		summarizeBy: none
+		sourceColumn: Is_Active_SCD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sale_Organization_Name
+		dataType: string
+		lineageTag: 84ecd458-c785-46d3-883f-a26908b0dedf
+		summarizeBy: none
+		sourceColumn: Sale_Organization_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'sale Dim_DC' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(".", "DWH"),
+				    sale_Dim_DC = Source{[Schema="sale",Item="Dim_DC"]}[Data]
+				in
+				    sale_Dim_DC
+
+	annotation PBI_ResultType = Table
+

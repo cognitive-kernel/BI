@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "displayName": "پورسانت به فروش",
+  "name": "Bookmark0d97bff33b626bc54ade",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "d5011f1048e0100c552e",
+      "afbfcc969c488f0ec561",
+      "b961f7a243d4d3f8d443",
+      "dbfa774b22ea12ae5c21",
+      "0948aa952b292bde6bbd",
+      "c401504e12440dee5630",
+      "357c08a968a54e0c2bab",
+      "6079e9ec50a48ef7d726",
+      "c6a3343e2b97c5926914"
+    ]
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "ReportSection",
+    "sections": {
+      "ReportSection": {
+        "visualContainers": {}
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "visible": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

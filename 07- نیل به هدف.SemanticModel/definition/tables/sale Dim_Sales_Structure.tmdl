@@ -1,0 +1,126 @@
+table 'sale Dim_Sales_Structure'
+	lineageTag: a821d290-5cfc-4c50-91ea-083cb372e158
+
+	column Sales_Area_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: b3668705-6d14-46fb-907c-9be160b48e2a
+		summarizeBy: none
+		sourceColumn: Sales_Area_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Organization_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: 10991b51-f4c3-4796-838b-dd8fa4674a9f
+		summarizeBy: none
+		sourceColumn: Sales_Organization_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Channel_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: 4859c212-c89b-4788-836a-2e70ff543913
+		summarizeBy: none
+		sourceColumn: Sales_Channel_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Division_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f394835-c728-4c1a-9435-a87af66e0fe1
+		summarizeBy: none
+		sourceColumn: Division_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Area_Name
+		dataType: string
+		lineageTag: 43156e6b-444c-4aab-b288-b082165db8a8
+		summarizeBy: none
+		sourceColumn: Sales_Area_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Organization_Name
+		dataType: string
+		lineageTag: 8bd791fa-cb0c-4fd6-b0fa-038c4deb40d0
+		summarizeBy: none
+		sourceColumn: Organization_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_Channel_Name
+		dataType: string
+		lineageTag: 0b0751b0-a6b7-4f0c-8a6e-d853aef1037f
+		summarizeBy: none
+		sourceColumn: Sales_Channel_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Division_Name
+		dataType: string
+		lineageTag: fa890c48-bf25-40b8-a48c-997c5be75261
+		summarizeBy: none
+		sourceColumn: Division_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 73d9a3fd-eb28-474e-88ba-93f1ee027047
+		summarizeBy: none
+		sourceColumn: Company_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_Name
+		dataType: string
+		lineageTag: 0177628f-aaac-43ee-95fe-f48e10eb5e6a
+		summarizeBy: none
+		sourceColumn: Company_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Active_SCD
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 09c54efb-294d-478e-87be-0bd79f7e398b
+		summarizeBy: none
+		sourceColumn: Is_Active_SCD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Corporation_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: ecf59c70-56c9-4825-bbf9-03030c635493
+		summarizeBy: none
+		sourceColumn: Corporation_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Application_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: be58aca9-b37a-462e-9c3d-be5fb9299237
+		summarizeBy: none
+		sourceColumn: Application_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'sale Dim_Sales_Structure' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(".", "DWH"),
+				    sale_Dim_Sales_Structure = Source{[Schema="sale",Item="Dim_Sales_Structure"]}[Data]
+				in
+				    sale_Dim_Sales_Structure
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,282 @@
+table Dim_Product_Part
+	lineageTag: c304acda-a328-42cd-8c6f-9da8a1c889d6
+
+	column Product_ID_BK
+		dataType: int64
+		formatString: 0
+		lineageTag: ff815c04-6969-4c3b-86d8-a06a40c8463a
+		summarizeBy: sum
+		sourceColumn: Product_ID_BK
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: 8bdf86bd-f5d7-4126-92f6-8be971b900c5
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Code
+		dataType: string
+		lineageTag: ca7520d8-108b-491d-8c67-6626f7fa7ae4
+		summarizeBy: none
+		sourceColumn: Product_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Type
+		dataType: string
+		lineageTag: 9d981456-ece0-4043-a0d1-c05202a0e998
+		summarizeBy: none
+		sourceColumn: Product_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Unit
+		dataType: string
+		lineageTag: a012c77a-84fc-4353-82e3-91ac19a303af
+		summarizeBy: none
+		sourceColumn: Product_Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dimension
+		dataType: int64
+		formatString: 0
+		lineageTag: fae7f2a8-4ade-4908-8409-5130e0ba87c4
+		summarizeBy: sum
+		sourceColumn: Dimension
+
+		annotation SummarizationSetBy = Automatic
+
+	column Creation_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9794d62-841d-4b81-808c-0c3fed23e376
+		summarizeBy: none
+		sourceColumn: Creation_Date
+
+		variation Variation
+			isDefault
+			relationship: 222f329a-12b8-4f06-b0e4-22888f519957
+			defaultHierarchy: LocalDateTable_4de76ca2-5e9d-48bc-84f9-e7da029f648a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category_Name
+		dataType: string
+		lineageTag: eb17dc6a-4f97-417e-a72c-51840afee35a
+		summarizeBy: none
+		sourceColumn: Category_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group_Name
+		dataType: string
+		lineageTag: 05fbbabf-ec57-4dc2-bfa1-01a9ea1ded67
+		summarizeBy: none
+		sourceColumn: Group_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hierarch1
+		dataType: string
+		lineageTag: ead8ee75-4e0f-4d68-b1eb-8435cfa056b0
+		summarizeBy: none
+		sourceColumn: Hierarch1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hierarch2
+		dataType: string
+		lineageTag: 6d812576-55ec-48dd-a051-de524cd1a755
+		summarizeBy: none
+		sourceColumn: Hierarch2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hierarch3
+		dataType: string
+		lineageTag: 173ae744-61ff-4d0d-8dc8-4f05bc64dbbe
+		summarizeBy: none
+		sourceColumn: Hierarch3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hierarch4
+		dataType: string
+		lineageTag: 20bf7f50-7bc6-4f69-96b2-d0f074c6bfc2
+		summarizeBy: none
+		sourceColumn: Hierarch4
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 94b6165a-6138-4427-aba7-1d54d0d8e526
+		summarizeBy: count
+		sourceColumn: Company_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company_Name
+		dataType: string
+		lineageTag: 3fcd1e5f-9627-425d-893b-ee29b53c5c6a
+		summarizeBy: none
+		sourceColumn: Company_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Corporation_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 67eb7d92-c437-4017-a3cc-5d5066bc5586
+		summarizeBy: count
+		sourceColumn: Corporation_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Active_SCD
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 911eba08-b7f1-4244-b2b5-50ab89daa924
+		summarizeBy: none
+		sourceColumn: Is_Active_SCD
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Nature_Code
+		dataType: int64
+		formatString: 0
+		lineageTag: cc22f71a-3aeb-4175-b58a-0bedb58f08cb
+		summarizeBy: count
+		sourceColumn: Product_Nature_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Nature_Name
+		dataType: string
+		lineageTag: 176b3c68-5c56-4f5d-8aa4-b3c90ab567bc
+		summarizeBy: none
+		sourceColumn: Product_Nature_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Part_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 38f57b8b-9e29-4ff1-aec6-1517dc4e0e49
+		summarizeBy: count
+		sourceColumn: Part_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Part_Nature
+		dataType: string
+		lineageTag: c0f9d229-72cb-4f58-8277-fbfb0a9e69dd
+		summarizeBy: none
+		sourceColumn: Part_Nature
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Major_Unit
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c6e38121-4c8e-420a-9a42-a3cd7f8e928e
+		summarizeBy: none
+		sourceColumn: Is_Major_Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Part_Major_Unit_Ratio
+		dataType: double
+		lineageTag: 7a73422c-5bc6-4680-b93c-2835a1bed703
+		summarizeBy: sum
+		sourceColumn: Part_Major_Unit_Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column biggest_part_unit_name
+		dataType: string
+		lineageTag: 82608144-c7ba-4fdf-9607-b99c740c9894
+		summarizeBy: none
+		sourceColumn: biggest_part_unit_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column biggest_part_unit_ratio
+		dataType: int64
+		formatString: 0
+		lineageTag: f5bb9c52-6f17-4f52-9467-895bc7408a63
+		summarizeBy: sum
+		sourceColumn: biggest_part_unit_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column smallest_part_unit_name
+		dataType: string
+		lineageTag: 71b3c32c-a4ee-4f06-8498-dd13bdec8dda
+		summarizeBy: none
+		sourceColumn: smallest_part_unit_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column smallest_part_unit_ratio
+		dataType: int64
+		formatString: 0
+		lineageTag: bec45640-6124-49f6-8267-315213cb7149
+		summarizeBy: sum
+		sourceColumn: smallest_part_unit_ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: a2b1f2ae-2618-4cab-8ecb-3e88c3ad807a
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fee
+		dataType: double
+		lineageTag: b933e520-0913-4f49-99f3-bab7b947c0e0
+		summarizeBy: sum
+		sourceColumn: Fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Start_Date
+		dataType: string
+		lineageTag: 9ec46e36-8302-46a7-97ac-7bea737be7c2
+		summarizeBy: none
+		sourceColumn: Start_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column End_Date
+		dataType: string
+		lineageTag: 2a389704-5fbc-4ac6-89cc-83854a3a5b0a
+		summarizeBy: none
+		sourceColumn: End_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Product_Part = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(".", "DWH"),
+				    dbo_Dim_Product_Part = Source{[Schema="dbo",Item="Dim_Product_Part"]}[Data]
+				in
+				    dbo_Dim_Product_Part
+

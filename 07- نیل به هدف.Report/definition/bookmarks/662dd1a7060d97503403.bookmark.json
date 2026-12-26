@@ -1,0 +1,173 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "displayName": "منو باز بررسی خرید",
+  "name": "662dd1a7060d97503403",
+  "options": {
+    "targetVisualNames": [
+      "10211004339495d91e7b",
+      "4e520063a2b995253765",
+      "279e6fb2b0276b8d2058",
+      "dec3c22c725230e0e133",
+      "3facba4e7db4a0c6b152",
+      "fe23c9ad5a7656392a90",
+      "d0ccb04d266b154e288a",
+      "7139dff28bc08848b610",
+      "d1e6af5130ba4b99308d",
+      "6867553a347bb593e4c8",
+      "a7c7c48d04231cd71da0",
+      "2ce4f6ace0bee405c655",
+      "c92739ed09531b401340",
+      "ee090d686a99015b2539",
+      "5f329793b62b2970e201",
+      "a5dadc0901dac2e2e010",
+      "ad6ea9008524110023d6",
+      "9e9a0f06e2c1b5368a32",
+      "e363f3fceaedb7111380",
+      "216c3dca1d2b1ee63905",
+      "7c8760680b1c6aa039ae",
+      "fbcfbb318a4b2c11880d",
+      "ff3e87e36ace16e8ee25",
+      "e82d79576be8663c5926",
+      "40184364c54b6300dec5",
+      "37f8f9f2e07d8a9330b9",
+      "f7b7dea0cc8670c3c05a",
+      "70f0c6a74a4a287a0e14",
+      "0025892d11e87c5ce138",
+      "87edae852c67913964ed",
+      "9b25b6946215933c8092",
+      "699b7bf023b05e1c9768",
+      "62527df72e106d354644",
+      "a6ce129130b51c037c71",
+      "f49218ca9cac46ac99ee",
+      "8cfe30e07cd8137d61b0",
+      "97f6a680cecd5da766b8",
+      "edc0da91b6847040227c",
+      "2eb1da16590c200118e6",
+      "0c0fdf6d45c82265650d",
+      "23e22aed290a5e2c508c",
+      "81e782020d6db0425074"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "bf46b08e605a761608bb",
+    "filters": {
+      "byExpr": [
+        {
+          "name": "Filter8b585e50a0e666dbb039",
+          "type": "Categorical",
+          "filter": {
+            "Version": 2,
+            "From": [
+              {
+                "Name": "s",
+                "Entity": "sale Fact_Invoice",
+                "Type": 0
+              }
+            ],
+            "Where": [
+              {
+                "Condition": {
+                  "Not": {
+                    "Expression": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "s"
+                                }
+                              },
+                              "Property": "Invoice_Status"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "1L"
+                              }
+                            }
+                          ],
+                          [
+                            {
+                              "Literal": {
+                                "Value": "6L"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "expression": {
+            "Column": {
+              "Expression": {
+                "SourceRef": {
+                  "Entity": "sale Fact_Invoice"
+                }
+              },
+              "Property": "Invoice_Status"
+            }
+          },
+          "howCreated": 1
+        }
+      ]
+    },
+    "sections": {
+      "bf46b08e605a761608bb": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "ff3e87e36ace16e8ee25": {
+            "isHidden": false
+          },
+          "a7c7c48d04231cd71da0": {
+            "isHidden": false
+          },
+          "ee090d686a99015b2539": {
+            "isHidden": false,
+            "children": {
+              "9b25b6946215933c8092": {
+                "isHidden": false
+              }
+            }
+          },
+          "3facba4e7db4a0c6b152": {
+            "isHidden": false
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "visible": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

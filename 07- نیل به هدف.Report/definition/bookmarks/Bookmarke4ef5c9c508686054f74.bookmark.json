@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "displayName": "میزان فروش",
+  "name": "Bookmarke4ef5c9c508686054f74",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "afbfcc969c488f0ec561",
+      "b961f7a243d4d3f8d443",
+      "dbfa774b22ea12ae5c21",
+      "c401504e12440dee5630",
+      "357c08a968a54e0c2bab",
+      "6079e9ec50a48ef7d726",
+      "44614f6e81a037d8c325",
+      "8ef2214827ff9b2abff2",
+      "8ae2f2f611b24d269825"
+    ]
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "ReportSection",
+    "sections": {
+      "ReportSection": {
+        "visualContainers": {},
+        "visualContainerGroups": {
+          "92488215c2075031c4e2": {
+            "isHidden": true
+          },
+          "ea8f1fd59e5c58d980c3": {
+            "isHidden": false
+          },
+          "44614f6e81a037d8c325": {
+            "isHidden": false
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "visible": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
