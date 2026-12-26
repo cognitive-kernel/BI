@@ -1,9 +1,8 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.3.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
   "displayName": "تخفیف",
   "name": "Bookmarkfc7344d5b7da7e3d1395",
   "options": {
-    "applyOnlyToTargetVisuals": true,
     "targetVisualNames": [
       "44614f6e81a037d8c325",
       "6079e9ec50a48ef7d726",
