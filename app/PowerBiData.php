@@ -72,7 +72,7 @@ final class PowerBiData
             throw new RuntimeException('فایل Target.xlsx در مسیر تنظیم‌شده قابل خواندن نیست: ' . ($path ?: '(خالی)'));
         }
 
-        $reader = \\PhpOffice\\PhpSpreadsheet\\IOFactory::createReaderForFile($path);
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($path);
         $reader->setReadDataOnly(true);
         $book = $reader->load($path);
         try {
