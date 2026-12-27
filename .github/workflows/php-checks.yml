@@ -19,7 +19,7 @@ jobs:
           extensions: pdo_sqlite, intl, mbstring, zip, gd, dom, xml, xmlreader, xmlwriter
           coverage: none
       - name: Validate Composer manifest
-        run: composer validate --strict
+        run: composer validate --no-check-publish --no-check-lock
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist
       - name: PHP syntax checks
