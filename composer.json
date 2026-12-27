@@ -6,7 +6,12 @@
     "php": ">=8.1",
     "ext-pdo": "*",
     "ext-pdo_sqlite": "*",
+    "ext-intl": "*",
+    "ext-mbstring": "*",
     "phpoffice/phpspreadsheet": "^2.1"
   },
-  "config": { "sort-packages": true }
+  "config": {
+    "sort-packages": true,
+    "platform-check": true
+  }
 }
