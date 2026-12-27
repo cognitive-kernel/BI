@@ -7,10 +7,6 @@ $totalInvoices = array_sum(array_column($rows, 'invoice_count'));
 $totalCustomers = array_sum(array_column($rows, 'customer_count'));
 $totalItems = array_sum(array_column($rows, 'invoice_item_count'));
 $progress = $totalTarget > 0 ? ($totalSale / $totalTarget) * 100 : 0;
-$rankedRows = $rows;
-usort($rankedRows, static fn($a, $b) => $b['sale'] <=> $a['sale']);
-$rankBySeller = [];
-foreach ($rankedRows as $index => $person) $rankBySeller[(int) $person['seller_id']] = $index + 1;
 layout_header($title);
 ?>
 <section class="hero">
@@ -39,10 +35,10 @@ layout_header($title);
 <article class="seller">
 <div class="seller-head">
 <div class="avatar-wrap">
-<img class="avatar-photo" src="photo.php?rank=<?= e($rankBySeller[(int) $person['seller_id']] ?? 0) ?>" alt="" onerror="this.remove()">
+<img class="avatar-photo" src="photo.php?rank=<?= e($person['rank'] ?? 0) ?>" alt="" onerror="this.remove()">
 <div class="avatar"><?= e(mb_substr($person['seller_name'], 0, 1, 'UTF-8')) ?></div>
 </div>
-<div><h3><?= e($person['seller_name']) ?></h3><small>رتبه فروش: <?= e($rankBySeller[(int) $person['seller_id']] ?? '-') ?> | کد پرسنلی: <?= e($person['seller_id']) ?></small></div>
+<div><h3><?= e($person['seller_name']) ?></h3><small>رتبه فروش: <?= e($person['rank'] ?? '-') ?> | کد پرسنلی: <?= e($person['seller_id']) ?></small></div>
 </div>
 <div class="percent"><?= number_format($person['progress'], 1) ?>٪</div>
 <div class="progress"><i style="width:<?= max(0, min(100, $person['progress'])) ?>%"></i></div>
