@@ -1,1 +1,62 @@
-<?php require __DIR__.'/bootstrap.php';if(file_exists(__DIR__.'/storage/installed.lock'))exit('سامانه قبلاً راه‌اندازی شده است.');$error='';if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();$u=trim($_POST['username']??'admin');$p=$_POST['password']??'';$n=trim($_POST['full_name']??'مدیر سیستم');if(strlen($p)<12)$error='رمز عبور باید حداقل ۱۲ کاراکتر باشد.';elseif(!$u)$error='نام کاربری الزامی است.';else{$st=$pdo->prepare('INSERT INTO users(username,password_hash,full_name) VALUES(?,?,?)');$st->execute([$u,password_hash($p,PASSWORD_DEFAULT),$n]);$id=(int)$pdo->lastInsertId();$q=$pdo->prepare('INSERT OR IGNORE INTO user_page_permissions(user_id,page_key,can_view,can_manage) SELECT ?,page_key,1,1 FROM pages');$q->execute([$id]);file_put_contents(__DIR__.'/storage/installed.lock',date(DATE_ATOM));redirect('public/login.php');}}?><!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><link rel="stylesheet" href="public/assets/app.css"><body class="login-bg"><form class="login-card" method="post"><h2>راه‌اندازی اولیه و ساخت مدیر</h2><?php if($error):?><p class="error"><?=e($error)?></p><?php endif?><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><label>نام کامل</label><input name="full_name" value="مدیر سیستم"><label>نام کاربری</label><input name="username" value="admin"><label>رمز عبور (حداقل ۱۲ کاراکتر)</label><input type="password" name="password" required><button>ساخت مدیر سیستم</button></form></body></html>
+<?php
+declare(strict_types=1);
+require __DIR__ . '/bootstrap.php';
+
+$lockFile = BASE_PATH . '/storage/installed.lock';
+if (is_file($lockFile)) {
+    http_response_code(404);
+    exit('صفحه راه‌اندازی غیرفعال است.');
+}
+
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $username = trim((string) ($_POST['username'] ?? 'admin'));
+    $password = (string) ($_POST['password'] ?? '');
+    $fullName = trim((string) ($_POST['full_name'] ?? 'مدیر سیستم'));
+
+    if ($username === '' || $fullName === '') {
+        $error = 'نام کاربری و نام کامل الزامی است.';
+    } elseif (strlen($password) < 12) {
+        $error = 'رمز عبور باید حداقل ۱۲ کاراکتر باشد.';
+    } elseif ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) {
+        $error = 'کاربر قبلاً ایجاد شده است؛ راه‌اندازی مجدد مجاز نیست.';
+    } else {
+        $pdo->beginTransaction();
+        try {
+            $insert = $pdo->prepare('INSERT INTO users(username,password_hash,full_name,is_admin,is_active) VALUES(?,?,?,?,1)');
+            $insert->execute([$username, password_hash($password, PASSWORD_DEFAULT), $fullName, 1]);
+            $userId = (int) $pdo->lastInsertId();
+
+            $permissions = $pdo->prepare(
+                'INSERT INTO user_page_permissions(user_id,page_key,can_view,can_manage)
+                 SELECT ?, page_key, 1, 1 FROM pages'
+            );
+            $permissions->execute([$userId]);
+            $pdo->commit();
+
+            if (file_put_contents($lockFile, date(DATE_ATOM), LOCK_EX) === false) {
+                throw new RuntimeException('امکان ایجاد فایل قفل نصب وجود ندارد.');
+            }
+            redirect('login.php');
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $error = 'راه‌اندازی انجام نشد: ' . $exception->getMessage();
+        }
+    }
+}
+?>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="assets/app.css"><title>راه‌اندازی سامانه</title></head>
+<body class="login-bg">
+<form class="login-card" method="post">
+<h2>راه‌اندازی اولیه و ساخت مدیر</h2>
+<?php if ($error !== ''): ?><p class="error"><?= e($error) ?></p><?php endif; ?>
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<label>نام کامل</label><input name="full_name" value="مدیر سیستم" required>
+<label>نام کاربری</label><input name="username" value="admin" required>
+<label>رمز عبور (حداقل ۱۲ کاراکتر)</label><input type="password" name="password" minlength="12" required>
+<button type="submit">ساخت مدیر سیستم</button>
+</form>
+</body></html>
