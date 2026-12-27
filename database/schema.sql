@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS user_page_permissions (
  can_manage INTEGER NOT NULL DEFAULT 0 CHECK(can_manage IN (0,1)),
  PRIMARY KEY(user_id,page_key)
 );
+CREATE TABLE IF NOT EXISTS report_config (
+ report_key TEXT PRIMARY KEY CHECK(report_key IN ('store','project')),
+ defaults_seeded INTEGER NOT NULL DEFAULT 0 CHECK(defaults_seeded IN (0,1))
+);
 CREATE TABLE IF NOT EXISTS report_staff (
  report_key TEXT NOT NULL CHECK(report_key IN ('store','project')),
  seller_id INTEGER NOT NULL,
