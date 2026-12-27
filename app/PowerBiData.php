@@ -267,8 +267,21 @@ final class PowerBiData
             );
         }
 
-        $ids = array_map(static fn($person) => (int) $person['seller_id'], $staff);
-        $sales = self::sales($ids, $year, $month);
+        // Power BI ranks Target rows across the full Excel target roster for the selected month,
+        // not only the subset enabled for the current report page.
+        $allPeople = self::excelStaff();
+        $allIds = array_map(static fn($person) => (int) $person['seller_id'], $allPeople);
+        $sales = self::sales($allIds, $year, $month);
+
+        $rankValues = [];
+        foreach ($allIds as $id) $rankValues[] = (float) ($sales[$id]['sale_amount'] ?? 0);
+        $distinctValues = array_values(array_unique($rankValues));
+        rsort($distinctValues, SORT_NUMERIC);
+        $rankBySeller = [];
+        foreach ($allIds as $id) {
+            $value = (float) ($sales[$id]['sale_amount'] ?? 0);
+            $rankBySeller[$id] = array_search($value, $distinctValues, true) + 1;
+        }
 
         $rows = [];
         foreach ($staff as $person) {
@@ -284,6 +297,7 @@ final class PowerBiData
                 'invoice_count' => (int) ($sales[$id]['invoice_count'] ?? 0),
                 'customer_count' => (int) ($sales[$id]['customer_count'] ?? 0),
                 'invoice_item_count' => (int) ($sales[$id]['invoice_item_count'] ?? 0),
+                'rank' => (int) ($rankBySeller[$id] ?? count($allIds) + 1),
             ];
         }
         return $rows;
