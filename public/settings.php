@@ -1,1 +1,158 @@
-<?php require dirname(__DIR__).'/bootstrap.php';$report=($_GET['report']??'store')==='project'?'project':'store';require_page($report.'_settings',true);$year=(int)($_GET['year']??jalali_now()['year']);$month=str_pad((string)($_GET['month']??jalali_now()['month']),2,'0',STR_PAD_LEFT);$message='';$error='';try{$available=PowerBiData::excelStaff();}catch(Throwable $e){$available=[];$error=$e->getMessage();}if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();if(($_POST['action']??'')==='staff'){$ids=array_values(array_unique(array_filter(array_map('intval',$_POST['seller_ids']??[]))));$pdo->beginTransaction();$pdo->prepare('DELETE FROM report_staff WHERE report_key=?')->execute([$report]);$ins=$pdo->prepare('INSERT INTO report_staff(report_key,seller_id,seller_name,sort_order,active) VALUES(?,?,?,?,1)');foreach($ids as $i=>$id)foreach($available as $p)if($p['seller_id']===$id){$ins->execute([$report,$id,$p['seller_name'],$i]);break;}$pdo->commit();$message='پرسنل ذخیره شد.';}elseif(($_POST['action']??'')==='target'){$id=(int)$_POST['seller_id'];$amount=(float)$_POST['target_amount'];if($id>0&&$amount>=0){$q=$pdo->prepare('INSERT INTO report_targets(report_key,seller_id,year,month,target_amount) VALUES(?,?,?,?,?) ON CONFLICT(report_key,seller_id,year,month) DO UPDATE SET target_amount=excluded.target_amount');$q->execute([$report,$id,$year,$month,$amount]);$message='تارگت ذخیره شد.';}}}$q=$pdo->prepare('SELECT seller_id,seller_name FROM report_staff WHERE report_key=? AND active=1 ORDER BY sort_order');$q->execute([$report]);$selected=$q->fetchAll();$ids=array_column($selected,'seller_id');$targets=[];foreach(PowerBiData::targets($year,$month) as $t)$targets[$t['seller_id']]=$t['target'];$q=$pdo->prepare('SELECT seller_id,target_amount FROM report_targets WHERE report_key=? AND year=? AND month=?');$q->execute([$report,$year,$month]);foreach($q->fetchAll() as $t)$targets[$t['seller_id']]=$t['target_amount'];layout_header('تنظیمات گزارش '.($report==='store'?'فروشگاهی':'پروژه‌ای'));?><p class="success"><?=e($message)?></p><?php if($error):?><p class="error"><?=e($error)?></p><?php endif?><section class="chart-panel"><h2>پرسنل این گزارش</h2><form method="post"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="staff"><select name="seller_ids[]" multiple size="12" style="width:100%;padding:12px"><?php foreach($available as $p):?><option value="<?=e($p['seller_id'])?>" <?=in_array($p['seller_id'],$ids)?'selected':''?>><?=e($p['seller_name'])?> (<?=e($p['seller_id'])?>)</option><?php endforeach?></select><p>برای انتخاب چند نفر از Ctrl استفاده کنید.</p><button>ذخیره پرسنل</button></form></section><section class="chart-panel"><h2>تغییر سقف تارگت</h2><form method="post" class="filters"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="target"><label>سال<input name="year" type="number" value="<?=e($year)?>"></label><label>ماه<input name="month" value="<?=e((int)$month)?>"></label><label>پرسنل<select name="seller_id"><?php foreach($selected as $p):?><option value="<?=e($p['seller_id'])?>"><?=e($p['seller_name'])?></option><?php endforeach?></select></label><label>تارگت جدید<input name="target_amount" type="number" min="0" required></label><button>ذخیره</button></form><table><tr><th>پرسنل</th><th>تارگت</th></tr><?php foreach($selected as $p):?><tr><td><?=e($p['seller_name'])?></td><td><?=money_fa((float)($targets[$p['seller_id']]??0))?></td></tr><?php endforeach?></table></section><?php layout_footer();?>
+<?php
+declare(strict_types=1);
+require dirname(__DIR__) . '/bootstrap.php';
+
+$report = ($_GET['report'] ?? 'store') === 'project' ? 'project' : 'store';
+require_page($report . '_settings', true);
+
+$now = jalali_now();
+$year = (int) ($_GET['year'] ?? $now['year']);
+$monthNumber = (int) ($_GET['month'] ?? $now['month']);
+if ($year < 1300 || $year > 1600) $year = $now['year'];
+if ($monthNumber < 1 || $monthNumber > 12) $monthNumber = $now['month'];
+$month = str_pad((string) $monthNumber, 2, '0', STR_PAD_LEFT);
+
+$message = '';
+$error = '';
+try {
+    $available = PowerBiData::excelStaff();
+} catch (Throwable $exception) {
+    $available = [];
+    $error = $exception->getMessage();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $action = (string) ($_POST['action'] ?? '');
+
+    if ($action === 'staff') {
+        if (!$available) {
+            $error = $error ?: 'فهرست پرسنل از فایل Target.xlsx قابل دریافت نیست.';
+        } else {
+            $ids = array_values(array_unique(array_filter(
+                array_map('intval', $_POST['seller_ids'] ?? []),
+                static fn($id) => $id > 0
+            )));
+            $valid = [];
+            foreach ($available as $person) $valid[(int) $person['seller_id']] = $person['seller_name'];
+
+            $pdo->beginTransaction();
+            try {
+                $pdo->prepare('DELETE FROM report_staff WHERE report_key = ?')->execute([$report]);
+                $insert = $pdo->prepare(
+                    'INSERT INTO report_staff(report_key,seller_id,seller_name,sort_order,active)
+                     VALUES(?,?,?,?,1)'
+                );
+                foreach ($ids as $position => $id) {
+                    if (isset($valid[$id])) $insert->execute([$report, $id, $valid[$id], $position]);
+                }
+                $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key,defaults_seeded) VALUES(?,1)')
+                    ->execute([$report]);
+                $pdo->prepare('UPDATE report_config SET defaults_seeded=1 WHERE report_key=?')
+                    ->execute([$report]);
+                $pdo->commit();
+                $message = 'فهرست پرسنل ذخیره شد.';
+            } catch (Throwable $exception) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $error = 'ذخیره پرسنل ناموفق بود: ' . $exception->getMessage();
+            }
+        }
+    } elseif ($action === 'target') {
+        $postedYear = (int) ($_POST['year'] ?? $year);
+        $postedMonth = (int) ($_POST['month'] ?? $monthNumber);
+        $sellerId = (int) ($_POST['seller_id'] ?? 0);
+        $amountRaw = trim((string) ($_POST['target_amount'] ?? ''));
+
+        if ($postedYear < 1300 || $postedYear > 1600 || $postedMonth < 1 || $postedMonth > 12 || $sellerId <= 0 || !is_numeric($amountRaw) || (float) $amountRaw < 0) {
+            $error = 'سال، ماه، پرسنل یا مبلغ تارگت معتبر نیست.';
+        } else {
+            $monthNumber = $postedMonth;
+            $year = $postedYear;
+            $month = str_pad((string) $monthNumber, 2, '0', STR_PAD_LEFT);
+            $check = $pdo->prepare('SELECT 1 FROM report_staff WHERE report_key=? AND seller_id=? AND active=1');
+            $check->execute([$report, $sellerId]);
+            if (!$check->fetchColumn()) {
+                $error = 'پرسنل انتخاب‌شده در این گزارش فعال نیست.';
+            } else {
+                $save = $pdo->prepare(
+                    'INSERT INTO report_targets(report_key,seller_id,year,month,target_amount,updated_at)
+                     VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)
+                     ON CONFLICT(report_key,seller_id,year,month)
+                     DO UPDATE SET target_amount=excluded.target_amount, updated_at=CURRENT_TIMESTAMP'
+                );
+                $save->execute([$report, $sellerId, $year, $month, (float) $amountRaw]);
+                $message = 'تارگت ماهانه ذخیره شد.';
+            }
+        }
+    }
+}
+
+$selectedQuery = $pdo->prepare(
+    'SELECT seller_id,seller_name FROM report_staff
+     WHERE report_key=? AND active=1 ORDER BY sort_order,seller_name'
+);
+$selectedQuery->execute([$report]);
+$selected = $selectedQuery->fetchAll();
+$selectedIds = array_map('intval', array_column($selected, 'seller_id'));
+
+$targets = [];
+try {
+    foreach (PowerBiData::targets($year, $month) as $target) {
+        $targets[(int) $target['seller_id']] = (float) $target['target'];
+    }
+} catch (Throwable $exception) {
+    $error = $error ?: $exception->getMessage();
+}
+$overrideQuery = $pdo->prepare(
+    'SELECT seller_id,target_amount FROM report_targets WHERE report_key=? AND year=? AND month=?'
+);
+$overrideQuery->execute([$report, $year, $month]);
+foreach ($overrideQuery->fetchAll() as $target) {
+    $targets[(int) $target['seller_id']] = (float) $target['target_amount'];
+}
+
+$title = $report === 'store' ? 'تنظیمات گزارش فروشگاهی' : 'تنظیمات گزارش فروش پروژه‌ای';
+layout_header($title);
+?>
+<?php if ($message !== ''): ?><p class="success"><?= e($message) ?></p><?php endif; ?>
+<?php if ($error !== ''): ?><p class="error"><?= e($error) ?></p><?php endif; ?>
+
+<section class="chart-panel">
+<h2>پرسنل قابل نمایش در این گزارش</h2>
+<form method="post">
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="action" value="staff">
+<select name="seller_ids[]" multiple size="12" style="width:100%;padding:12px" <?= !$available ? 'disabled' : '' ?>>
+<?php foreach ($available as $person): ?>
+<option value="<?= e($person['seller_id']) ?>" <?= in_array((int) $person['seller_id'], $selectedIds, true) ? 'selected' : '' ?>>
+<?= e($person['seller_name']) ?> (<?= e($person['seller_id']) ?>)
+</option>
+<?php endforeach; ?>
+</select>
+<p>برای انتخاب چند پرسنل، کلید Ctrl را نگه دارید. خالی‌گذاشتن انتخاب‌ها باعث نمایش هیچ پرسنلی در این گزارش می‌شود.</p>
+<button type="submit" <?= !$available ? 'disabled' : '' ?>>ذخیره فهرست پرسنل</button>
+</form>
+</section>
+
+<section class="chart-panel">
+<h2>تعیین یا اصلاح تارگت ماهانه</h2>
+<form method="post" class="filters">
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="action" value="target">
+<label>سال شمسی<input name="year" type="number" min="1300" max="1600" value="<?= e($year) ?>" required></label>
+<label>ماه<input name="month" type="number" min="1" max="12" value="<?= e($monthNumber) ?>" required></label>
+<label>پرسنل<select name="seller_id" required>
+<?php foreach ($selected as $person): ?>
+<option value="<?= e($person['seller_id']) ?>"><?= e($person['seller_name']) ?></option>
+<?php endforeach; ?>
+</select></label>
+<label>مبلغ تارگت<input name="target_amount" type="number" min="0" step="1" required></label>
+<button type="submit" <?= !$selected ? 'disabled' : '' ?>>ذخیره تارگت</button>
+</form>
+<table><thead><tr><th>پرسنل</th><th>تارگت <?= e($year . '/' . $month) ?></th></tr></thead><tbody>
+<?php foreach ($selected as $person): ?>
+<tr><td><?= e($person['seller_name']) ?></td><td><?= money_fa($targets[(int) $person['seller_id']] ?? 0) ?></td></tr>
+<?php endforeach; ?>
+</tbody></table>
+</section>
+<?php layout_footer(); ?>
