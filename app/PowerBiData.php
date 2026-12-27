@@ -205,14 +205,15 @@ final class PowerBiData
     private static function seedDefaults(string $reportKey): void
     {
         global $pdo;
-
         if (!in_array($reportKey, ['store', 'project'], true)) {
             throw new InvalidArgumentException('نوع گزارش نامعتبر است.');
         }
 
-        $query = $pdo->prepare('SELECT COUNT(*) FROM report_staff WHERE report_key = ?');
+        $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key, defaults_seeded) VALUES(?, 0)')
+            ->execute([$reportKey]);
+        $query = $pdo->prepare('SELECT defaults_seeded FROM report_config WHERE report_key = ?');
         $query->execute([$reportKey]);
-        if ((int) $query->fetchColumn() > 0) return;
+        if ((int) $query->fetchColumn() === 1) return;
 
         $allowedNames = $reportKey === 'store'
             ? ['فاطمه بیات', 'مهسا طیبی', 'سبا ایمانی', 'نگار امینی', 'مرضیه سعیدی', 'فاطمه محمدیاری']
@@ -222,13 +223,15 @@ final class PowerBiData
             'INSERT OR IGNORE INTO report_staff(report_key, seller_id, seller_name, sort_order, active)
              VALUES (?, ?, ?, ?, 1)'
         );
-
         $order = 0;
         foreach (self::excelStaff() as $person) {
             if (in_array($person['seller_name'], $allowedNames, true)) {
                 $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
             }
         }
+
+        $pdo->prepare('UPDATE report_config SET defaults_seeded = 1 WHERE report_key = ?')
+            ->execute([$reportKey]);
     }
 
     public static function report(string $reportKey, int $year, string $month): array
