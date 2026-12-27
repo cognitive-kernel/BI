@@ -1,0 +1,12 @@
+{
+  "name": "cognitive-kernel/sales-target-dashboard",
+  "description": "PHP sales target dashboards based on the original Power BI data sources",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_sqlite": "*",
+    "phpoffice/phpspreadsheet": "^2.1"
+  },
+  "config": { "sort-packages": true }
+}

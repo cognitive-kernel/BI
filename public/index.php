@@ -1,0 +1,1 @@
+<?php require dirname(__DIR__).'/bootstrap.php';if(!current_user())redirect('login.php');foreach(['store_report'=>'store.php','project_report'=>'project.php','users'=>'users.php'] as $p=>$url)if(can($p))redirect($url);http_response_code(403);echo 'دسترسی تعریف نشده است.';

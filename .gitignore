@@ -1,4 +1,4 @@
-**/.pbi/localSettings.json
-**/.pbi/cache.abf
-**/.pbi/editorSettings.json
-**/.pbi/unappliedChanges.json
+/vendor/
+/storage/*.sqlite
+/storage/cache/*
+/.env

@@ -1,0 +1,1 @@
+<?php require dirname(__DIR__).'/bootstrap.php';require_page('project_report');$j=jalali_now();$year=(int)($_GET['year']??$j['year']);$month=str_pad((string)($_GET['month']??$j['month']),2,'0',STR_PAD_LEFT);$error='';try{$rows=PowerBiData::report('project',$year,$month);}catch(Throwable $e){$rows=[];$error=$e->getMessage();}require dirname(__DIR__).'/views/report.php';
