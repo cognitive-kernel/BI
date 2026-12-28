@@ -323,6 +323,8 @@ final class PowerBiData
             $checks['excel'] = ['ok' => false, 'detail' => $exception->getMessage()];
         }
 
+        $checks['staff_assignments_excel'] = StaffAssignmentsWorkbook::diagnostics();
+
         try {
             $query = self::dwh()->query(
                 'SELECT TOP (0)
