@@ -35,7 +35,7 @@ final class StaffAssignmentsWorkbook
         $sheet = $book->getSheetByName(self::SHEET);
         if ($sheet && $sheet->getCell('A1')->getValue() === null) {
             foreach (self::HEADERS as $index => $header) {
-                $sheet->setCellValueByColumnAndRow($index + 1, 1, $header);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex($index + 1) . '1', $header);
             }
         }
         return $book;
@@ -47,7 +47,7 @@ final class StaffAssignmentsWorkbook
         if (!$sheet) throw new RuntimeException('شیت Assignments در فایل StaffAssignments.xlsx پیدا نشد.');
         $headers = [];
         foreach (self::HEADERS as $index => $header) {
-            $headers[$header] = (string) $sheet->getCellByColumnAndRow($index + 1, 1)->getValue();
+            $headers[$header] = (string) $sheet->getCell(Coordinate::stringFromColumnIndex($index + 1) . '1')->getValue();
         }
         if ($headers !== array_combine(self::HEADERS, self::HEADERS)) {
             throw new RuntimeException('ساختار شیت Assignments معتبر نیست؛ ستون‌های ReportKey، Seller_ID، Seller_Name، SortOrder و Active الزامی هستند.');
@@ -62,16 +62,16 @@ final class StaffAssignmentsWorkbook
             $sheet = self::sheet($book);
             $rows = [];
             for ($row = 2, $last = $sheet->getHighestDataRow(); $row <= $last; $row++) {
-                $key = strtolower(trim((string) $sheet->getCellByColumnAndRow(1, $row)->getValue()));
-                $id = (int) $sheet->getCellByColumnAndRow(2, $row)->getValue();
-                $name = trim((string) $sheet->getCellByColumnAndRow(3, $row)->getValue());
+                $key = strtolower(trim((string) $sheet->getCell('A' . $row)->getValue()));
+                $id = (int) $sheet->getCell('B' . $row)->getValue();
+                $name = trim((string) $sheet->getCell('C' . $row)->getValue());
                 if (!in_array($key, ['store', 'project'], true) || $id <= 0 || $name === '') continue;
                 $rows[] = [
                     'report_key' => $key,
                     'seller_id' => $id,
                     'seller_name' => $name,
-                    'sort_order' => (int) $sheet->getCellByColumnAndRow(4, $row)->getValue(),
-                    'active' => (int) $sheet->getCellByColumnAndRow(5, $row)->getValue() === 1 ? 1 : 0,
+                    'sort_order' => (int) $sheet->getCell('D' . $row)->getValue(),
+                    'active' => (int) $sheet->getCell('E' . $row)->getValue() === 1 ? 1 : 0,
                 ];
             }
             return $rows;
@@ -137,7 +137,7 @@ final class StaffAssignmentsWorkbook
                     foreach ($byReport[$key] as $record) {
                         $values = [$record['report_key'], $record['seller_id'], $record['seller_name'], $record['sort_order'], $record['active']];
                         foreach ($values as $column => $value) {
-                            $sheet->setCellValueByColumnAndRow($column + 1, $rowNumber, $value);
+                            $sheet->setCellValue(Coordinate::stringFromColumnIndex($column + 1) . $rowNumber, $value);
                         }
                         $rowNumber++;
                     }
