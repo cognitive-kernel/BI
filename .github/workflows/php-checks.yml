@@ -28,3 +28,5 @@ jobs:
         run: php tests/schema-smoke.php
       - name: Report calculation tests
         run: php tests/report-calculations.php
+      - name: Authentication and page permission tests
+        run: php tests/auth-permissions.php
