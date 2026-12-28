@@ -46,6 +46,7 @@ ref table 'sale Product_Group'
 ref table Dim_Product_Part
 ref table LocalDateTable_4de76ca2-5e9d-48bc-84f9-e7da029f648a
 ref table Target
+ref table StaffAssignments
 ref table Target_pic
 
 ref cultureInfo en-US
