@@ -5,6 +5,8 @@ require dirname(__DIR__) . '/bootstrap.php';
 $report = ($_GET['report'] ?? 'store') === 'project' ? 'project' : 'store';
 require_page($report . '_settings');
 $canManage = can($report . '_settings', true);
+$canManageStore = can('store_settings', true);
+$canManageProject = can('project_settings', true);
 
 $now = jalali_now();
 $year = (int) ($_GET['year'] ?? $now['year']);
@@ -27,38 +29,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = (string) ($_POST['action'] ?? '');
 
-    if ($action === 'staff') {
+    if ($action === 'staff_assignments') {
         if (!$available) {
             $error = $error ?: 'فهرست پرسنل از فایل Target.xlsx قابل دریافت نیست.';
+        } elseif (!$canManageStore && !$canManageProject) {
+            http_response_code(403); exit('مجوز مدیریت تخصیص پرسنل را ندارید.');
         } else {
-            $ids = array_values(array_unique(array_filter(
-                array_map('intval', $_POST['seller_ids'] ?? []),
-                static fn($id) => $id > 0
-            )));
             $valid = [];
             foreach ($available as $person) $valid[(int) $person['seller_id']] = $person['seller_name'];
-
+            $assignments = is_array($_POST['assignments'] ?? null) ? $_POST['assignments'] : [];
             $pdo->beginTransaction();
             try {
-                $pdo->prepare('DELETE FROM report_staff WHERE report_key = ?')->execute([$report]);
-                $insert = $pdo->prepare(
-                    'INSERT INTO report_staff(report_key,seller_id,seller_name,sort_order,active)
-                     VALUES(?,?,?,?,1)'
-                );
-                foreach ($ids as $position => $id) {
-                    if (isset($valid[$id])) $insert->execute([$report, $id, $valid[$id], $position]);
+                foreach (['store' => $canManageStore, 'project' => $canManageProject] as $key => $allowed) {
+                    if (!$allowed) continue;
+                    $posted = is_array($assignments[$key] ?? null) ? $assignments[$key] : [];
+                    $ids = array_values(array_unique(array_filter(array_map('intval', $posted), static fn($id) => $id > 0 && isset($valid[$id]))));
+                    $pdo->prepare('DELETE FROM report_staff WHERE report_key=?')->execute([$key]);
+                    $insert = $pdo->prepare('INSERT INTO report_staff(report_key,seller_id,seller_name,sort_order,active) VALUES(?,?,?,?,1)');
+                    foreach ($ids as $position => $id) $insert->execute([$key, $id, $valid[$id], $position]);
+                    $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key,defaults_seeded) VALUES(?,1)')->execute([$key]);
+                    $pdo->prepare('UPDATE report_config SET defaults_seeded=1 WHERE report_key=?')->execute([$key]);
                 }
-                $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key,defaults_seeded) VALUES(?,1)')
-                    ->execute([$report]);
-                $pdo->prepare('UPDATE report_config SET defaults_seeded=1 WHERE report_key=?')
-                    ->execute([$report]);
-                $pdo->commit();
-                $message = 'فهرست پرسنل ذخیره شد.';
+                $pdo->commit(); $message = 'تخصیص پرسنل به گزارش‌ها ذخیره شد.';
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
-                $error = 'ذخیره پرسنل ناموفق بود: ' . $exception->getMessage();
+                $error = 'ذخیره تخصیص پرسنل ناموفق بود: ' . $exception->getMessage();
             }
         }
+    } elseif ($action === 'staff') {
+        $error = 'برای تخصیص پرسنل از فرم تخصیص گزارش‌ها استفاده کنید.';
     } elseif ($action === 'staff_photo' || $action === 'delete_staff_photo') {
         $sellerId = (int) ($_POST['seller_id'] ?? 0);
         $activeCheck = $pdo->prepare('SELECT 1 FROM report_staff WHERE report_key=? AND seller_id=? AND active=1');
@@ -193,27 +192,19 @@ layout_header($title);
 <?php if ($error !== ''): ?><p class="error"><?= e($error) ?></p><?php endif; ?>
 
 <section class="chart-panel">
-<h2>پرسنل قابل نمایش در این گزارش</h2>
-<?php if ($canManage): ?>
-<form method="post">
-<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
-<input type="hidden" name="action" value="staff">
-<select name="seller_ids[]" multiple size="12" style="width:100%;padding:12px" <?= !$available ? 'disabled' : '' ?>>
-<?php foreach ($available as $person): ?>
-<option value="<?= e($person['seller_id']) ?>" <?= in_array((int) $person['seller_id'], $selectedIds, true) ? 'selected' : '' ?>>
-<?= e($person['seller_name']) ?> (<?= e($person['seller_id']) ?>)
-</option>
-<?php endforeach; ?>
-</select>
-<p>برای انتخاب چند پرسنل، کلید Ctrl را نگه دارید. خالی‌گذاشتن انتخاب‌ها باعث نمایش هیچ پرسنلی در این گزارش می‌شود.</p>
-<button type="submit" <?= !$available ? 'disabled' : '' ?>>ذخیره فهرست پرسنل</button>
-</form>
-<?php else: ?>
-<p>پرسنل فعال این گزارش:</p>
-<ul><?php foreach ($selected as $person): ?><li><?= e($person['seller_name']) ?></li><?php endforeach; ?></ul>
-<?php endif; ?>
+<h2>تخصیص پرسنل به گزارش‌ها</h2>
+<p>برای هر پرسنل، گزارش فروشگاهی، پروژه‌ای یا هر دو را انتخاب کنید. فقط پرسنل انتخاب‌شده در گزارش مربوط نمایش داده می‌شوند.</p>
+<?php $assignmentsByReport = []; foreach (['store', 'project'] as $key) { $q=$pdo->prepare('SELECT seller_id FROM report_staff WHERE report_key=? AND active=1'); $q->execute([$key]); $assignmentsByReport[$key]=array_fill_keys(array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN)),true); } ?>
+<?php if ($canManageStore || $canManageProject): ?>
+<form method="post"><input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="staff_assignments">
+<table><thead><tr><th>پرسنل</th><?php if ($canManageStore): ?><th>گزارش فروشگاهی</th><?php endif; ?><?php if ($canManageProject): ?><th>گزارش پروژه‌ای</th><?php endif; ?></tr></thead><tbody>
+<?php foreach ($available as $person): $personId=(int)$person['seller_id']; ?>
+<tr><td><?= e($person['seller_name']) ?> (<?= e($personId) ?>)</td>
+<?php if ($canManageStore): ?><td><input type="checkbox" name="assignments[store][]" value="<?= e($personId) ?>" <?= isset($assignmentsByReport['store'][$personId]) ? 'checked' : '' ?>></td><?php endif; ?>
+<?php if ($canManageProject): ?><td><input type="checkbox" name="assignments[project][]" value="<?= e($personId) ?>" <?= isset($assignmentsByReport['project'][$personId]) ? 'checked' : '' ?>></td><?php endif; ?>
+</tr><?php endforeach; ?></tbody></table><button type="submit" <?= !$available ? 'disabled' : '' ?>>ذخیره تخصیص‌ها</button></form>
+<?php else: ?><p>مجوز مدیریت تخصیص گزارش‌ها را ندارید.</p><?php endif; ?>
 </section>
-
 <?php if ($canManage): ?>
 <section class="chart-panel">
 <h2>تصویر پرسنل</h2>
