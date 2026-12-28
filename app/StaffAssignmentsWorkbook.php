@@ -184,7 +184,8 @@ final class StaffAssignmentsWorkbook
                 ];
             }
         }
-        if (self::all() === $expected) return;
+        $current = self::all();
+        if ($expected !== [] && $current === $expected) return;
         self::saveReports($assignments);
     }
 
