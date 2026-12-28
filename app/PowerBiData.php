@@ -273,6 +273,13 @@ final class PowerBiData
     public static function diagnostics(): array
     {
         $checks = [];
+        $drivers = PDO::getAvailableDrivers();
+        $checks['php_pdo_sqlsrv'] = [
+            'ok' => in_array('sqlsrv', $drivers, true),
+            'detail' => in_array('sqlsrv', $drivers, true)
+                ? 'درایور PDO_SQLSRV فعال است.'
+                : 'درایور PDO_SQLSRV نصب یا فعال نیست.',
+        ];
         $checks['php_pdo_sqlite'] = [
             'ok' => extension_loaded('pdo_sqlite'),
             'detail' => extension_loaded('pdo_sqlite') ? 'افزونه SQLite فعال است.' : 'افزونه pdo_sqlite فعال نیست.',
