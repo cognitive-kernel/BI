@@ -171,6 +171,20 @@ final class StaffAssignmentsWorkbook
                 'seller_name' => (string) $row['seller_name'],
             ];
         }
+
+        $expected = [];
+        foreach (['store', 'project'] as $key) {
+            foreach ($assignments[$key] as $position => $person) {
+                $expected[] = [
+                    'report_key' => $key,
+                    'seller_id' => (int) $person['seller_id'],
+                    'seller_name' => (string) $person['seller_name'],
+                    'sort_order' => $position,
+                    'active' => 1,
+                ];
+            }
+        }
+        if (self::all() === $expected) return;
         self::saveReports($assignments);
     }
 
