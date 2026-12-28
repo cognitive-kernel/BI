@@ -213,7 +213,7 @@ final class PowerBiData
             WHERE s.Seller_ID_BK IN ({$placeholders})
               AND d.jyear = ?
               AND d.jmonthN = ?
-              AND f.Invoice_Status NOT IN (1, 6)
+              AND (f.Invoice_Status NOT IN (1, 6) OR f.Invoice_Status IS NULL)
             GROUP BY f.Seller_ID
         ";
 
