@@ -15,8 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string) ($_POST['password'] ?? '');
     $fullName = trim((string) ($_POST['full_name'] ?? 'مدیر سیستم'));
 
-    if ($username === '' || $fullName === '') {
-        $error = 'نام کاربری و نام کامل الزامی است.';
+    if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $username)) {
+        $error = 'نام کاربری باید ۳ تا ۵۰ کاراکتر و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.';
+    } elseif ($fullName === '') {
+        $error = 'نام کامل الزامی است.';
     } elseif (strlen($password) < 12) {
         $error = 'رمز عبور باید حداقل ۱۲ کاراکتر باشد.';
     } elseif ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() > 0) {
