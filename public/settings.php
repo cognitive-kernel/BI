@@ -214,6 +214,43 @@ layout_header($title);
 <?php endif; ?>
 </section>
 
+<?php if ($canManage): ?>
+<section class="chart-panel">
+<h2>تصویر پرسنل</h2>
+<p>تصویر هر پرسنل بر اساس شناسه پرسنلی ذخیره می‌شود. فرمت‌های JPG، PNG و WEBP تا حداکثر ۵ مگابایت پشتیبانی می‌شوند.</p>
+<div class="staff-photo-list">
+<?php foreach ($selected as $person): ?>
+<div class="staff-photo-row">
+<div class="staff-photo-person">
+<?php if (!empty($person['photo_path'])): ?>
+<img src="photo.php?seller_id=<?= e($person['seller_id']) ?>" alt="<?= e($person['seller_name']) ?>" loading="lazy">
+<?php else: ?>
+<span class="staff-photo-placeholder"><?= e(mb_substr($person['seller_name'], 0, 1, 'UTF-8')) ?></span>
+<?php endif; ?>
+<strong><?= e($person['seller_name']) ?> (<?= e($person['seller_id']) ?>)</strong>
+</div>
+<form method="post" enctype="multipart/form-data" class="staff-photo-form">
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="action" value="staff_photo">
+<input type="hidden" name="seller_id" value="<?= e($person['seller_id']) ?>">
+<input type="file" name="staff_photo" accept="image/jpeg,image/png,image/webp" required>
+<button type="submit">ثبت تصویر</button>
+</form>
+<?php if (!empty($person['photo_path'])): ?>
+<form method="post" class="staff-photo-delete-form">
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="action" value="delete_staff_photo">
+<input type="hidden" name="seller_id" value="<?= e($person['seller_id']) ?>">
+<button type="submit" class="button-secondary">حذف تصویر</button>
+</form>
+<?php endif; ?>
+</div>
+<?php endforeach; ?>
+<?php if (!$selected): ?><p>ابتدا پرسنل موردنظر را در فهرست بالا انتخاب و ذخیره کنید.</p><?php endif; ?>
+</div>
+</section>
+<?php endif; ?>
+
 <section class="chart-panel">
 <h2>تعیین یا اصلاح تارگت ماهانه</h2>
 <?php if ($canManage): ?>
