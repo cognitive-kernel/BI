@@ -116,3 +116,8 @@ relationship 83478698-0468-f15b-d8d3-fa4b27f1252f
 	fromColumn: Target.rank
 	toColumn: Target_pic.'Name.1'
 
+
+relationship 9a7e6c5d-4b3a-4210-8f76-5d4c3b2a1908
+	crossFilteringBehavior: bothDirections
+	fromColumn: StaffAssignments.Seller_ID
+	toColumn: 'sale Dim_Seller'.Seller_ID_BK
