@@ -390,28 +390,14 @@ final class PowerBiData
         $query->execute([$reportKey]);
         if ((int) $query->fetchColumn() === 1) return;
 
-        $allowedNames = $reportKey === 'store'
-            ? ['فاطمه بیات', 'مهسا طیبی', 'سبا ایمانی', 'نگار امینی', 'مرضیه سعیدی', 'فاطمه محمدیاری']
-            : ['جلال کاویانی'];
-
+        // Initialize all source employees; later assignments are controlled by settings.
         $insert = $pdo->prepare(
             'INSERT OR IGNORE INTO report_staff(report_key, seller_id, seller_name, sort_order, active)
              VALUES (?, ?, ?, ?, 1)'
         );
         $order = 0;
-        $foundNames = [];
         foreach (self::excelStaff() as $person) {
-            if (in_array($person['seller_name'], $allowedNames, true)) {
-                $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
-                $foundNames[] = $person['seller_name'];
-            }
-        }
-
-        $missingNames = array_values(array_diff($allowedNames, $foundNames));
-        if ($missingNames) {
-            throw new RuntimeException(
-                'این پرسنل در فایل Target.xlsx پیدا نشدند: ' . implode('، ', $missingNames)
-            );
+            $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
         }
 
         $pdo->prepare('UPDATE report_config SET defaults_seeded = 1 WHERE report_key = ?')
