@@ -432,8 +432,9 @@ final class PowerBiData
         $query->execute([$reportKey]);
         $staff = $query->fetchAll();
 
+        $sourceTargets = self::targets($year, $month);
         $targetMap = [];
-        foreach (self::targets($year, $month) as $target) {
+        foreach ($sourceTargets as $target) {
             $targetMap[(int) $target['seller_id']] = $target;
         }
 
@@ -453,14 +454,23 @@ final class PowerBiData
 
         // Target[rank] is evaluated only across Target table rows for this exact Y-M.
         // Do not rank sellers that exist only in other months of Target.xlsx.
-        // Include source-month Target rows plus explicit local target overrides.
-        // This keeps default ranking period-specific while allowing an administrator
-        // to introduce an override row for an enabled seller.
-        $allIds = array_values(array_unique(array_map('intval', array_keys($targetMap))));
+        // RANKX follows only rows physically present in the Target Excel table
+        // for this Y-M. A locally-created target override must not change PBIX ranks.
+        $rankIds = array_values(array_unique(array_map(
+            static fn($target) => (int) $target['seller_id'],
+            $sourceTargets
+        )));
+        // Load sales for source Target rows and any additional override rows.
+        $allIds = array_values(array_unique(array_merge(
+            $rankIds,
+            array_map('intval', array_keys($targetMap))
+        )));
         $allSales = self::sales($allIds, $year, $month);
-        $valuesBySeller = [];
-        foreach ($allIds as $id) $valuesBySeller[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
-        $rankBySeller = self::competitionRanks($valuesBySeller);
+        $rankValues = [];
+        foreach ($rankIds as $id) {
+            $rankValues[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
+        }
+        $rankBySeller = self::competitionRanks($rankValues);
 
         $lastDay = self::lastSaleDay($year, $month);
         $daysInMonth = self::daysInJalaliMonth((int) $month);
@@ -485,7 +495,7 @@ final class PowerBiData
                 'invoice_count' => (int) ($allSales[$id]['invoice_count'] ?? 0),
                 'customer_count' => (int) ($allSales[$id]['customer_count'] ?? 0),
                 'invoice_item_count' => (int) ($allSales[$id]['invoice_item_count'] ?? 0),
-                'rank' => (int) ($rankBySeller[$id] ?? count($allIds) + 1),
+                'rank' => (int) ($rankBySeller[$id] ?? count($rankIds) + 1),
             ];
         }
         usort($rows, static fn($a, $b) => [$a['rank'], $a['seller_name']] <=> [$b['rank'], $b['seller_name']]);
