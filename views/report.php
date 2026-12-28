@@ -52,7 +52,7 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
         $dailyValue = (float) $person['daily_progress'];
         $rank = (int) $person['rank'];
         ?>
-        <article class="seller-card">
+        <article class="seller-card" data-seller-id="<?= e($person['seller_id']) ?>" data-seller-name="<?= e($person['seller_name']) ?>" data-target="<?= e($person['target']) ?>" data-sale="<?= e($person['sale']) ?>" data-target-today="<?= e($person['target_today']) ?>" data-last-sale-day="<?= e($person['last_sale_day']) ?>" data-days-in-month="<?= e($person['days_in_month']) ?>">
             <div class="seller-card-top">
                 <div class="seller-progress"><?= e($percentText($progressValue)) ?></div>
                 <div class="seller-identity">
@@ -153,7 +153,7 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
 
         <div class="daily-summary">
             <div><span>تحقق روزانه</span><b><?= $totalTargetToday > 0 ? e($percentText($dailyProgress)) : '—' ?></b></div>
-            <div><span>روز محاسبه‌شده</span><b><?= $lastSaleDay > 0 ? e($lastSaleDay . ' از ' . $daysInMonth) : 'بدون فروش' ?></b></div>
+            <div><span>روز محاسبه‌شده</span><b id="performance-day"><?= $lastSaleDay > 0 ? e($lastSaleDay . ' از ' . $daysInMonth) : 'بدون فروش' ?></b></div>
         </div>
         <p class="unit-note">مبالغ به میلیون واحد پولی نمایش داده می‌شوند.</p>
     </section>
