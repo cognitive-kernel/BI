@@ -65,7 +65,7 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
                         <img class="seller-photo" src="photo.php?seller_id=<?= e($person['seller_id']) ?>" alt="<?= e($person['seller_name']) ?>" loading="lazy" onerror="this.style.display='none'">
                     </div>
                     <div class="seller-rank-photo">
-                        <img src="photo.php?rank=<?= e($rank) ?>" alt="تصویر رتبه <?= e($rank) ?>" loading="lazy" onerror="this.style.display='none'">
+                        <img src="photo.php?rank=<?= e($rank) ?>" alt="تصویر رتبه <?= e($rank) ?>" loading="lazy" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'">
                         <span class="seller-medal rank-<?= min(3, max(1, $rank)) ?>"><?= e($rank) ?></span>
                     </div>
                 </div>
