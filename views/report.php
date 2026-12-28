@@ -60,9 +60,14 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
                     <small>رتبه <?= e($rank) ?></small>
                 </div>
                 <div class="seller-photo-wrap">
-                    <div class="seller-avatar"><?= e(mb_substr($person['seller_name'], 0, 1, 'UTF-8')) ?></div>
-                    <img class="seller-photo" src="photo.php?rank=<?= e($rank) ?>" alt="" loading="lazy" onerror="this.style.display='none'">
-                    <span class="seller-medal rank-<?= min(3, max(1, $rank)) ?>"><?= e($rank) ?></span>
+                    <div class="seller-person-photo">
+                        <div class="seller-avatar"><?= e(mb_substr($person['seller_name'], 0, 1, 'UTF-8')) ?></div>
+                        <img class="seller-photo" src="photo.php?seller_id=<?= e($person['seller_id']) ?>" alt="<?= e($person['seller_name']) ?>" loading="lazy" onerror="this.style.display='none'">
+                    </div>
+                    <div class="seller-rank-photo">
+                        <img src="photo.php?rank=<?= e($rank) ?>" alt="تصویر رتبه <?= e($rank) ?>" loading="lazy" onerror="this.style.display='none'">
+                        <span class="seller-medal rank-<?= min(3, max(1, $rank)) ?>"><?= e($rank) ?></span>
+                    </div>
                 </div>
             </div>
             <div class="seller-progress-track">
