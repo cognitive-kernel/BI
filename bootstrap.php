@@ -60,5 +60,4 @@ if (is_file($autoload)) require_once $autoload;
 
 require_once BASE_PATH . '/app/helpers.php';
 require_once BASE_PATH . '/app/Auth.php';
-require_once BASE_PATH . '/app/StaffAssignmentsWorkbook.php';
 require_once BASE_PATH . '/app/PowerBiData.php';
