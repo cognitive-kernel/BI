@@ -48,7 +48,7 @@ table StaffAssignments
 		mode: import
 		source =
 				let
-				    Source = Excel.Workbook(File.Contents("\\\\127.0.0.1\\Share\\StaffAssignments.xlsx"), null, true),
+				    Source = Excel.Workbook(File.Contents("\\127.0.0.1\Share\StaffAssignments.xlsx"), null, true),
 				    Assignments_Sheet = Source{[Item="Assignments",Kind="Sheet"]}[Data],
 				    #"Promoted Headers" = Table.PromoteHeaders(Assignments_Sheet, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Seller_Name", type text}, {"SortOrder", Int64.Type}, {"Active", Int64.Type}})
