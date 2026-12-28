@@ -323,8 +323,6 @@ final class PowerBiData
             $checks['excel'] = ['ok' => false, 'detail' => $exception->getMessage()];
         }
 
-        $checks['staff_assignments_excel'] = StaffAssignmentsWorkbook::diagnostics();
-
         try {
             $query = self::dwh()->query(
                 'SELECT TOP (0)
@@ -410,7 +408,6 @@ final class PowerBiData
     {
         global $pdo;
         self::seedDefaults($reportKey);
-        StaffAssignmentsWorkbook::syncFromPdo($pdo);
 
         $query = $pdo->prepare(
             'SELECT seller_id, seller_name
