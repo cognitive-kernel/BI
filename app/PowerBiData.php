@@ -410,6 +410,7 @@ final class PowerBiData
     {
         global $pdo;
         self::seedDefaults($reportKey);
+        StaffAssignmentsWorkbook::syncFromPdo($pdo);
 
         $query = $pdo->prepare(
             'SELECT seller_id, seller_name
