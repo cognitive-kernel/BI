@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sellerId = (int) ($_POST['seller_id'] ?? 0);
         $amountRaw = trim((string) ($_POST['target_amount'] ?? ''));
 
-        if ($postedYear < 1300 || $postedYear > 1600 || $postedMonth < 1 || $postedMonth > 12 || $sellerId <= 0 || !is_numeric($amountRaw) || (float) $amountRaw < 0) {
+        if ($postedYear < 1300 || $postedYear > 1600 || $postedMonth < 1 || $postedMonth > 12 || $sellerId <= 0 || !is_numeric($amountRaw) || !is_finite((float) $amountRaw) || (float) $amountRaw < 0) {
             $error = 'سال، ماه، پرسنل یا مبلغ تارگت معتبر نیست.';
         } else {
             $monthNumber = $postedMonth;
