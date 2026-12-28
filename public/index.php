@@ -14,7 +14,7 @@ $destinations = [
 ];
 
 foreach ($destinations as $page => $url) {
-    if (can($page)) redirect($url);
+    if (can($page, $page === 'users')) redirect($url);
 }
 
 http_response_code(403);
