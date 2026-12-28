@@ -159,6 +159,21 @@ final class StaffAssignmentsWorkbook
         }
     }
 
+    public static function syncFromPdo(PDO $pdo): void
+    {
+        $query = $pdo->query('SELECT report_key, seller_id, seller_name FROM report_staff WHERE active = 1 ORDER BY report_key, sort_order, seller_name');
+        $assignments = ['store' => [], 'project' => []];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $key = (string) $row['report_key'];
+            if (!isset($assignments[$key])) continue;
+            $assignments[$key][] = [
+                'seller_id' => (int) $row['seller_id'],
+                'seller_name' => (string) $row['seller_name'],
+            ];
+        }
+        self::saveReports($assignments);
+    }
+
     public static function diagnostics(): array
     {
         $path = self::path();
