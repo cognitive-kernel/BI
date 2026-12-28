@@ -30,7 +30,6 @@ final class PowerBiData
             (string) envv('DWH_PASSWORD', ''),
             $options
         );
-
         return self::$dwh;
     }
 
@@ -65,6 +64,32 @@ final class PowerBiData
         }
     }
 
+    public static function daysInJalaliMonth(int $month): int
+    {
+        if ($month < 1 || $month > 12) throw new InvalidArgumentException('ماه شمسی باید بین ۱ تا ۱۲ باشد.');
+        if ($month <= 6) return 31;
+        if ($month <= 11) return 30;
+        return 29; // Matches the original Power BI calculated column Days_In_Month.
+    }
+
+    /**
+     * RANKX over monthly Target rows uses descending competition ranking:
+     * 1, 2, 2, 4. It does not use dense ranking.
+     */
+    public static function competitionRanks(array $valuesBySeller): array
+    {
+        $values = array_map('floatval', $valuesBySeller);
+        $ranks = [];
+        foreach ($values as $sellerId => $value) {
+            $rank = 1;
+            foreach ($values as $otherValue) {
+                if ($otherValue > $value) $rank++;
+            }
+            $ranks[(int) $sellerId] = $rank;
+        }
+        return $ranks;
+    }
+
     private static function excelRows(): array
     {
         $path = (string) envv('TARGET_XLSX', '');
@@ -72,7 +97,7 @@ final class PowerBiData
             throw new RuntimeException('فایل Target.xlsx در مسیر تنظیم‌شده قابل خواندن نیست: ' . ($path ?: '(خالی)'));
         }
 
-        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($path);
+        $reader = \\PhpOffice\\PhpSpreadsheet\\IOFactory::createReaderForFile($path);
         $reader->setReadDataOnly(true);
         $book = $reader->load($path);
         try {
@@ -104,8 +129,7 @@ final class PowerBiData
                 $sellerName = trim((string) ($record['Seller_Name'] ?? ''));
                 if ($sellerId <= 0 || $sellerName === '') continue;
 
-                $monthValue = trim((string) ($record['Month'] ?? ''));
-                $monthDigits = preg_replace('/[^0-9]/', '', $monthValue);
+                $monthDigits = preg_replace('/[^0-9]/', '', trim((string) ($record['Month'] ?? '')));
                 $month = str_pad($monthDigits, 2, '0', STR_PAD_LEFT);
                 if ($month === '00' || (int) $month > 12) continue;
 
@@ -145,6 +169,7 @@ final class PowerBiData
         $targets = [];
         foreach (self::excelRows() as $row) {
             if ($row['year'] === $year && $row['month'] === $month) {
+                // Target is one row per seller and selected Year/Month in the PBIX source.
                 $targets[$row['seller_id']] = $row;
             }
         }
@@ -154,19 +179,21 @@ final class PowerBiData
     }
 
     /**
-     * Power BI defines Total_price as a DAX calculated column:
+     * Power BI's Total_price is a DAX calculated column:
      * IF(Is_Return = FALSE(), Net_Price, -Net_Price).
-     * It is not a physical SQL column, so the same expression must be
-     * calculated in SQL instead of selecting a nonexistent Total_price field.
+     * Invoice status filtering belongs to Target[Sale], not this calculated column.
      */
     public static function sales(array $sellerIds, int $year, string $month): array
     {
-        $sellerIds = array_values(array_unique(array_filter(array_map('intval', $sellerIds), static fn($id) => $id > 0)));
+        $sellerIds = array_values(array_unique(array_filter(
+            array_map('intval', $sellerIds),
+            static fn($id) => $id > 0
+        )));
         if (!$sellerIds) return [];
 
-        $month = (int) $month;
+        $monthNumber = (int) $month;
         $ttl = max(15, (int) envv('REPORT_CACHE_SECONDS', 60));
-        $cacheKey = 'sales_' . hash('sha256', implode(',', $sellerIds) . "_{$year}_{$month}");
+        $cacheKey = 'sales_' . hash('sha256', implode(',', $sellerIds) . "_{$year}_{$monthNumber}");
         $cached = self::readCache($cacheKey, $ttl);
         if ($cached !== null) return $cached;
 
@@ -191,15 +218,53 @@ final class PowerBiData
         ";
 
         $statement = self::dwh()->prepare($sql);
-        $statement->execute(array_merge($sellerIds, [$year, $month]));
+        $statement->execute(array_merge($sellerIds, [$year, $monthNumber]));
 
         $result = [];
         foreach ($statement->fetchAll() as $row) {
             $result[(int) $row['seller_id']] = $row;
         }
-
         self::writeCache($cacheKey, $result);
         return $result;
+    }
+
+    /**
+     * Max day in the original PBIX is calculated from all Fact_Invoice records
+     * for the selected Jalali year/month, without the Invoice_Status exclusion.
+     */
+    public static function lastSaleDay(int $year, string $month): int
+    {
+        $monthNumber = (int) $month;
+        $cacheKey = "last_day_{$year}_{$monthNumber}";
+        $cached = self::readCache($cacheKey, 120);
+        if ($cached !== null) return (int) ($cached['day'] ?? 0);
+
+        $sql = "
+            SELECT MAX(d.J_Day) AS last_day
+            FROM sale.Fact_Invoice AS f
+            INNER JOIN sale.Dim_Date AS d
+                ON d.MiladiDateKey = f.Gr_Date
+            WHERE d.jyear = ? AND d.jmonthN = ?
+        ";
+        $statement = self::dwh()->prepare($sql);
+        $statement->execute([$year, $monthNumber]);
+        $day = (int) ($statement->fetchColumn() ?: 0);
+        $day = max(0, min(self::daysInJalaliMonth($monthNumber), $day));
+
+        self::writeCache($cacheKey, ['day' => $day]);
+        return $day;
+    }
+
+    public static function lastUpdated(): ?string
+    {
+        $cached = self::readCache('last_etl_update', 60);
+        if ($cached !== null) return $cached['value'] ?? null;
+
+        $query = self::dwh()->query('SELECT MIN(Last_Date) AS last_updated FROM dbo.Last_ETL_Date');
+        $value = $query->fetchColumn();
+        $value = $value ? (string) $value : null;
+        self::writeCache('last_etl_update', ['value' => $value]);
+        return $value;
     }
 
     private static function seedDefaults(string $reportKey): void
@@ -229,7 +294,6 @@ final class PowerBiData
                 $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
             }
         }
-
         $pdo->prepare('UPDATE report_config SET defaults_seeded = 1 WHERE report_key = ?')
             ->execute([$reportKey]);
     }
@@ -267,39 +331,41 @@ final class PowerBiData
             );
         }
 
-        // Power BI ranks Target rows across the full Excel target roster for the selected month,
-        // not only the subset enabled for the current report page.
+        // Target[rank] ranks every Target table row for the selected Y-M,
+        // not only employees enabled on the currently displayed report page.
         $allPeople = self::excelStaff();
         $allIds = array_map(static fn($person) => (int) $person['seller_id'], $allPeople);
-        $sales = self::sales($allIds, $year, $month);
+        $allSales = self::sales($allIds, $year, $month);
+        $valuesBySeller = [];
+        foreach ($allIds as $id) $valuesBySeller[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
+        $rankBySeller = self::competitionRanks($valuesBySeller);
 
-        $rankValues = [];
-        foreach ($allIds as $id) $rankValues[] = (float) ($sales[$id]['sale_amount'] ?? 0);
-        $distinctValues = array_values(array_unique($rankValues));
-        rsort($distinctValues, SORT_NUMERIC);
-        $rankBySeller = [];
-        foreach ($allIds as $id) {
-            $value = (float) ($sales[$id]['sale_amount'] ?? 0);
-            $rankBySeller[$id] = array_search($value, $distinctValues, true) + 1;
-        }
-
+        $lastDay = self::lastSaleDay($year, $month);
+        $daysInMonth = self::daysInJalaliMonth((int) $month);
         $rows = [];
         foreach ($staff as $person) {
             $id = (int) $person['seller_id'];
             $target = (float) ($targetMap[$id]['target'] ?? 0);
-            $sale = (float) ($sales[$id]['sale_amount'] ?? 0);
+            $sale = (float) ($allSales[$id]['sale_amount'] ?? 0);
+            $targetToday = $lastDay > 0 ? ($target / $daysInMonth) * $lastDay : 0;
+
             $rows[] = [
                 'seller_id' => $id,
                 'seller_name' => $person['seller_name'],
                 'target' => $target,
                 'sale' => $sale,
                 'progress' => $target > 0 ? ($sale / $target) * 100 : 0,
-                'invoice_count' => (int) ($sales[$id]['invoice_count'] ?? 0),
-                'customer_count' => (int) ($sales[$id]['customer_count'] ?? 0),
-                'invoice_item_count' => (int) ($sales[$id]['invoice_item_count'] ?? 0),
+                'target_today' => $targetToday,
+                'daily_progress' => $targetToday > 0 ? ($sale / $targetToday) * 100 : 0,
+                'last_sale_day' => $lastDay,
+                'days_in_month' => $daysInMonth,
+                'invoice_count' => (int) ($allSales[$id]['invoice_count'] ?? 0),
+                'customer_count' => (int) ($allSales[$id]['customer_count'] ?? 0),
+                'invoice_item_count' => (int) ($allSales[$id]['invoice_item_count'] ?? 0),
                 'rank' => (int) ($rankBySeller[$id] ?? count($allIds) + 1),
             ];
         }
+        usort($rows, static fn($a, $b) => [$a['rank'], $a['seller_name']] <=> [$b['rank'], $b['seller_name']]);
         return $rows;
     }
 }
