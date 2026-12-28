@@ -17,6 +17,10 @@ $daysInMonth = (int) ($rows[0]['days_in_month'] ?? PowerBiData::daysInJalaliMont
 $leftCount = (int) ceil(count($rows) / 2);
 $leftRows = array_slice($rows, 0, $leftCount);
 $rightRows = array_slice($rows, $leftCount);
+if ($key === 'project' && count($rows) === 1) {
+    $leftRows = [];
+    $rightRows = $rows;
+}
 
 $lastUpdatedText = 'نامشخص';
 try {
