@@ -172,3 +172,4 @@ footer{padding:18px 10px 4px;text-align:center;color:#718db5;font-size:11px;posi
 .staff-photo-form input[type=file]{max-width:260px;color:#172440;font:inherit;font-size:12px}
 .staff-photo-form button,.staff-photo-delete-form button{white-space:nowrap}
 @media(max-width:600px){.staff-photo-row{align-items:flex-start}.staff-photo-form{width:100%}.staff-photo-form input[type=file]{max-width:100%;width:100%}}
+@media(max-width:380px){.seller-photo-wrap{width:50px;min-height:78px}.seller-person-photo{width:50px;height:50px;flex-basis:50px}.seller-person-photo .seller-avatar,.seller-person-photo .seller-photo{width:50px;height:50px}.seller-rank-photo,.seller-rank-photo img{width:23px;height:23px;flex-basis:23px}.seller-rank-photo .seller-medal{width:23px;height:23px}}
