@@ -438,22 +438,16 @@ final class PowerBiData
             );
         }
 
-        // Target[rank] is evaluated only across Target table rows for this exact Y-M.
-        // Do not rank sellers that exist only in other months of Target.xlsx.
-        // RANKX follows only rows physically present in the Target Excel table
-        // for this Y-M. A locally-created target override must not change PBIX ranks.
-        $rankIds = array_values(array_unique(array_map(
-            static fn($target) => (int) $target['seller_id'],
-            $sourceTargets
+        // The report population is defined by active assignments in settings.
+        // Load sales and calculate ranks for every assigned seller, including
+        // sellers who have no Target.xlsx row for the selected month.
+        $staffIds = array_values(array_unique(array_map(
+            static fn($person) => (int) $person['seller_id'],
+            $staff
         )));
-        // Load sales for source Target rows and any additional override rows.
-        $allIds = array_values(array_unique(array_merge(
-            $rankIds,
-            array_map('intval', array_keys($targetMap))
-        )));
-        $allSales = self::sales($allIds, $year, $month);
+        $allSales = self::sales($staffIds, $year, $month);
         $rankValues = [];
-        foreach ($rankIds as $id) {
+        foreach ($staffIds as $id) {
             $rankValues[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
         }
         $rankBySeller = self::competitionRanks($rankValues);
