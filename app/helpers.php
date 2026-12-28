@@ -119,7 +119,7 @@ function layout_header(string $title): void
         ['diagnostics', 'بررسی اتصال', 'diagnostics.php'],
     ];
     foreach ($links as [$key, $label, $url]) {
-        if (can($key)) echo '<a href="' . e($url) . '">' . e($label) . '</a>';
+        if (can($key, $key === 'users')) echo '<a href="' . e($url) . '">' . e($label) . '</a>';
     }
     if ($user) echo '<a href="logout.php">خروج (' . e($user['full_name']) . ')</a>';
     echo '</nav></header><main class="container"><h1>' . e($title) . '</h1>';
