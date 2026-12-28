@@ -59,6 +59,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'ذخیره پرسنل ناموفق بود: ' . $exception->getMessage();
             }
         }
+    } elseif ($action === 'staff_photo' || $action === 'delete_staff_photo') {
+        $sellerId = (int) ($_POST['seller_id'] ?? 0);
+        $activeCheck = $pdo->prepare('SELECT 1 FROM report_staff WHERE report_key=? AND seller_id=? AND active=1');
+        $activeCheck->execute([$report, $sellerId]);
+        if ($sellerId <= 0 || !$activeCheck->fetchColumn()) {
+            $error = 'پرسنل انتخاب‌شده در این گزارش فعال نیست.';
+        } else {
+            $photoDirectory = BASE_PATH . '/storage/staff-photos';
+            if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0770, true) && !is_dir($photoDirectory)) {
+                $error = 'امکان ایجاد پوشه تصاویر پرسنل وجود ندارد.';
+            } elseif (!is_writable($photoDirectory)) {
+                $error = 'پوشه تصاویر پرسنل دسترسی نوشتن ندارد.';
+            } elseif ($action === 'delete_staff_photo') {
+                foreach (glob($photoDirectory . DIRECTORY_SEPARATOR . $sellerId . '.*') ?: [] as $oldPhoto) {
+                    if (is_file($oldPhoto)) unlink($oldPhoto);
+                }
+                $pdo->prepare('DELETE FROM staff_photos WHERE seller_id=?')->execute([$sellerId]);
+                $message = 'تصویر پرسنل حذف شد.';
+            } else {
+                $upload = $_FILES['staff_photo'] ?? null;
+                if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                    $error = 'بارگذاری تصویر انجام نشد.';
+                } elseif ((int) ($upload['size'] ?? 0) > 5 * 1024 * 1024 || !is_uploaded_file((string) $upload['tmp_name'])) {
+                    $error = 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.';
+                } else {
+                    $imageInfo = @getimagesize((string) $upload['tmp_name']);
+                    $mime = is_array($imageInfo) ? (string) ($imageInfo['mime'] ?? '') : '';
+                    $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                    if (!isset($extensions[$mime])) {
+                        $error = 'فرمت تصویر باید JPG، PNG یا WEBP باشد.';
+                    } else {
+                        $extension = $extensions[$mime];
+                        $relativePath = 'storage/staff-photos/' . $sellerId . '.' . $extension;
+                        $destination = BASE_PATH . '/' . $relativePath;
+                        if (!move_uploaded_file((string) $upload['tmp_name'], $destination)) {
+                            $error = 'ذخیره فایل تصویر ناموفق بود.';
+                        } else {
+                            foreach (glob($photoDirectory . DIRECTORY_SEPARATOR . $sellerId . '.*') ?: [] as $oldPhoto) {
+                                if ($oldPhoto !== $destination && is_file($oldPhoto)) unlink($oldPhoto);
+                            }
+                            $savePhoto = $pdo->prepare('INSERT INTO staff_photos(seller_id,photo_path,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(seller_id) DO UPDATE SET photo_path=excluded.photo_path,updated_at=CURRENT_TIMESTAMP');
+                            $savePhoto->execute([$sellerId, $relativePath]);
+                            $message = 'تصویر پرسنل ذخیره شد.';
+                        }
+                    }
+                }
+            }
+        }
     } elseif ($action === 'reset_target') {
         $postedYear = (int) ($_POST['year'] ?? $year);
         $postedMonth = (int) ($_POST['month'] ?? $monthNumber);
@@ -114,8 +162,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $selectedQuery = $pdo->prepare(
-    'SELECT seller_id,seller_name FROM report_staff
-     WHERE report_key=? AND active=1 ORDER BY sort_order,seller_name'
+    'SELECT rs.seller_id,rs.seller_name,sp.photo_path FROM report_staff rs
+     LEFT JOIN staff_photos sp ON sp.seller_id=rs.seller_id
+     WHERE rs.report_key=? AND rs.active=1 ORDER BY rs.sort_order,rs.seller_name'
 );
 $selectedQuery->execute([$report]);
 $selected = $selectedQuery->fetchAll();
