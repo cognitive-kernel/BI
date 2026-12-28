@@ -92,7 +92,7 @@ final class PowerBiData
 
     private static function excelRows(): array
     {
-        if (!class_exists('PhpOffice\\\\PhpSpreadsheet\\\\IOFactory')) {
+        if (!class_exists(\\PhpOffice\\PhpSpreadsheet\\IOFactory::class)) {
             throw new RuntimeException('وابستگی‌های Composer نصب نشده‌اند؛ ابتدا composer install را اجرا کنید.');
         }
         $path = (string) envv('TARGET_XLSX', '');
@@ -423,10 +423,14 @@ final class PowerBiData
             );
         }
 
-        // Target[rank] ranks every Target table row for the selected Y-M,
-        // not only employees enabled on the currently displayed report page.
-        $allPeople = self::excelStaff();
-        $allIds = array_map(static fn($person) => (int) $person['seller_id'], $allPeople);
+        // Target[rank] is evaluated only across Target table rows for this exact Y-M.
+        // Do not rank sellers that exist only in other months of Target.xlsx.
+        $targetRosterIds = array_map(
+            static fn($target) => (int) $target['seller_id'],
+            self::targets($year, $month)
+        );
+        $targetRosterIds = array_values(array_unique($targetRosterIds));
+        $allIds = $targetRosterIds;
         $allSales = self::sales($allIds, $year, $month);
         $valuesBySeller = [];
         foreach ($allIds as $id) $valuesBySeller[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
