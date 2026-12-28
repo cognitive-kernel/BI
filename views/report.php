@@ -125,7 +125,7 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
 
     <section class="performance-panel">
         <div class="performance-heading">عملکرد کل فروش</div>
-        <div class="main-gauge" style="--gauge-value:<?= e(max(0, min(100, $progress))) ?>;">
+        <div class="main-gauge" style="--gauge-value:<?= e(max(0, min(100, $progress))) ?>%;">
             <div class="gauge-inner">
                 <strong><?= e($percentText($progress)) ?></strong>
                 <span>تحقق هدف ماه</span>
