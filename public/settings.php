@@ -174,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 try {
-    if (StaffAssignmentsWorkbook::all() === []) StaffAssignmentsWorkbook::syncFromPdo($pdo);
+    StaffAssignmentsWorkbook::syncFromPdo($pdo);
 } catch (Throwable $exception) {
     $error = $error ?: ('همگام‌سازی فایل تخصیص پرسنل ناموفق بود: ' . $exception->getMessage());
 }
