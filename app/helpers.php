@@ -29,7 +29,35 @@ function csrf_check(): void
 
 function current_user(): ?array
 {
-    return $_SESSION['user'] ?? null;
+    global $pdo;
+    static $loaded = false;
+    static $resolved = null;
+    if ($loaded) return $resolved;
+    $loaded = true;
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    if ($userId <= 0) return null;
+
+    $query = $pdo->prepare(
+        'SELECT id,username,full_name,is_admin,is_active FROM users WHERE id=? LIMIT 1'
+    );
+    $query->execute([$userId]);
+    $user = $query->fetch();
+
+    if (!$user || (int) $user['is_active'] !== 1) {
+        unset($_SESSION['user']);
+        session_regenerate_id(true);
+        return null;
+    }
+
+    $resolved = [
+        'id' => (int) $user['id'],
+        'username' => $user['username'],
+        'full_name' => $user['full_name'],
+        'is_admin' => (int) $user['is_admin'] === 1,
+    ];
+    $_SESSION['user'] = $resolved;
+    return $resolved;
 }
 
 function require_login(): void
