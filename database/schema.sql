@@ -47,4 +47,5 @@ INSERT OR IGNORE INTO pages(page_key,title) VALUES
  ('project_report','گزارش فروش پروژه‌ای'),
  ('store_settings','تنظیمات فروشگاهی'),
  ('project_settings','تنظیمات پروژه‌ای'),
- ('users','مدیریت کاربران');
+ ('users','مدیریت کاربران'),
+ ('diagnostics','بررسی اتصال و منابع داده');
