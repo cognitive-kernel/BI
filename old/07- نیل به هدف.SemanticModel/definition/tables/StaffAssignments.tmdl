@@ -60,7 +60,8 @@ table StaffAssignments
 				    Assignments_Sheet = Source{[Item="Assignments",Kind="Sheet"]}[Data],
 				    #"Promoted Headers" = Table.PromoteHeaders(Assignments_Sheet, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Seller_Name", type text}, {"SortOrder", Int64.Type}, {"Active", Int64.Type}}),
-				    #"Added ReportName" = Table.AddColumn(#"Changed Type", "ReportName", each if [ReportKey] = "store" then "فروشگاهی" else if [ReportKey] = "project" then "پروژه‌ای" else null, type text)
+				    #"Filtered Active" = Table.SelectRows(#"Changed Type", each [Active] = 1),
+				    #"Added ReportName" = Table.AddColumn(#"Filtered Active", "ReportName", each if [ReportKey] = "store" then "فروشگاهی" else if [ReportKey] = "project" then "پروژه‌ای" else null, type text)
 				in
 				    #"Added ReportName"
 
