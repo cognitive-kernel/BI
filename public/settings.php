@@ -61,7 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key,defaults_seeded) VALUES(?,1)')->execute([$key]);
                     $pdo->prepare('UPDATE report_config SET defaults_seeded=1 WHERE report_key=?')->execute([$key]);
                 }
-                $pdo->commit(); $message = 'تخصیص پرسنل به گزارش‌ها ذخیره شد.';
+                $pdo->commit();
+                StaffAssignmentsWorkbook::syncFromPdo($pdo);
+                $message = 'تخصیص پرسنل به گزارش‌ها ذخیره شد.';
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 $error = 'ذخیره تخصیص پرسنل ناموفق بود: ' . $exception->getMessage();
@@ -169,6 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+}
+
+try {
+    if (StaffAssignmentsWorkbook::all() === []) StaffAssignmentsWorkbook::syncFromPdo($pdo);
+} catch (Throwable $exception) {
+    $error = $error ?: ('همگام‌سازی فایل تخصیص پرسنل ناموفق بود: ' . $exception->getMessage());
 }
 
 $selectedQuery = $pdo->prepare(
