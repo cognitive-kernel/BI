@@ -477,7 +477,7 @@ final class PowerBiData
         $rows = [];
         foreach ($staff as $person) {
             $id = (int) $person['seller_id'];
-            if (!array_key_exists($id, $targetMap)) continue; // PBIX Target table has no row for this seller/month.
+            // Every active seller assigned in settings must appear, even when the source Target.xlsx has no row for this month.
             $target = (float) ($targetMap[$id]['target'] ?? 0);
             $sale = (float) ($allSales[$id]['sale_amount'] ?? 0);
             $targetToday = self::targetToDate($target, $daysInMonth, $lastDay);
