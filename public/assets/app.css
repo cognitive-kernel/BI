@@ -142,3 +142,15 @@ footer{padding:18px 10px 4px;text-align:center;color:#718db5;font-size:11px;posi
  .seller-identity strong{font-size:13px}
  .seller-card-metrics b{font-size:12px}
 }
+
+.button-secondary{background:#e8eef7!important;color:#1b365e!important;border:1px solid #c8d6e8!important}.button-secondary:hover{background:#dce7f5!important}
+.inline-reset-form{margin:0}.inline-reset-form button{white-space:nowrap;font-size:11px;padding:7px 10px}
+.user-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.user-panel-heading h2{margin:0 0 4px}.user-panel-heading small{color:#718096}
+.permissions-form{margin-top:14px}.permissions-form table input[type=checkbox]{width:17px;height:17px;accent-color:#147da5}
+.password-reset-form{margin-top:16px;padding-top:14px;border-top:1px solid #dfe6f0}.user-create-form{align-items:end}
+.diagnostic-list{display:grid;gap:10px;margin-top:18px}.diagnostic-row{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:center;gap:14px;border:1px solid #e1e8f1;border-radius:12px;padding:13px 15px;background:#fbfcfe}
+.diagnostic-state{display:inline-flex;align-items:center;justify-content:center;border-radius:16px;padding:6px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.diagnostic-state.is-ok{background:#def7ee;color:#08734d}.diagnostic-state.is-error{background:#fde8eb;color:#a62339}
+.diagnostic-row strong{font-size:14px}.diagnostic-row p{margin:5px 0 0;font-size:12px;color:#596b83;overflow-wrap:anywhere;line-height:1.8}
+.diagnostic-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}.diagnostic-footer a{color:#087c9c;font-weight:700;text-decoration:none}.diagnostic-footer .success{color:#08734d}
+@media(max-width:600px){.diagnostic-row{grid-template-columns:1fr;gap:7px}.diagnostic-state{justify-self:start}}
