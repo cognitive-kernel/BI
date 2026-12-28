@@ -25,9 +25,20 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$canManage) { http_response_code(403); exit('مجوز مدیریت تنظیمات را ندارید.'); }
     csrf_check();
     $action = (string) ($_POST['action'] ?? '');
+
+    // Assignment submission may update either or both report lists. Check
+    // the permissions for the lists being managed, not only the current tab.
+    if ($action === 'staff_assignments') {
+        if (!$canManageStore && !$canManageProject) {
+            http_response_code(403);
+            exit('مجوز مدیریت تخصیص پرسنل را ندارید.');
+        }
+    } elseif (!$canManage) {
+        http_response_code(403);
+        exit('مجوز مدیریت تنظیمات را ندارید.');
+    }
 
     if ($action === 'staff_assignments') {
         if (!$available) {

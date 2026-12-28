@@ -29,7 +29,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:line
 .section-title{display:flex;align-items:center;gap:11px}
 .section-title h2{font-size:20px;margin:0;font-weight:800;color:#fff}
 .section-icon{width:37px;height:37px;display:grid;place-items:center;border:1px solid rgba(73,224,210,.65);border-radius:9px;color:#51e2d4;font-size:25px;line-height:1}
-.period-chip{color:#d7e7fa;font-size:13px;border:1px solid rgba(138,178,224,.4);border-radius:18px;padding:6px 13px;background:#0a2856}
+.report-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.people-count-chip{color:#d7f8f2;font-size:12px;border:1px solid rgba(50,210,190,.42);border-radius:18px;padding:6px 12px;background:rgba(9,94,105,.28);white-space:nowrap}.period-chip{color:#d7e7fa;font-size:13px;border:1px solid rgba(138,178,224,.4);border-radius:18px;padding:6px 13px;background:#0a2856}
 .dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.98fr) minmax(0,1fr);align-items:stretch;gap:22px;direction:ltr;padding:0 10px}
 .people-column{display:flex;flex-direction:column;justify-content:center;gap:17px;min-width:0;direction:rtl}
 .seller-card{position:relative;padding:15px 16px 13px;min-height:115px;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f0f4fb 100%);color:var(--ink);box-shadow:0 7px 22px rgba(0,7,24,.23),inset 0 1px 0 #fff;border:1px solid rgba(255,255,255,.75);overflow:hidden}

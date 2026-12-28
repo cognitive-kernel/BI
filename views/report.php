@@ -118,7 +118,10 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
 
 <div class="report-section-heading">
     <div class="section-title"><span class="section-icon"><?= $key === 'store' ? '▤' : '▥' ?></span><h2><?= e($title) ?></h2></div>
-    <span class="period-chip"><?= e($monthText) ?></span>
+    <div class="report-meta">
+        <span class="people-count-chip">تعداد پرسنل: <?= e(count($rows)) ?></span>
+        <span class="period-chip"><?= e($monthText) ?></span>
+    </div>
 </div>
 
 <?php if (!$rows): ?>
