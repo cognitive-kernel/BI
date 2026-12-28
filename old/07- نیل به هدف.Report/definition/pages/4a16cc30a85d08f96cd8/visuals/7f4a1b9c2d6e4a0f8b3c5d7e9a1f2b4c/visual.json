@@ -23,11 +23,11 @@
                       "Entity": "StaffAssignments"
                     }
                   },
-                  "Property": "ReportKey"
+                  "Property": "ReportName"
                 }
               },
               "queryRef": "StaffAssignments.ReportName",
-              "nativeQueryRef": "ReportKey",
+              "nativeQueryRef": "ReportName",
               "active": true
             }
           ]
