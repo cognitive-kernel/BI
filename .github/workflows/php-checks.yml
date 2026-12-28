@@ -26,3 +26,5 @@ jobs:
         run: find app public views tests -name '*.php' -print0 | xargs -0 -n1 php -l && php -l bootstrap.php && php -l install.php
       - name: SQLite schema smoke test
         run: php tests/schema-smoke.php
+      - name: Report calculation tests
+        run: php tests/report-calculations.php
