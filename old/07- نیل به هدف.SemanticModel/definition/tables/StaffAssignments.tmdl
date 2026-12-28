@@ -1,0 +1,60 @@
+table StaffAssignments
+	lineageTag: 5d4c5a67-1f30-4c87-a00d-5e61f2a9d013
+
+	column ReportKey
+		dataType: string
+		lineageTag: 4a9f6b8c-6e91-4e16-9f4e-2e5a7c8b9d10
+		summarizeBy: none
+		sourceColumn: ReportKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Seller_ID
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b0a7c9d-1f23-4a56-8b90-1c2d3e4f5a67
+		summarizeBy: none
+		sourceColumn: Seller_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Seller_Name
+		dataType: string
+		lineageTag: 6c1b8d0e-2a34-4b67-9c01-2d3e4f5a6b78
+		summarizeBy: none
+		sourceColumn: Seller_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d2c9e1f-3b45-4c78-ad12-3e4f5a6b7c89
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e3d0f2a-4c56-4d89-be23-4f5a6b7c8d90
+		summarizeBy: none
+		sourceColumn: Active
+
+		annotation SummarizationSetBy = Automatic
+
+	partition StaffAssignments = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("\\\\127.0.0.1\\Share\\StaffAssignments.xlsx"), null, true),
+				    Assignments_Sheet = Source{[Item="Assignments",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Assignments_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Seller_Name", type text}, {"SortOrder", Int64.Type}, {"Active", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
