@@ -4,6 +4,7 @@ declare(strict_types=1);
 final class PowerBiData
 {
     private static ?PDO $dwh = null;
+    private static ?array $excelRowsCache = null;
 
     private static function dwh(): PDO
     {
@@ -72,6 +73,20 @@ final class PowerBiData
         return 29; // Matches the original Power BI calculated column Days_In_Month.
     }
 
+    public static function targetToDate(float $target, int $daysInMonth, int $lastDay): float
+    {
+        if ($daysInMonth <= 0) throw new InvalidArgumentException('تعداد روزهای ماه باید مثبت باشد.');
+        if ($lastDay < 0 || $lastDay > $daysInMonth) {
+            throw new InvalidArgumentException('روز سپری‌شده خارج از محدوده ماه است.');
+        }
+        return ($target / $daysInMonth) * $lastDay;
+    }
+
+    public static function attainmentPercent(float $actual, float $target): float
+    {
+        return $target > 0 ? ($actual / $target) * 100 : 0.0;
+    }
+
     /**
      * RANKX over monthly Target rows uses descending competition ranking:
      * 1, 2, 2, 4. It does not use dense ranking.
@@ -92,7 +107,8 @@ final class PowerBiData
 
     private static function excelRows(): array
     {
-        if (!class_exists(\\PhpOffice\\PhpSpreadsheet\\IOFactory::class)) {
+        if (self::$excelRowsCache !== null) return self::$excelRowsCache;
+        if (!class_exists('PhpOffice' . chr(92) . 'PhpSpreadsheet' . chr(92) . 'IOFactory')) {
             throw new RuntimeException('وابستگی‌های Composer نصب نشده‌اند؛ ابتدا composer install را اجرا کنید.');
         }
         $path = (string) envv('TARGET_XLSX', '');
@@ -108,7 +124,7 @@ final class PowerBiData
             if (!$sheet) throw new RuntimeException('Sheet با نام Target در فایل Excel پیدا نشد.');
 
             $rawRows = $sheet->toArray(null, true, true, true);
-            if (!$rawRows) return [];
+            if (!$rawRows) return self::$excelRowsCache = [];
 
             $headerRow = array_shift($rawRows);
             $headers = [];
@@ -144,6 +160,7 @@ final class PowerBiData
                     'target' => (float) ($record['Target'] ?? 0),
                 ];
             }
+            self::$excelRowsCache = $out;
             return $out;
         } finally {
             $book->disconnectWorksheets();
@@ -165,7 +182,9 @@ final class PowerBiData
     public static function targets(int $year, string $month): array
     {
         $month = str_pad((string) (int) $month, 2, '0', STR_PAD_LEFT);
-        $cacheKey = "targets_{$year}_{$month}";
+        $path = (string) envv('TARGET_XLSX', '');
+        $fileVersion = is_file($path) ? ((string) filemtime($path) . ':' . (string) filesize($path)) : 'missing';
+        $cacheKey = 'targets_' . $year . '_' . $month . '_' . hash('sha1', $path . ':' . $fileVersion);
         $cached = self::readCache($cacheKey, 300);
         if ($cached !== null) return $cached;
 
@@ -425,12 +444,10 @@ final class PowerBiData
 
         // Target[rank] is evaluated only across Target table rows for this exact Y-M.
         // Do not rank sellers that exist only in other months of Target.xlsx.
-        $targetRosterIds = array_map(
-            static fn($target) => (int) $target['seller_id'],
-            self::targets($year, $month)
-        );
-        $targetRosterIds = array_values(array_unique($targetRosterIds));
-        $allIds = $targetRosterIds;
+        // Include source-month Target rows plus explicit local target overrides.
+        // This keeps default ranking period-specific while allowing an administrator
+        // to introduce an override row for an enabled seller.
+        $allIds = array_values(array_unique(array_map('intval', array_keys($targetMap))));
         $allSales = self::sales($allIds, $year, $month);
         $valuesBySeller = [];
         foreach ($allIds as $id) $valuesBySeller[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
@@ -441,18 +458,19 @@ final class PowerBiData
         $rows = [];
         foreach ($staff as $person) {
             $id = (int) $person['seller_id'];
+            if (!array_key_exists($id, $targetMap)) continue; // PBIX Target table has no row for this seller/month.
             $target = (float) ($targetMap[$id]['target'] ?? 0);
             $sale = (float) ($allSales[$id]['sale_amount'] ?? 0);
-            $targetToday = $lastDay > 0 ? ($target / $daysInMonth) * $lastDay : 0;
+            $targetToday = self::targetToDate($target, $daysInMonth, $lastDay);
 
             $rows[] = [
                 'seller_id' => $id,
                 'seller_name' => $person['seller_name'],
                 'target' => $target,
                 'sale' => $sale,
-                'progress' => $target > 0 ? ($sale / $target) * 100 : 0,
+                'progress' => self::attainmentPercent($sale, $target),
                 'target_today' => $targetToday,
-                'daily_progress' => $targetToday > 0 ? ($sale / $targetToday) * 100 : 0,
+                'daily_progress' => self::attainmentPercent($sale, $targetToday),
                 'last_sale_day' => $lastDay,
                 'days_in_month' => $daysInMonth,
                 'invoice_count' => (int) ($allSales[$id]['invoice_count'] ?? 0),
