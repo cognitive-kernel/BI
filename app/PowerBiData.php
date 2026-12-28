@@ -57,10 +57,9 @@ final class PowerBiData
     private static function writeCache(string $key, array $data): void
     {
         $file = self::cacheDirectory() . '/' . $key . '.json';
-        $temporary = $file . '.' . bin2hex(random_bytes(5)) . '.tmp';
         $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        if (file_put_contents($temporary, $json, LOCK_EX) === false || !rename($temporary, $file)) {
-            @unlink($temporary);
+        // LOCK_EX avoids replace/rename differences between Linux and Windows/XAMPP.
+        if (file_put_contents($file, $json, LOCK_EX) === false) {
             throw new RuntimeException('ذخیره cache گزارش ناموفق بود.');
         }
     }
