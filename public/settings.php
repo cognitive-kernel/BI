@@ -3,7 +3,8 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 $report = ($_GET['report'] ?? 'store') === 'project' ? 'project' : 'store';
-require_page($report . '_settings', true);
+require_page($report . '_settings');
+$canManage = can($report . '_settings', true);
 
 $now = jalali_now();
 $year = (int) ($_GET['year'] ?? $now['year']);
@@ -22,6 +23,7 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$canManage) { http_response_code(403); exit('مجوز مدیریت تنظیمات را ندارید.'); }
     csrf_check();
     $action = (string) ($_POST['action'] ?? '');
 
@@ -135,6 +137,7 @@ layout_header($title);
 
 <section class="chart-panel">
 <h2>پرسنل قابل نمایش در این گزارش</h2>
+<?php if ($canManage): ?>
 <form method="post">
 <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
 <input type="hidden" name="action" value="staff">
@@ -148,10 +151,15 @@ layout_header($title);
 <p>برای انتخاب چند پرسنل، کلید Ctrl را نگه دارید. خالی‌گذاشتن انتخاب‌ها باعث نمایش هیچ پرسنلی در این گزارش می‌شود.</p>
 <button type="submit" <?= !$available ? 'disabled' : '' ?>>ذخیره فهرست پرسنل</button>
 </form>
+<?php else: ?>
+<p>پرسنل فعال این گزارش:</p>
+<ul><?php foreach ($selected as $person): ?><li><?= e($person['seller_name']) ?></li><?php endforeach; ?></ul>
+<?php endif; ?>
 </section>
 
 <section class="chart-panel">
 <h2>تعیین یا اصلاح تارگت ماهانه</h2>
+<?php if ($canManage): ?>
 <form method="post" class="filters">
 <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
 <input type="hidden" name="action" value="target">
@@ -165,11 +173,13 @@ layout_header($title);
 <label>مبلغ تارگت<input name="target_amount" type="number" min="0" step="1" required></label>
 <button type="submit" <?= !$selected ? 'disabled' : '' ?>>ذخیره تارگت</button>
 </form>
-<table><thead><tr><th>پرسنل</th><th>تارگت <?= e($year . '/' . $month) ?></th><th>عملیات</th></tr></thead><tbody>
+<?php endif; ?>
+<table><thead><tr><th>پرسنل</th><th>تارگت <?= e($year . '/' . $month) ?></th><?php if ($canManage): ?><th>عملیات</th><?php endif; ?></tr></thead><tbody>
 <?php foreach ($selected as $person): ?>
 <tr>
 <td><?= e($person['seller_name']) ?></td>
 <td><?= money_fa($targets[(int) $person['seller_id']] ?? 0) ?></td>
+<?php if ($canManage): ?>
 <td>
 <form method="post" class="inline-reset-form">
 <input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
@@ -180,6 +190,7 @@ layout_header($title);
 <button type="submit" class="button-secondary">بازگردانی از Excel</button>
 </form>
 </td>
+<?php endif; ?>
 </tr>
 <?php endforeach; ?>
 </tbody></table>
