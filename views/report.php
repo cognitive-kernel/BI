@@ -133,26 +133,26 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
     </div>
 
     <section class="performance-panel">
-        <div class="performance-heading">عملکرد کل فروش</div>
+        <div class="performance-heading" id="performance-heading">عملکرد کل فروش</div>
         <div class="main-gauge" style="--gauge-value:<?= e(max(0, min(100, $progress))) ?>%;">
             <div class="gauge-inner">
-                <strong><?= e($percentText($progress)) ?></strong>
-                <span>تحقق هدف ماه</span>
+                <strong id="performance-progress"><?= e($percentText($progress)) ?></strong>
+                <span id="performance-subtitle">تحقق هدف ماه</span>
             </div>
         </div>
 
         <div class="performance-stats">
-            <div><small>هدف ماه</small><strong><?= e($moneyMillions($totalTarget)) ?></strong></div>
-            <div><small>فروش کل</small><strong><?= e($moneyMillions($totalSale)) ?></strong></div>
+            <div><small>هدف ماه</small><strong id="performance-target"><?= e($moneyMillions($totalTarget)) ?></strong></div>
+            <div><small>فروش کل</small><strong id="performance-sale"><?= e($moneyMillions($totalSale)) ?></strong></div>
         </div>
 
         <div class="remaining-box">
-            <div><small>مانده تا هدف</small><strong><?= e($moneyMillions($remaining)) ?></strong></div>
+            <div><small>مانده تا هدف</small><strong id="performance-remaining"><?= e($moneyMillions($remaining)) ?></strong></div>
             <span class="target-icon" aria-hidden="true">◎</span>
         </div>
 
         <div class="daily-summary">
-            <div><span>تحقق روزانه</span><b><?= $totalTargetToday > 0 ? e($percentText($dailyProgress)) : '—' ?></b></div>
+            <div><span>تحقق روزانه</span><b id="performance-daily"><?= $totalTargetToday > 0 ? e($percentText($dailyProgress)) : '—' ?></b></div>
             <div><span>روز محاسبه‌شده</span><b id="performance-day"><?= $lastSaleDay > 0 ? e($lastSaleDay . ' از ' . $daysInMonth) : 'بدون فروش' ?></b></div>
         </div>
         <p class="unit-note">مبالغ به میلیون واحد پولی نمایش داده می‌شوند.</p>
@@ -164,4 +164,38 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
 </section>
 <?php endif; ?>
 
+<script>
+(() => {
+ const cards=Array.from(document.querySelectorAll(".seller-card[data-seller-id]"));
+ const panel=document.querySelector(".performance-panel"); if(!cards.length||!panel)return;
+ const n=v=>Number.parseFloat(v||"0")||0;
+ const fmt=v=>new Intl.NumberFormat("fa-IR",{maximumFractionDigits:1}).format(v);
+ const money=v=>new Intl.NumberFormat("fa-IR",{maximumFractionDigits:0}).format(v/1000000);
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ const render=selected=>{
+  const people=selected?[selected]:cards;
+  const target=people.reduce((s,x)=>s+n(x.dataset.target),0);
+  const sale=people.reduce((s,x)=>s+n(x.dataset.sale),0);
+  const dailyTarget=people.reduce((s,x)=>s+n(x.dataset.targetToday),0);
+  const progress=target>0?sale/target*100:0;
+  const daily=dailyTarget>0?sale/dailyTarget*100:0;
+  const lastDay=Math.max(0,...people.map(x=>n(x.dataset.lastSaleDay)));
+  const days=n(people[0]?.dataset.daysInMonth);
+  put("performance-heading",selected?"عملکرد فروش "+selected.dataset.sellerName:"عملکرد کل فروش");
+  put("performance-subtitle",selected?"تحقق هدف ماه شخص انتخاب‌شده":"تحقق هدف ماه همه اشخاص");
+  put("performance-progress",fmt(progress)+"٪");put("performance-target",money(target));
+  put("performance-sale",money(sale));put("performance-remaining",money(Math.max(0,target-sale)));
+  put("performance-daily",dailyTarget>0?fmt(daily)+"٪":"—");
+  put("performance-day",lastDay>0?fmt(lastDay)+" از "+fmt(days):"بدون فروش");
+  const gauge=panel.querySelector(".main-gauge");if(gauge)gauge.style.setProperty("--gauge-value",Math.max(0,Math.min(100,progress))+"%");
+  cards.forEach(card=>{const active=card===selected;card.classList.toggle("is-selected",active);card.setAttribute("aria-pressed",active?"true":"false");});
+ };
+ cards.forEach(card=>{card.tabIndex=0;card.setAttribute("role","button");
+  card.addEventListener("click",event=>{event.stopPropagation();render(card.classList.contains("is-selected")?null:card);});
+  card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();render(card.classList.contains("is-selected")?null:card);}});
+ });
+ document.addEventListener("click",event=>{if(!event.target.closest(".seller-card"))render(null);});
+ render(null);
+})();
+</script>
 <?php layout_footer(); ?>
