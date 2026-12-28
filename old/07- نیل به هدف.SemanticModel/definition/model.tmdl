@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["sale Fact_Invoice","sale Dim_Product","sale Dim_Customer","sale Dim_Seller","sale Dim_Currency","sale Dim_Company","sale Dim_DC","sale Dim_Date","Last_ETL_Date","sale Dim_Branch","sale Dim_Sales_Office","sale Dim_Sales_Structure","mymeasure","Financial Fact_Financial_Statements","Store Dim_Part","sale Product_Group","Dim_Product_Part","Target","Query1","Target_pic"]
+annotation PBI_QueryOrder = ["sale Fact_Invoice","sale Dim_Product","sale Dim_Customer","sale Dim_Seller","sale Dim_Currency","sale Dim_Company","sale Dim_DC","sale Dim_Date","Last_ETL_Date","sale Dim_Branch","sale Dim_Sales_Office","sale Dim_Sales_Structure","mymeasure","Financial Fact_Financial_Statements","Store Dim_Part","sale Product_Group","Dim_Product_Part","Target","Query1","Target_pic","StaffAssignments"]
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
