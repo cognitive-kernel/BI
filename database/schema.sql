@@ -40,6 +40,11 @@ CREATE TABLE IF NOT EXISTS report_targets (
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(report_key,seller_id,year,month)
 );
+CREATE TABLE IF NOT EXISTS staff_photos (
+ seller_id INTEGER PRIMARY KEY,
+ photo_path TEXT NOT NULL,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE INDEX IF NOT EXISTS idx_report_staff_active ON report_staff(report_key,active,sort_order);
 CREATE INDEX IF NOT EXISTS idx_report_targets_period ON report_targets(report_key,year,month);
 INSERT OR IGNORE INTO pages(page_key,title) VALUES
