@@ -55,6 +55,9 @@ if (!in_array('is_admin', array_column($userColumns, 'name'), true)) {
 }
 $pdo->exec("UPDATE users SET is_admin = 1 WHERE username = 'admin' AND NOT EXISTS (SELECT 1 FROM users WHERE is_admin = 1)");
 
+$autoload = BASE_PATH . '/vendor/autoload.php';
+if (is_file($autoload)) require_once $autoload;
+
 require_once BASE_PATH . '/app/helpers.php';
 require_once BASE_PATH . '/app/Auth.php';
 require_once BASE_PATH . '/app/PowerBiData.php';
