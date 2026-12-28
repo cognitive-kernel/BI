@@ -109,7 +109,7 @@ function jalali_now(): array
 function layout_header(string $title): void
 {
     $user = current_user();
-    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title) . '</title><link rel="stylesheet" href="assets/app.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><header class="topbar"><b>نیل به هدف</b><nav>';
+    echo '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . e($title) . '</title><link rel="stylesheet" href="assets/app.css"></head><body><header class="topbar"><b>نیل به هدف</b><nav>';
     $links = [
         ['store_report', 'گزارش فروشگاهی', 'store.php'],
         ['project_report', 'گزارش پروژه‌ای', 'project.php'],
