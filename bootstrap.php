@@ -53,7 +53,7 @@ $userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll();
 if (!in_array('is_admin', array_column($userColumns, 'name'), true)) {
     $pdo->exec('ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0');
 }
-$pdo->exec("UPDATE users SET is_admin = 1 WHERE username = 'admin' AND NOT EXISTS (SELECT 1 FROM users WHERE is_admin = 1)");
+$pdo->exec('UPDATE users SET is_admin = 1 WHERE id = (SELECT id FROM users ORDER BY id LIMIT 1) AND NOT EXISTS (SELECT 1 FROM users WHERE is_admin = 1)');
 
 $autoload = BASE_PATH . '/vendor/autoload.php';
 if (is_file($autoload)) require_once $autoload;
