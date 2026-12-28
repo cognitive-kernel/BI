@@ -18,6 +18,7 @@ layout_header('بررسی اتصال و منابع داده');
                 <span class="diagnostic-state <?= $check['ok'] ? 'is-ok' : 'is-error' ?>"><?= $check['ok'] ? 'موفق' : 'نیازمند بررسی' ?></span>
                 <div><strong><?= e([
                     'php_pdo_sqlite' => 'پایگاه داده محلی SQLite',
+                    'php_pdo_sqlsrv' => 'درایور اتصال SQL Server',
                     'php_intl' => 'تقویم شمسی PHP',
                     'php_mbstring' => 'پردازش متن فارسی',
                     'excel' => 'فایل Excel تارگت',
