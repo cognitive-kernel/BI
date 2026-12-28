@@ -92,6 +92,9 @@ final class PowerBiData
 
     private static function excelRows(): array
     {
+        if (!class_exists('PhpOffice\\\\PhpSpreadsheet\\\\IOFactory')) {
+            throw new RuntimeException('وابستگی‌های Composer نصب نشده‌اند؛ ابتدا composer install را اجرا کنید.');
+        }
         $path = (string) envv('TARGET_XLSX', '');
         if ($path === '' || !is_file($path) || !is_readable($path)) {
             throw new RuntimeException('فایل Target.xlsx در مسیر تنظیم‌شده قابل خواندن نیست: ' . ($path ?: '(خالی)'));
@@ -265,6 +268,88 @@ final class PowerBiData
         $value = $value ? (string) $value : null;
         self::writeCache('last_etl_update', ['value' => $value]);
         return $value;
+    }
+
+    public static function diagnostics(): array
+    {
+        $checks = [];
+        $checks['php_pdo_sqlite'] = [
+            'ok' => extension_loaded('pdo_sqlite'),
+            'detail' => extension_loaded('pdo_sqlite') ? 'افزونه SQLite فعال است.' : 'افزونه pdo_sqlite فعال نیست.',
+        ];
+        $checks['php_intl'] = [
+            'ok' => extension_loaded('intl'),
+            'detail' => extension_loaded('intl') ? 'افزونه تاریخ شمسی فعال است.' : 'افزونه intl فعال نیست.',
+        ];
+        $checks['php_mbstring'] = [
+            'ok' => extension_loaded('mbstring'),
+            'detail' => extension_loaded('mbstring') ? 'افزونه پردازش متن فعال است.' : 'افزونه mbstring فعال نیست.',
+        ];
+
+        try {
+            $people = self::excelStaff();
+            $checks['excel'] = [
+                'ok' => count($people) > 0,
+                'detail' => count($people) > 0
+                    ? count($people) . ' پرسنل از فایل Target.xlsx خوانده شد.'
+                    : 'فایل و شیت باز شدند اما پرسنلی در داده‌ها پیدا نشد.',
+            ];
+        } catch (Throwable $exception) {
+            $checks['excel'] = ['ok' => false, 'detail' => $exception->getMessage()];
+        }
+
+        try {
+            $query = self::dwh()->query(
+                'SELECT TOP (0)
+                    f.Seller_ID, f.Net_Price, f.Is_Return, f.Invoice_Status,
+                    f.Invoice_ID, f.Customer_ID, f.Invoice_Item_ID, f.Gr_Date,
+                    s.Seller_ID_BK, d.MiladiDateKey, d.jyear, d.jmonthN, d.J_Day
+                 FROM sale.Fact_Invoice AS f
+                 INNER JOIN sale.Dim_Seller AS s ON s.Seller_ID_BK = f.Seller_ID
+                 INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date'
+            );
+            $query->closeCursor();
+            $checks['dwh_sales'] = [
+                'ok' => true,
+                'detail' => 'اتصال DWH برقرار است و جداول و ستون‌های موردنیاز گزارش فروش قابل خواندن هستند.',
+            ];
+        } catch (Throwable $exception) {
+            $checks['dwh_sales'] = ['ok' => false, 'detail' => $exception->getMessage()];
+        }
+
+        try {
+            $query = self::dwh()->query('SELECT TOP (0) ID, ETL_Name, Last_Date FROM dbo.Last_ETL_Date');
+            $query->closeCursor();
+            $checks['dwh_etl'] = [
+                'ok' => true,
+                'detail' => 'جدول dbo.Last_ETL_Date و ستون‌های موردنیاز قابل خواندن هستند.',
+            ];
+        } catch (Throwable $exception) {
+            $checks['dwh_etl'] = ['ok' => false, 'detail' => $exception->getMessage()];
+        }
+
+        $imageDirectory = (string) envv('TARGET_PICTURES', '');
+        $realDirectory = $imageDirectory !== '' ? realpath($imageDirectory) : false;
+        if ($realDirectory === false || !is_dir($realDirectory) || !is_readable($realDirectory)) {
+            $checks['photos'] = [
+                'ok' => false,
+                'detail' => 'پوشه Target_pic وجود ندارد یا حساب سرویس وب اجازه خواندن آن را ندارد.',
+            ];
+        } else {
+            $files = glob($realDirectory . DIRECTORY_SEPARATOR . '*') ?: [];
+            $imageCount = 0;
+            foreach ($files as $file) {
+                if (is_file($file) && preg_match('/^\\d+\\.(jpg|jpeg|png|gif|webp)$/i', basename($file))) $imageCount++;
+            }
+            $checks['photos'] = [
+                'ok' => $imageCount > 0,
+                'detail' => $imageCount > 0
+                    ? $imageCount . ' فایل تصویر شماره‌گذاری‌شده پیدا شد.'
+                    : 'پوشه قابل خواندن است اما تصویرهایی با نام رتبه (مانند 1.jpg) پیدا نشد.',
+            ];
+        }
+
+        return $checks;
     }
 
     private static function seedDefaults(string $reportKey): void
