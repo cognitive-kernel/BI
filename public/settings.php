@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $error = 'ذخیره فایل تصویر ناموفق بود.';
                         } else {
                             foreach (glob($photoDirectory . DIRECTORY_SEPARATOR . $sellerId . '.*') ?: [] as $oldPhoto) {
-                                if ($oldPhoto !== $destination && is_file($oldPhoto)) unlink($oldPhoto);
+                                if (realpath($oldPhoto) !== realpath($destination) && is_file($oldPhoto)) unlink($oldPhoto);
                             }
                             $savePhoto = $pdo->prepare('INSERT INTO staff_photos(seller_id,photo_path,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(seller_id) DO UPDATE SET photo_path=excluded.photo_path,updated_at=CURRENT_TIMESTAMP');
                             $savePhoto->execute([$sellerId, $relativePath]);
