@@ -88,6 +88,7 @@ function layout_header(string $title): void
         ['store_settings', 'تنظیمات فروشگاهی', 'settings.php?report=store'],
         ['project_settings', 'تنظیمات پروژه‌ای', 'settings.php?report=project'],
         ['users', 'مدیریت کاربران', 'users.php'],
+        ['diagnostics', 'بررسی اتصال', 'diagnostics.php'],
     ];
     foreach ($links as [$key, $label, $url]) {
         if (can($key)) echo '<a href="' . e($url) . '">' . e($label) . '</a>';
