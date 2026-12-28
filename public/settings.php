@@ -69,11 +69,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $monthNumber = $postedMonth;
             $year = $postedYear;
             $month = str_pad((string) $monthNumber, 2, '0', STR_PAD_LEFT);
-            $delete = $pdo->prepare(
-                'DELETE FROM report_targets WHERE report_key=? AND seller_id=? AND year=? AND month=?'
+            $activeCheck = $pdo->prepare(
+                'SELECT 1 FROM report_staff WHERE report_key=? AND seller_id=? AND active=1'
             );
-            $delete->execute([$report, $sellerId, $year, $month]);
-            $message = 'تارگت به مقدار اصلی فایل Excel بازگردانده شد.';
+            $activeCheck->execute([$report, $sellerId]);
+            if (!$activeCheck->fetchColumn()) {
+                $error = 'پرسنل انتخاب‌شده در این گزارش فعال نیست.';
+            } else {
+                $delete = $pdo->prepare(
+                    'DELETE FROM report_targets WHERE report_key=? AND seller_id=? AND year=? AND month=?'
+                );
+                $delete->execute([$report, $sellerId, $year, $month]);
+                $message = 'تارگت به مقدار اصلی فایل Excel بازگردانده شد.';
+            }
         }
     } elseif ($action === 'target') {
         $postedYear = (int) ($_POST['year'] ?? $year);
