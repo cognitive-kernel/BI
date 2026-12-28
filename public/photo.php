@@ -4,7 +4,7 @@ require dirname(__DIR__) . '/bootstrap.php';
 require_login();
 
 $rank = filter_input(INPUT_GET, 'rank', FILTER_VALIDATE_INT);
-if (!$rank || $rank < 1 || $rank > 100) {
+if (!$rank || $rank < 1 || $rank > 9999) {
     http_response_code(404);
     exit;
 }
