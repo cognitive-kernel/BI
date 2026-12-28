@@ -57,6 +57,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'ذخیره پرسنل ناموفق بود: ' . $exception->getMessage();
             }
         }
+    } elseif ($action === 'reset_target') {
+        $postedYear = (int) ($_POST['year'] ?? $year);
+        $postedMonth = (int) ($_POST['month'] ?? $monthNumber);
+        $sellerId = (int) ($_POST['seller_id'] ?? 0);
+        if ($postedYear < 1300 || $postedYear > 1600 || $postedMonth < 1 || $postedMonth > 12 || $sellerId <= 0) {
+            $error = 'سال، ماه یا پرسنل برای بازگردانی تارگت معتبر نیست.';
+        } else {
+            $monthNumber = $postedMonth;
+            $year = $postedYear;
+            $month = str_pad((string) $monthNumber, 2, '0', STR_PAD_LEFT);
+            $delete = $pdo->prepare(
+                'DELETE FROM report_targets WHERE report_key=? AND seller_id=? AND year=? AND month=?'
+            );
+            $delete->execute([$report, $sellerId, $year, $month]);
+            $message = 'تارگت به مقدار اصلی فایل Excel بازگردانده شد.';
+        }
     } elseif ($action === 'target') {
         $postedYear = (int) ($_POST['year'] ?? $year);
         $postedMonth = (int) ($_POST['month'] ?? $monthNumber);
@@ -149,9 +165,22 @@ layout_header($title);
 <label>مبلغ تارگت<input name="target_amount" type="number" min="0" step="1" required></label>
 <button type="submit" <?= !$selected ? 'disabled' : '' ?>>ذخیره تارگت</button>
 </form>
-<table><thead><tr><th>پرسنل</th><th>تارگت <?= e($year . '/' . $month) ?></th></tr></thead><tbody>
+<table><thead><tr><th>پرسنل</th><th>تارگت <?= e($year . '/' . $month) ?></th><th>عملیات</th></tr></thead><tbody>
 <?php foreach ($selected as $person): ?>
-<tr><td><?= e($person['seller_name']) ?></td><td><?= money_fa($targets[(int) $person['seller_id']] ?? 0) ?></td></tr>
+<tr>
+<td><?= e($person['seller_name']) ?></td>
+<td><?= money_fa($targets[(int) $person['seller_id']] ?? 0) ?></td>
+<td>
+<form method="post" class="inline-reset-form">
+<input type="hidden" name="_csrf" value="<?= e(csrf_token()) ?>">
+<input type="hidden" name="action" value="reset_target">
+<input type="hidden" name="seller_id" value="<?= e($person['seller_id']) ?>">
+<input type="hidden" name="year" value="<?= e($year) ?>">
+<input type="hidden" name="month" value="<?= e($monthNumber) ?>">
+<button type="submit" class="button-secondary">بازگردانی از Excel</button>
+</form>
+</td>
+</tr>
 <?php endforeach; ?>
 </tbody></table>
 </section>
