@@ -26,7 +26,7 @@
                   "Property": "ReportKey"
                 }
               },
-              "queryRef": "StaffAssignments.ReportKey",
+              "queryRef": "StaffAssignments.ReportName",
               "nativeQueryRef": "ReportKey",
               "active": true
             }
