@@ -400,11 +400,21 @@ final class PowerBiData
              VALUES (?, ?, ?, ?, 1)'
         );
         $order = 0;
+        $foundNames = [];
         foreach (self::excelStaff() as $person) {
             if (in_array($person['seller_name'], $allowedNames, true)) {
                 $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
+                $foundNames[] = $person['seller_name'];
             }
         }
+
+        $missingNames = array_values(array_diff($allowedNames, $foundNames));
+        if ($missingNames) {
+            throw new RuntimeException(
+                'این پرسنل در فایل Target.xlsx پیدا نشدند: ' . implode('، ', $missingNames)
+            );
+        }
+
         $pdo->prepare('UPDATE report_config SET defaults_seeded = 1 WHERE report_key = ?')
             ->execute([$reportKey]);
     }
