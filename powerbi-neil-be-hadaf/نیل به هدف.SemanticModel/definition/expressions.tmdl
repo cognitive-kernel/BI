@@ -1,4 +1,4 @@
-expression DWHHost = "." meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DWHHost = "192.168.1.76" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression DWHDatabase = "DWH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression TargetWorkbookPath = "\\192.168.1.76\Share\Target.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression SQLiteDatabasePath = "\\192.168.1.110\storage\app.sqlite" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
