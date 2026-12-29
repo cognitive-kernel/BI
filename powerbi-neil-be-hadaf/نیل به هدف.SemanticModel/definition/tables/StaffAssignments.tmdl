@@ -19,10 +19,11 @@ table StaffAssignments
         dataType: int64
         summarizeBy: none
         sourceColumn: Active
-    column PhotoPath
+    column PhotoUrl
         dataType: string
         summarizeBy: none
-        sourceColumn: PhotoPath
+        sourceColumn: PhotoUrl
+        dataCategory: ImageUrl
     column DisplaySide = VAR CurrentReportKey = StaffAssignments[ReportKey] VAR TotalPeople = COUNTROWS(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey)) VAR CurrentPositionKey = StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID] VAR Position = RANKX(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey), StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID], CurrentPositionKey, ASC, DENSE) RETURN IF(Position <= ROUNDUP(DIVIDE(TotalPeople, 2), 0), "Left", "Right")
         dataType: string
         summarizeBy: none
@@ -35,6 +36,15 @@ table StaffAssignments
                 AssignmentsSource = Odbc.Query(SQLiteConnectionString, "SELECT rs.report_key AS ReportKey, rs.seller_id AS Seller_ID, rs.seller_name AS Seller_Name, rs.sort_order AS SortOrder, rs.active AS Active, sp.photo_path AS PhotoPath FROM report_staff AS rs LEFT JOIN staff_photos AS sp ON sp.seller_id = rs.seller_id"),
                 Typed = Table.TransformColumnTypes(AssignmentsSource, {{ "ReportKey", type text }, { "Seller_ID", Int64.Type }, { "Seller_Name", type text }, { "SortOrder", Int64.Type }, { "Active", Int64.Type }, { "PhotoPath", type text }}),
                 ActiveAssignments = Table.SelectRows(Typed, each [ReportKey] <> null and List.Contains({"store", "project"}, Text.Lower(Text.Trim([ReportKey]))) and [Seller_ID] <> null and [Seller_ID] > 0 and [Seller_Name] <> null and [Active] = 1),
-                Result = ActiveAssignments
+                PhotosWithUrl = Table.AddColumn(ActiveAssignments, "PhotoUrl", each
+                    let
+                        RawPath = [PhotoPath],
+                        NormalizedPath = if RawPath = null then null else Text.Replace(RawPath, Character.FromNumber(92), "/"),
+                        RelativePath = if NormalizedPath = null then null else try Text.AfterDelimiter(NormalizedPath, "storage/staff-photos/") otherwise Text.TrimStart(NormalizedPath, "/"),
+                        AbsolutePath = if RelativePath = null then null else Text.Replace(StaffPhotosFolder & "/" & RelativePath, Character.FromNumber(92), "/"),
+                        SafePath = if AbsolutePath = null then null else Text.Replace(AbsolutePath, " ", "%20")
+                    in
+                        if SafePath = null then null else "file:///" & SafePath, type text),
+                Result = Table.RemoveColumns(PhotosWithUrl, {"PhotoPath"})
             in
                 Result
