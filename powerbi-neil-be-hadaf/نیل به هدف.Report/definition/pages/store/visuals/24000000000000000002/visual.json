@@ -6,7 +6,7 @@
     "y": 200,
     "z": 10,
     "width": 480,
-    "height": 620,
+    "height": 1800,
     "tabOrder": 2
   },
   "visual": {
@@ -175,7 +175,7 @@
             "imageHeight": {
               "expr": {
                 "Literal": {
-                  "Value": "118D"
+                  "Value": "180D"
                 }
               }
             },
