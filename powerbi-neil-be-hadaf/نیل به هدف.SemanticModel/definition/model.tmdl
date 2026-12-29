@@ -3,3 +3,12 @@ model Model
     defaultPowerBIDataSourceVersion: powerBI_V3
     sourceQueryCulture: fa-IR
     annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Dim_Date
+ref table Dim_Seller
+ref table EmployeePhotos
+ref table Fact_Invoice
+ref table StaffAssignments
+ref table Target
+ref table TargetOverrides
+ref table شاخص‌ها
