@@ -30,7 +30,7 @@
 1. مخزن را دریافت کنید.
 2. در ریشه پروژه اجرا کنید: `composer install --no-dev --optimize-autoloader`.
 3. فایل `.env.example` را به `.env` کپی کنید.
-4. مقادیر `DWH_HOST`، `DWH_DATABASE`، `DWH_USERNAME`، `DWH_PASSWORD`، `TARGET_XLSX`، `TARGET_PICTURES` و `STAFF_ASSIGNMENTS_XLSX` را تنظیم کنید. مسیر نمونه فایل تخصیص `\\192.168.1.110\Share\StaffAssignments.xlsx` است.
+4. مقادیر `DWH_HOST`، `DWH_DATABASE`، `DWH_USERNAME`، `DWH_PASSWORD`، `TARGET_XLSX` و `TARGET_PICTURES` را تنظیم کنید. در مدل Power BI نیز پارامتر `SQLiteDatabasePath` را به همان فایل `storage/app.sqlite` نسخه وب متصل کنید.
 5. Document Root وب‌سرور را روی پوشه `public` قرار دهید؛ پوشه‌های `app`، `database`، `storage`، `vendor` و فایل `.env` نباید از وب قابل دسترسی باشند.
 6. یک بار آدرس `/install.php` را باز کنید و مدیر اولیه را بسازید. پس از ساخت مدیر، فایل قفل `storage/installed.lock` ایجاد می‌شود و نصب مجدد غیرفعال خواهد شد.
 7. مطمئن شوید پوشه `storage` برای کاربر سرویس وب قابل نوشتن است.
