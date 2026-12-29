@@ -28,18 +28,13 @@ table StaffAssignments
         mode: import
         source =
             let
-                Workbook = Excel.Workbook(File.Contents(StaffAssignmentsWorkbookPath), null, true),
-                Sheet = Workbook{[Item="Assignments", Kind="Sheet"]}[Data],
-                Headers = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
-                Typed = Table.TransformColumnTypes(Headers, {{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Seller_Name", type text}, {"SortOrder", Int64.Type}, {"Active", Int64.Type}}),
+                // SQLite is the same authoritative database used by the Web settings.
+                AssignmentsSource = Odbc.Query(SQLiteConnectionString, "SELECT rs.report_key AS ReportKey, rs.seller_id AS Seller_ID, rs.seller_name AS Seller_Name, rs.sort_order AS SortOrder, rs.active AS Active, sp.photo_path AS PhotoPath FROM report_staff AS rs LEFT JOIN staff_photos AS sp ON sp.seller_id = rs.seller_id"),
+                Typed = Table.TransformColumnTypes(AssignmentsSource, {{ "ReportKey", type text }, { "Seller_ID", Int64.Type }, { "Seller_Name", type text }, { "SortOrder", Int64.Type }, { "Active", Int64.Type }, { "PhotoPath", type text }}),
                 ActiveAssignments = Table.SelectRows(Typed, each [ReportKey] <> null and List.Contains({"store", "project"}, Text.Lower(Text.Trim([ReportKey]))) and [Seller_ID] <> null and [Seller_ID] > 0 and [Seller_Name] <> null and [Active] = 1),
-                PhotosSource = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos"),
-                PhotosTyped = Table.TransformColumnTypes(PhotosSource, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
-                PhotosNormalized = Table.TransformColumns(PhotosTyped, {{"PhotoPath", each if _ = null then null else Text.Replace(_, Character.FromNumber(92), "/"), type text}}),
+                PhotosNormalized = Table.TransformColumns(ActiveAssignments, {{"PhotoPath", each if _ = null then null else Text.Replace(_, Character.FromNumber(92), "/"), type text}}),
                 PhotosRelative = Table.AddColumn(PhotosNormalized, "RelativePhotoPath", each if [PhotoPath] = null then null else Text.AfterDelimiter([PhotoPath], "storage/staff-photos/"), type text),
                 PhotosWithUrl = Table.AddColumn(PhotosRelative, "PhotoUrl", each if [RelativePhotoPath] = null then null else StaffPhotosFolder & Character.FromNumber(92) & Text.Replace([RelativePhotoPath], "/", Character.FromNumber(92)), type text),
-                PhotosClean = Table.RemoveColumns(PhotosWithUrl, {"PhotoPath", "RelativePhotoPath"}),
-                MergedPhotos = Table.NestedJoin(ActiveAssignments, {"Seller_ID"}, PhotosClean, {"Seller_ID"}, "PhotoData", JoinKind.LeftOuter),
-                ExpandedPhotos = Table.ExpandTableColumn(MergedPhotos, "PhotoData", {"PhotoUrl"}, {"PhotoUrl"})
+                Result = Table.RemoveColumns(PhotosWithUrl, {"PhotoPath", "RelativePhotoPath"})
             in
-                ExpandedPhotos
+                Result
