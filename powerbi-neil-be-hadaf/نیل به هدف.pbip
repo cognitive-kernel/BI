@@ -5,6 +5,11 @@
       "report": {
         "path": "نیل به هدف.Report"
       }
+    },
+    {
+      "semanticModel": {
+        "path": "نیل به هدف.SemanticModel"
+      }
     }
   ],
   "settings": {
