@@ -5,6 +5,8 @@ model Model
     annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table Dim_Date
+ref table ETL_Last_Update
+ref table GaugeSegments
 ref table Dim_Seller
 ref table EmployeePhotos
 ref table Fact_Invoice
