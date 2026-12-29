@@ -39,6 +39,16 @@
           "name": "performance-panel20261229114500.svg",
           "path": "performance-panel20261229114500.svg",
           "type": "Image"
+        },
+        {
+          "name": "dashboard-background.svg",
+          "path": "dashboard-background.svg",
+          "type": "Image"
+        },
+        {
+          "name": "brand-logo.svg",
+          "path": "brand-logo.svg",
+          "type": "Image"
         }
       ]
     }
