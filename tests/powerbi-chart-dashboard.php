@@ -5,16 +5,8 @@ $root = dirname(__DIR__);
 $reportRoot = $root . '/powerbi-neil-be-hadaf/نیل به هدف.Report/definition';
 $reportProjectRoot = dirname($reportRoot);
 $modelRoot = $root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition';
-$expectedCharts = [
-    ['type' => 'lineChart', 'category' => ['Dim_Date', 'J_Day'], 'measures' => [['شاخص‌ها', 'فروش خالص']]],
-    ['type' => 'clusteredBarChart', 'category' => ['StaffAssignments', 'Seller_Name'], 'measures' => [['شاخص‌ها', 'فروش خالص']]],
-    ['type' => 'clusteredColumnChart', 'category' => ['StaffAssignments', 'Seller_Name'], 'measures' => [['شاخص‌ها', 'فروش خالص'], ['شاخص‌ها', 'هدف ماه']]],
-    ['type' => 'clusteredBarChart', 'category' => ['StaffAssignments', 'Seller_Name'], 'measures' => [['شاخص‌ها', 'درصد تحقق هدف']]],
-    ['type' => 'clusteredBarChart', 'category' => ['StaffAssignments', 'Seller_Name'], 'measures' => [['شاخص‌ها', 'تعداد فاکتور']]],
-];
 $pages = [
     'store' => [
-        'chartPrefix' => '22', 'buttonPrefix' => '21',
         'leftTable' => '20000000000000000008', 'rightTable' => '24000000000000000002',
         'lastUpdate' => '24000000000000000001', 'gauge' => '24000000000000000003',
         'panel' => '24000000000000000005', 'dynamicHeading' => '24000000000000000006',
@@ -23,7 +15,6 @@ $pages = [
         'monthSlicer' => '20000000000000000007', 'header' => '23000000000000000001',
     ],
     'project' => [
-        'chartPrefix' => '32', 'buttonPrefix' => '31',
         'leftTable' => '30000000000000000008', 'rightTable' => '34000000000000000002',
         'lastUpdate' => '34000000000000000001', 'gauge' => '34000000000000000003',
         'panel' => '34000000000000000005', 'dynamicHeading' => '34000000000000000006',
@@ -39,7 +30,6 @@ $expectedKpis = [
     '20000000000000000004' => ['درصد تحقق روزانه', 590, 700, 205, 70],
     '20000000000000000005' => ['روز محاسبه‌شده', 810, 700, 205, 70],
 ];
-$bookmarkIds = array_map(static fn(int $i): string => 'a6000000000000000000000' . $i, range(1, 5));
 $checks = [];
 
 $readJson = static function (string $relative) use ($reportRoot): array {
@@ -70,6 +60,13 @@ $checks['semantic model exposes timestamp and dashboard SVG measures'] =
     str_contains($metricsTmdl, "measure 'عنوان عملکرد'");
 $checks['both SVG measures are categorized as images'] =
     substr_count($metricsTmdl, 'dataCategory: ImageUrl') >= 2;
+$checks['employee SVG card matches Web dimensions, avatar stack, and typography'] =
+    str_contains($metricsTmdl, "width='480' height='180'") &&
+    str_contains($metricsTmdl, "font-size='23'") &&
+    str_contains($metricsTmdl, "font-size='16'") &&
+    str_contains($metricsTmdl, "font-size='15'") &&
+    str_contains($metricsTmdl, "x='399' y='14'") &&
+    str_contains($metricsTmdl, "x='416' y='76'");
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
@@ -98,7 +95,7 @@ foreach ($pages as $pageName => $page) {
     $pageJson = $readJson("pages/{$pageName}/page.json");
     $checks["{$pageName} page keeps its report filter and Web-width layout"] =
         (int) ($pageJson['width'] ?? 0) === 1600 &&
-        (int) ($pageJson['height'] ?? 0) === 1280 &&
+        (int) ($pageJson['height'] ?? 0) === 2000 &&
         ($pageJson['displayOption'] ?? null) === 'FitToWidth' &&
         str_contains(json_encode($pageJson, JSON_UNESCAPED_UNICODE), $page['reportKey']);
 
@@ -175,10 +172,10 @@ foreach ($pages as $pageName => $page) {
             ($table['visual']['visualType'] ?? null) === 'tableEx' &&
             (int) ($table['position']['x'] ?? -1) === $x &&
             (int) ($table['position']['y'] ?? -1) === 200 &&
-            (int) ($table['position']['height'] ?? 0) === 620 &&
+            (int) ($table['position']['height'] ?? 0) === 1800 &&
             $columnName === 'Seller_ID' &&
             $cardMeasure === 'کارت پرسنل SVG' &&
-            $imageHeight === '118D' && $imageWidth === '478D' &&
+            $imageHeight === '180D' && $imageWidth === '478D' &&
             $hiddenKeyWidth === '1D' && $cardColumnWidth === '478D' &&
             str_contains($filterJson, $side) &&
             str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'");
@@ -206,60 +203,31 @@ foreach ($pages as $pageName => $page) {
     $legacyGaugeKpi = $readJson("pages/{$pageName}/visuals/{$page['legacyGaugeKpi']}/visual.json");
     $checks["{$pageName} legacy duplicate gauge card remains hidden"] = ($legacyGaugeKpi['isHidden'] ?? false) === true;
 
-    for ($i = 1; $i <= 5; $i++) {
-        $chartId = $page['chartPrefix'] . str_repeat('0', 16) . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-        $chart = $readJson("pages/{$pageName}/visuals/{$chartId}/visual.json");
-        $state = $chart['visual']['query']['queryState'] ?? [];
-        $categoryProjection = $state['Category']['projections'][0] ?? [];
-        $category = $categoryProjection['field']['Column']['Expression']['SourceRef']['Entity'] ?? null;
-        $categoryProperty = $categoryProjection['field']['Column']['Property'] ?? null;
-        $measureRefs = [];
-        foreach (($state['Y']['projections'] ?? []) as $projection) {
-            $field = $projection['field']['Measure'] ?? [];
-            $entity = $field['Expression']['SourceRef']['Entity'] ?? null;
-            $property = $field['Property'] ?? null;
-            if ($entity !== null && $property !== null) $measureRefs[] = [$entity, $property];
-        }
-        $definition = $expectedCharts[$i - 1];
-        $checks["{$pageName} chart {$i} preserves its data binding and appears below Web layout"] =
-            ($chart['visual']['visualType'] ?? null) === $definition['type'] &&
-            [$category, $categoryProperty] === $definition['category'] &&
-            $measureRefs === $definition['measures'] &&
-            (int) ($chart['position']['y'] ?? 0) === 930 &&
-            (int) ($chart['position']['y'] ?? 0) + (int) ($chart['position']['height'] ?? 0) <= (int) $pageJson['height'] &&
-            (($i === 1 && !($chart['isHidden'] ?? false)) || ($i > 1 && ($chart['isHidden'] ?? false) === true));
+    $visualRoot = $reportRoot . "/pages/{$pageName}/visuals";
+    $chartPrefix = $pageName === 'store' ? '22' : '32';
+    $selectorPrefix = $pageName === 'store' ? '21' : '31';
+    $chartFiles = glob($visualRoot . '/' . $chartPrefix . '*/visual.json') ?: [];
+    $selectorFiles = glob($visualRoot . '/' . $selectorPrefix . '*/visual.json') ?: [];
+    $checks["{$pageName} has no charts or chart selectors that are absent from Web"] =
+        $chartFiles === [] && $selectorFiles === [];
 
-        $buttonId = $page['buttonPrefix'] . str_repeat('0', 16) . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-        $button = $readJson("pages/{$pageName}/visuals/{$buttonId}/visual.json");
-        $target = $button['visual']['visualContainerObjects']['visualLink'][0]['properties']['bookmark']['expr']['Literal']['Value'] ?? null;
-        $checks["{$pageName} chart choice {$i} remains an active selector"] =
-            ($button['visual']['visualType'] ?? null) === 'actionButton' &&
-            $target === "'{$bookmarkIds[$i - 1]}'" &&
-            (int) ($button['position']['y'] ?? 0) === 850;
+    $interactionMap = [];
+    foreach (($pageJson['visualInteractions'] ?? []) as $interaction) {
+        $interactionMap[$interaction['source']][$interaction['target']] = $interaction['type'];
     }
-}
-
-$bookmarkIndex = $readJson('bookmarks/bookmarks.json');
-$indexedIds = array_column($bookmarkIndex['items'] ?? [], 'name');
-foreach ($bookmarkIds as $i => $bookmarkId) {
-    $bookmark = $readJson("bookmarks/{$bookmarkId}.bookmark.json");
-    $checks["bookmark {$i} remains indexed and preserves date filter state"] =
-        in_array($bookmarkId, $indexedIds, true) &&
-        ($bookmark['options']['suppressData'] ?? false) === true &&
-        ($bookmark['options']['suppressDisplay'] ?? false) === false &&
-        ($bookmark['options']['suppressActiveSection'] ?? false) === true;
-    foreach (['store' => '22', 'project' => '32'] as $pageName => $prefix) {
-        $containers = $bookmark['explorationState']['sections'][$pageName]['visualContainers'] ?? [];
-        $visibleCount = 0;
-        for ($chartIndex = 1; $chartIndex <= 5; $chartIndex++) {
-            $id = $prefix . str_repeat('0', 16) . str_pad((string) $chartIndex, 2, '0', STR_PAD_LEFT);
-            $state = $containers[$id]['singleVisual']['display']['mode'] ?? 'visible';
-            if ($state !== 'hidden') $visibleCount++;
-            if (($chartIndex === $i + 1) !== ($state !== 'hidden')) $checks["bookmark {$i} {$pageName} visibility {$chartIndex}"] = false;
+    $leftId = $page['leftTable'];
+    $rightId = $page['rightTable'];
+    $targets = $pageName === 'store'
+        ? ['20000000000000000001','20000000000000000002','20000000000000000003','20000000000000000004','20000000000000000005','24000000000000000003','24000000000000000006','24000000000000000008']
+        : ['30000000000000000001','30000000000000000002','30000000000000000003','30000000000000000004','30000000000000000005','34000000000000000003','34000000000000000006','34000000000000000008'];
+    foreach ([[$leftId,$rightId],[$rightId,$leftId]] as [$source,$other]) {
+        $checks["{$pageName} employee-card selection does not filter the other employee list"] =
+            ($interactionMap[$source][$other] ?? null) === 'NoFilter';
+        foreach ($targets as $target) {
+            $checks["{$pageName} employee-card selection filters central performance visuals"] =
+                ($interactionMap[$source][$target] ?? null) === 'DataFilter';
         }
-        $checks["bookmark {$i} {$pageName} shows exactly one selectable chart"] = $visibleCount === 1;
     }
-}
 
 foreach ($checks as $label => $passed) {
     if (!$passed) {
