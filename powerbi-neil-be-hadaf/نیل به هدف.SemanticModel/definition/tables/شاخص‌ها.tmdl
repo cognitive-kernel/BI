@@ -1,8 +1,8 @@
 table شاخص‌ها
-    measure 'سال گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestYear = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), IFERROR(VALUE(Dim_Date[jyear]), BLANK())) VAR SelectedYear = IFERROR(VALUE(SELECTEDVALUE(Dim_Date[jyear])), BLANK()) RETURN COALESCE(SelectedYear, LatestYear)
+    measure 'سال گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), ALLSELECTED(Dim_Date), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestYear = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), IFERROR(VALUE(Dim_Date[jyear]), BLANK())) VAR SelectedYear = CALCULATE(SELECTEDVALUE(Dim_Date[jyear]), ALLSELECTED(Dim_Date)) RETURN COALESCE(IFERROR(VALUE(SelectedYear), BLANK()), LatestYear)
         formatString: 0
         displayFolder: بازه گزارش
-    measure 'ماه گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestMonth = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), Dim_Date[jmonthN]) VAR SelectedMonth = SELECTEDVALUE(Dim_Date[jmonthN]) RETURN COALESCE(SelectedMonth, LatestMonth)
+    measure 'ماه گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), ALLSELECTED(Dim_Date), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestMonth = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), Dim_Date[jmonthN]) VAR SelectedMonth = CALCULATE(SELECTEDVALUE(Dim_Date[jmonthN]), ALLSELECTED(Dim_Date)) RETURN COALESCE(SelectedMonth, LatestMonth)
         formatString: 0
         displayFolder: بازه گزارش
     measure 'دوره گزارش' = FORMAT([سال گزارش], "0") & "/" & FORMAT([ماه گزارش], "00")
