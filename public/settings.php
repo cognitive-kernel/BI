@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
-require_once BASE_PATH . '/app/StaffAssignmentsWorkbook.php';
 
 $report = ($_GET['report'] ?? 'store') === 'project' ? 'project' : 'store';
 require_page($report . '_settings');
@@ -62,7 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare('INSERT OR IGNORE INTO report_config(report_key,defaults_seeded) VALUES(?,1)')->execute([$key]);
                     $pdo->prepare('UPDATE report_config SET defaults_seeded=1 WHERE report_key=?')->execute([$key]);
                 }
-                StaffAssignmentsWorkbook::syncFromPdo($pdo);
                 $pdo->commit(); $message = 'تخصیص پرسنل به گزارش‌ها ذخیره شد.';
             } catch (Throwable $exception) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
