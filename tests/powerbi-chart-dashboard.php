@@ -130,7 +130,8 @@ foreach ($pages as $pageName => $page) {
         ($panel['visual']['visualType'] ?? null) === 'image' &&
         $panelResource === 'performance-panel20261229114500.svg' &&
         (int) ($panel['position']['x'] ?? -1) === 530 &&
-        (int) ($panel['position']['y'] ?? -1) === 195;
+        (int) ($panel['position']['y'] ?? -1) === 195 &&
+        (int) ($panel['position']['height'] ?? -1) === 970;
 
     $gauge = $readJson("pages/{$pageName}/visuals/{$page['gauge']}/visual.json");
     $gaugeState = $gauge['visual']['query']['queryState'] ?? [];
