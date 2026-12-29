@@ -96,7 +96,8 @@ $panelPath = $reportProjectRoot . '/StaticResources/RegisteredResources/performa
 $checks['glass panel SVG resource exists and is registered'] =
     is_file($panelPath) &&
     str_contains($registeredResources, 'performance-panel20261229114500.svg') &&
-    str_contains((string) file_get_contents($panelPath), 'linearGradient');
+    str_contains((string) file_get_contents($panelPath), 'linearGradient') &&
+    str_contains((string) file_get_contents($panelPath), 'width="540" height="1480"');
 
 foreach ($pages as $pageName => $page) {
     $pageJson = $readJson("pages/{$pageName}/page.json");
