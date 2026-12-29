@@ -39,7 +39,7 @@ table شاخص‌ها
     measure 'رتبه فروش' = VAR AssignedSellers = CALCULATETABLE(VALUES(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[DisplaySide])) RETURN RANKX(AssignedSellers, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)
         formatString: 0
 
-    measure 'آخرین بروزرسانی' = COALESCE(SELECTEDVALUE(ETL_Last_Update[LastUpdatedText]), "نامشخص")
+    measure 'آخرین بروزرسانی' = "آخرین بروزرسانی: " & COALESCE(SELECTEDVALUE(ETL_Last_Update[LastUpdatedText]), "نامشخص")
         displayFolder: بازه گزارش
     measure 'مقدار گیج' = VAR ProgressValue = MAX(0, MIN(100, [درصد تحقق هدف])) RETURN SWITCH(SELECTEDVALUE(GaugeSegments[Segment]), "تحقق شده", ProgressValue, "باقی‌مانده", 100 - ProgressValue, 0)
         formatString: 0.0
