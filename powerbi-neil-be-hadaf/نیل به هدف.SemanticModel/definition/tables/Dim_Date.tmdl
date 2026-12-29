@@ -3,28 +3,29 @@ table Dim_Date
         dataType: int64
         summarizeBy: none
         sourceColumn: MiladiDateKey
-
     column jyear
         dataType: int64
         summarizeBy: none
         sourceColumn: jyear
-
     column jmonthN
         dataType: int64
         summarizeBy: none
         sourceColumn: jmonthN
-
+    column jmonthName
+        dataType: string
+        summarizeBy: none
+        sourceColumn: jmonthName
     column J_Day
         dataType: int64
         summarizeBy: none
         sourceColumn: J_Day
-
     partition Dim_Date = m
         mode: import
         source =
             let
                 Source = Sql.Database(DWHHost, DWHDatabase),
                 Data = Source{[Schema="sale",Item="Dim_Date"]}[Data],
-                Selected = Table.SelectColumns(Data, {"MiladiDateKey", "jyear", "jmonthN", "J_Day"})
+                Selected = Table.SelectColumns(Data, {"MiladiDateKey", "jyear", "jmonthN", "J_Day"}),
+                AddMonthName = Table.AddColumn(Selected, "jmonthName", each {"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"}{[jmonthN]-1}, type text)
             in
-                Selected
+                AddMonthName
