@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $staff = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/StaffAssignments.tmdl');
+$settings = file_get_contents($root . '/public/settings.php');
+$helpers = file_get_contents($root . '/app/helpers.php');
+$rankImages = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/RankImages.tmdl');
 $overrides = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/TargetOverrides.tmdl');
 $measures = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/شاخص‌ها.tmdl');
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl');
@@ -20,6 +23,9 @@ $dateTable = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هد�
 $checks = [
     'Power BI reads staff assignments from Web SQLite' => str_contains($staff, 'FROM report_staff AS rs'),
     'Power BI reads staff photos from Web SQLite' => str_contains($staff, 'LEFT JOIN staff_photos AS sp'),
+    'Power BI uses bounded embedded portrait thumbnails rather than local file URLs' => str_contains($staff, 'PhotoDataUri') && str_contains($staff, 'powerbi') && str_contains($staff, 'Binary.Length(ImageBinary) > 2400') && str_contains($staff, 'data:image/jpeg;base64,') && !str_contains($staff, 'file:///'),
+    'staff photo uploads generate small Power BI thumbnails' => str_contains($settings, 'create_powerbi_photo_thumbnail(') && str_contains($helpers, 'function create_powerbi_photo_thumbnail') && str_contains($helpers, 'imagejpeg($thumbnail, null, $quality)') && str_contains($helpers, '2400'),
+    'rank badges are embedded only when below the thumbnail size limit' => str_contains($rankImages, 'ImageDataUri') && str_contains($rankImages, 'Binary.Length([Content]) > 2400') && str_contains($rankImages, 'Binary.ToText') && !str_contains($rankImages, 'file:///'),
     'Power BI includes only active staff assignments' => str_contains($staff, '[Active] = 1'),
     'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),
