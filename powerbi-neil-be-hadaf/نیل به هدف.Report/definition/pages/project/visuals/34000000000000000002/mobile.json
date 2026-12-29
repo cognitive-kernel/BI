@@ -1,0 +1,70 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.3.0/schema.json",
+  "position": {
+    "x": 8,
+    "y": 1012,
+    "z": 10,
+    "width": 307,
+    "height": 324,
+    "tabOrder": 10
+  },
+  "objects": {
+    "columnWidth": [
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "1D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "StaffAssignments.Seller_ID"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "303D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "شاخص‌ها.کارت پرسنل SVG"
+        }
+      }
+    ],
+    "grid": [
+      {
+        "properties": {
+          "imageWidth": {
+            "expr": {
+              "Literal": {
+                "Value": "303D"
+              }
+            }
+          },
+          "imageHeight": {
+            "expr": {
+              "Literal": {
+                "Value": "104D"
+              }
+            }
+          },
+          "rowPadding": {
+            "expr": {
+              "Literal": {
+                "Value": "3L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

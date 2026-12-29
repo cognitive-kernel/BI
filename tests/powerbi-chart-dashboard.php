@@ -262,6 +262,30 @@ foreach ($pages as $pageName => $page) {
         (int) ($chart['position']['height'] ?? -1) === 300;
     $checks["{$pageName} removes the unrelated chart-type selector only"] = $selectorFiles === [];
 
+
+    $mobileIds = $pageName === 'store'
+        ? ['23000000000000000001','25000000000000000001','24000000000000000001','20000000000000000006','20000000000000000007','26000000000000000006','24000000000000000004','26000000000000000005','24000000000000000005','24000000000000000006','24000000000000000003','24000000000000000008','24000000000000000009','26000000000000000007','26000000000000000008','20000000000000000001','20000000000000000002','26000000000000000001','26000000000000000002','20000000000000000003','26000000000000000003','26000000000000000004','20000000000000000004','20000000000000000005','24000000000000000007','20000000000000000008','24000000000000000002','22000000000000000001']
+        : ['33000000000000000001','35000000000000000001','34000000000000000001','30000000000000000006','30000000000000000007','36000000000000000006','34000000000000000004','36000000000000000005','34000000000000000005','34000000000000000006','34000000000000000003','34000000000000000008','34000000000000000009','36000000000000000007','36000000000000000008','30000000000000000001','30000000000000000002','36000000000000000001','36000000000000000002','30000000000000000003','36000000000000000003','36000000000000000004','30000000000000000004','30000000000000000005','34000000000000000007','30000000000000000008','34000000000000000002','32000000000000000001'];
+    foreach ($mobileIds as $mobileId) {
+        $mobile = $readJson("pages/{$pageName}/visuals/{$mobileId}/mobile.json");
+        $mobilePosition = $mobile['position'] ?? [];
+        $checks["{$pageName} mobile visual {$mobileId} has a valid stacked position"] =
+            ($mobile['$schema'] ?? null) === 'https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.3.0/schema.json' &&
+            (float) ($mobilePosition['x'] ?? -1) >= 0 &&
+            (float) ($mobilePosition['y'] ?? -1) >= 0 &&
+            (float) ($mobilePosition['width'] ?? 0) > 0 &&
+            (float) ($mobilePosition['height'] ?? 0) > 0 &&
+            (float) ($mobilePosition['x'] ?? 0) + (float) ($mobilePosition['width'] ?? 0) <= 323;
+    }
+    foreach ([$page['leftTable'], $page['rightTable']] as $mobileTableId) {
+        $mobileTable = $readJson("pages/{$pageName}/visuals/{$mobileTableId}/mobile.json");
+        $mobileGrid = $mobileTable['objects']['grid'][0]['properties'] ?? [];
+        $checks["{$pageName} employee cards scale to the mobile canvas"] =
+            (int) ($mobileTable['position']['width'] ?? 0) === 307 &&
+            ($mobileGrid['imageWidth']['expr']['Literal']['Value'] ?? null) === '303D' &&
+            ($mobileGrid['imageHeight']['expr']['Literal']['Value'] ?? null) === '104D';
+    }
+
     $interactionMap = [];
     foreach (($pageJson['visualInteractions'] ?? []) as $interaction) {
         $interactionMap[$interaction['source']][$interaction['target']] = $interaction['type'];
