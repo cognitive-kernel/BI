@@ -15,6 +15,7 @@ table Dim_Date
         dataType: string
         summarizeBy: none
         sourceColumn: jmonthName
+        sortByColumn: jmonthN
     column J_Day
         dataType: int64
         summarizeBy: none
