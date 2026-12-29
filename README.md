@@ -10,7 +10,7 @@
 - فروش خالص مطابق ستون محاسباتی Power BI: جمع `Net_Price` برای فروش و کسر `Net_Price` برای مرجوعی‌ها؛ فاکتورهای دارای وضعیت ۱ و ۶ حذف می‌شوند.
 - تارگت ماهانه از همان سال و ماه شمسی فایل Excel خوانده می‌شود. محاسبه «تحقق روز» از آخرین روز دارای فاکتور در ماه و همان منطق تعداد روزهای ماه در PBIX پیروی می‌کند.
 - رتبه پرسنل مطابق `RANKX` و با رتبه‌بندی رقابتی در کل ردیف‌های تارگت همان ماه محاسبه می‌شود.
-- تخصیص پرسنل گزارش فروشگاهی و پروژه‌ای در فایل مستقل `StaffAssignments.xlsx`، شیت `Assignments` و ستون‌های `ReportKey`، `Seller_ID`، `Seller_Name`، `SortOrder` و `Active` نگهداری می‌شود. فرم مستقل `public/bi-settings.php` این فایل را به‌روزرسانی می‌کند؛ صفحات تنظیمات قبلی هیچ تغییری در این فایل ایجاد نمی‌کنند و مدل Power BI همان فایل را می‌خواند؛ فایل `Target.xlsx` دست‌نخورده باقی می‌ماند. تغییرات تخصیص پس از Refresh مدل در Power BI Report Server منعکس می‌شوند.\n- تارگت‌های اصلاح‌شده فقط در SQLite محلی ذخیره می‌شوند. ارقام فرم تنظیمات با واحد خام منبع Excel ثبت می‌شوند؛ در داشبورد مطابق Power BI بر یک میلیون تقسیم و نمایش داده می‌شوند.
+- تخصیص پرسنل فروشگاهی و پروژه‌ای در صفحه تنظیمات اصلی وب و جدول `report_staff` در SQLite نگهداری می‌شود. پس از ذخیره تخصیص‌ها، برنامه فایل اشتراکی `StaffAssignments.xlsx`، شیت `Assignments` را به‌عنوان آینه داده برای Power BI به‌روزرسانی می‌کند؛ SQLite منبع اصلی است و فایل Excel را نباید مستقلاً ویرایش کرد. تغییرات تخصیص پس از Refresh مدل در Power BI Report Server منعکس می‌شوند.\n- تارگت‌های اصلاح‌شده فقط در SQLite محلی ذخیره می‌شوند. ارقام فرم تنظیمات با واحد خام منبع Excel ثبت می‌شوند؛ در داشبورد مطابق Power BI بر یک میلیون تقسیم و نمایش داده می‌شوند.
 - تصاویر رتبه از پوشه `Target_pic` خوانده می‌شوند؛ نام فایل هر تصویر باید رتبه عددی و پسوند تصویر باشد، مانند `1.jpg` یا `2.png`. تصاویر چهره پرسنل جداگانه از صفحه تنظیمات بارگذاری می‌شوند؛ فایل‌ها در `storage/staff-photos` و مسیر نسبی آن‌ها در جدول `staff_photos` دیتابیس SQLite محلی وب‌اپ ذخیره می‌شود. شناسه پرسنلی کلید اتصال تصویر است؛ فرمت‌های JPG، PNG و WEBP تا ۵ مگابایت پشتیبانی می‌شوند. در نبود تصویر، حرف اول نام پرسنل نمایش داده می‌شود. این قابلیت هیچ تغییری در دیتابیس BI یا فایل Excel ایجاد نمی‌کند.
 - زمان آخرین به‌روزرسانی از `dbo.Last_ETL_Date` خوانده می‌شود.
 
@@ -22,7 +22,7 @@
 - افزونه‌های PHP: `pdo_sqlite`، `pdo_sqlsrv`، `intl`، `mbstring` و افزونه‌های موردنیاز PhpSpreadsheet مانند `zip`، `gd`، `fileinfo`، `dom` و `xml`
 - درایور Microsoft ODBC مناسب سیستم‌عامل برای اتصال SQL Server
 - Composer
-- دسترسی خواندن/نوشتن حساب سرویس وب به `StaffAssignments.xlsx` و دسترسی خواندن به `Target.xlsx` و پوشه تصاویر روی Share؛ حساب سرویس Power BI Report Server نیز باید دسترسی خواندن به `StaffAssignments.xlsx` داشته باشد
+- دسترسی خواندن/نوشتن حساب سرویس وب به `StaffAssignments.xlsx` و دسترسی خواندن حساب Power BI Desktop/Report Server به آن، فایل `Target.xlsx` و پوشه تصاویر روی Share
 - حساب SQL Server فقط با مجوز خواندن جداول موردنیاز
 
 ## نصب
@@ -30,7 +30,7 @@
 1. مخزن را دریافت کنید.
 2. در ریشه پروژه اجرا کنید: `composer install --no-dev --optimize-autoloader`.
 3. فایل `.env.example` را به `.env` کپی کنید.
-4. مقادیر `DWH_HOST`، `DWH_DATABASE`، `DWH_USERNAME`، `DWH_PASSWORD`، `TARGET_XLSX`، `TARGET_PICTURES` و `STAFF_ASSIGNMENTS_XLSX` را تنظیم کنید. مسیر پیش‌فرض فایل تخصیص `\\127.0.0.1\Share\StaffAssignments.xlsx` است.
+4. مقادیر `DWH_HOST`، `DWH_DATABASE`، `DWH_USERNAME`، `DWH_PASSWORD`، `TARGET_XLSX`، `TARGET_PICTURES` و `STAFF_ASSIGNMENTS_XLSX` را تنظیم کنید. مسیر نمونه فایل تخصیص `\\192.168.1.110\Share\StaffAssignments.xlsx` است.
 5. Document Root وب‌سرور را روی پوشه `public` قرار دهید؛ پوشه‌های `app`، `database`، `storage`، `vendor` و فایل `.env` نباید از وب قابل دسترسی باشند.
 6. یک بار آدرس `/install.php` را باز کنید و مدیر اولیه را بسازید. پس از ساخت مدیر، فایل قفل `storage/installed.lock` ایجاد می‌شود و نصب مجدد غیرفعال خواهد شد.
 7. مطمئن شوید پوشه `storage` برای کاربر سرویس وب قابل نوشتن است.
@@ -48,8 +48,8 @@
 
 ## پروژه Power BI و انتشار در Report Server
 
-- فرم مستقل تخصیص پرسنل: `/bi-settings.php`؛ دسترسی آن فعلاً فقط برای مدیر سامانه فعال است و صفحات قبلی `settings.php` بدون تغییر باقی مانده‌اند.
-- سورس مدل و گزارش Power BI در `old/07- نیل به هدف.pbip` قرار دارد. جدول `StaffAssignments` فایل `STAFF_ASSIGNMENTS_XLSX` را می‌خواند و انتخاب «فروشگاهی/پروژه‌ای» از طریق ارتباط شناسه پرسنل به مدل فروش اعمال می‌شود.
+- تخصیص پرسنل فقط از صفحه اصلی `settings.php?report=store` یا `settings.php?report=project` مدیریت می‌شود؛ مسیر قدیمی `/bi-settings.php` به همین تنظیمات مشترک هدایت می‌شود.
+- سورس مدل و گزارش Power BI در `powerbi-neil-be-hadaf/` قرار دارد. جدول `StaffAssignments` فایل همگام‌شده `STAFF_ASSIGNMENTS_XLSX` را می‌خواند و هر صفحه فقط پرسنل فعال همان گزارش را نمایش می‌دهد.
 - پس از دریافت تغییرات، پروژه PBIP را با Power BI Desktop باز کنید، منبع DWH را تنظیم و Refresh کنید، سپس از گزینه Save As خروجی PBIX بگیرید و آن را در Power BI Report Server منتشر کنید.
 - بعد از تغییر تخصیص در فرم PHP، برای مشاهده تغییرات در Report Server باید مدل/گزارش Refresh شود؛ تغییرات فایل Excel به‌صورت لحظه‌ای به گزارش وارد نمی‌شوند.
 
