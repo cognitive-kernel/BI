@@ -18,7 +18,7 @@ $checks = [
     'Power BI reads staff assignments from Web SQLite' => str_contains($staff, 'FROM report_staff AS rs'),
     'Power BI reads staff photos from Web SQLite' => str_contains($staff, 'LEFT JOIN staff_photos AS sp'),
     'Power BI includes only active staff assignments' => str_contains($staff, '[Active] = 1'),
-    'Staff assignments are related to the seller dimension' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'fromCardinality: many') && str_contains($relationships, 'toCardinality: one'),
+    'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),
     'Target override measure is scoped by report key' => str_contains($measures, 'TargetOverrides[ReportKey] = Report'),
     'Store month slicer contains only date columns, not measures' => count($storeMonthProjections) === 2 && count(array_filter($storeMonthProjections, static fn($projection) => isset($projection['field']['Measure']))) === 0,
