@@ -110,7 +110,7 @@ final class PowerBiData
         if (!class_exists('PhpOffice' . chr(92) . 'PhpSpreadsheet' . chr(92) . 'IOFactory')) {
             throw new RuntimeException('وابستگی‌های Composer نصب نشده‌اند؛ ابتدا composer install را اجرا کنید.');
         }
-        $path = (string) envv('TARGET_XLSX', '\\192.168.1.76\Share\Target.xlsx');
+        $path = (string) envv('TARGET_XLSX', '\\\\192.168.1.76\\Share\\Target.xlsx');
         if ($path === '' || !is_file($path) || !is_readable($path)) {
             throw new RuntimeException('فایل Target.xlsx در مسیر تنظیم‌شده قابل خواندن نیست: ' . ($path ?: '(خالی)'));
         }
@@ -181,7 +181,7 @@ final class PowerBiData
     public static function targets(int $year, string $month): array
     {
         $month = str_pad((string) (int) $month, 2, '0', STR_PAD_LEFT);
-        $path = (string) envv('TARGET_XLSX', '\\192.168.1.76\Share\Target.xlsx');
+        $path = (string) envv('TARGET_XLSX', '\\\\192.168.1.76\\Share\\Target.xlsx');
         $fileVersion = is_file($path) ? ((string) filemtime($path) . ':' . (string) filesize($path)) : 'missing';
         $cacheKey = 'targets_' . $year . '_' . $month . '_' . hash('sha1', $path . ':' . $fileVersion);
         $cached = self::readCache($cacheKey, 300);
