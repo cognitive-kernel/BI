@@ -23,11 +23,11 @@
                       "Entity": "StaffAssignments"
                     }
                   },
-                  "Property": "Seller_Name"
+                  "Property": "Seller_ID"
                 }
               },
-              "queryRef": "StaffAssignments.Seller_Name",
-              "nativeQueryRef": "Seller_Name"
+              "queryRef": "StaffAssignments.Seller_ID",
+              "nativeQueryRef": "Seller_ID"
             },
             {
               "field": {
@@ -87,7 +87,7 @@
             }
           },
           "selector": {
-            "metadata": "StaffAssignments.Seller_Name"
+            "metadata": "StaffAssignments.Seller_ID"
           }
         },
         {
