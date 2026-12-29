@@ -87,8 +87,8 @@ final class PowerBiData
     }
 
     /**
-     * RANKX over monthly Target rows uses descending competition ranking:
-     * 1, 2, 2, 4. It does not use dense ranking.
+     * RANKX over the assigned sellers uses descending SKIP ranking:
+     * 1, 1, 3, 4 for values [1000, 1000, 700, 0].
      */
     public static function competitionRanks(array $valuesBySeller): array
     {
