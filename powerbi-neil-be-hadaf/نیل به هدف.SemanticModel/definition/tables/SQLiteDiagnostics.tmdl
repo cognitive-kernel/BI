@@ -1,0 +1,35 @@
+table SQLiteDiagnostics
+    column DatabasePath
+        dataType: string
+        summarizeBy: none
+        sourceColumn: DatabasePath
+    column ReportStaffRows
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: ReportStaffRows
+    column ActiveRows
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: ActiveRows
+    column StoreRows
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: StoreRows
+    column ProjectRows
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: ProjectRows
+    column StaffPhotosRows
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: StaffPhotosRows
+    partition SQLiteDiagnostics = m
+        mode: import
+        source =
+            let
+                Source = Odbc.Query(SQLiteConnectionString, "SELECT COUNT(*) AS ReportStaffRows, COALESCE(SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END), 0) AS ActiveRows, COALESCE(SUM(CASE WHEN report_key = 'store' THEN 1 ELSE 0 END), 0) AS StoreRows, COALESCE(SUM(CASE WHEN report_key = 'project' THEN 1 ELSE 0 END), 0) AS ProjectRows, (SELECT COUNT(*) FROM staff_photos) AS StaffPhotosRows FROM report_staff"),
+                WithPath = Table.AddColumn(Source, "DatabasePath", each SQLiteDatabasePath, type text),
+                Typed = Table.TransformColumnTypes(WithPath, {{"DatabasePath", type text}, {"ReportStaffRows", Int64.Type}, {"ActiveRows", Int64.Type}, {"StoreRows", Int64.Type}, {"ProjectRows", Int64.Type}, {"StaffPhotosRows", Int64.Type}}),
+                Ordered = Table.ReorderColumns(Typed, {"DatabasePath", "ReportStaffRows", "ActiveRows", "StoreRows", "ProjectRows", "StaffPhotosRows"})
+            in
+                Ordered
