@@ -42,4 +42,4 @@ table StaffAssignments
                 MergedPhotos = Table.NestedJoin(ActiveAssignments, {"Seller_ID"}, PhotosClean, {"Seller_ID"}, "PhotoData", JoinKind.LeftOuter),
                 ExpandedPhotos = Table.ExpandTableColumn(MergedPhotos, "PhotoData", {"PhotoUrl"}, {"PhotoUrl"})
             in
-                ExpandedPhotos                Clean
+                ExpandedPhotos
