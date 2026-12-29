@@ -34,13 +34,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "EmployeePhotos"
+                      "Entity": "StaffAssignments"
                     }
                   },
                   "Property": "PhotoUrl"
                 }
               },
-              "queryRef": "EmployeePhotos.PhotoUrl",
+              "queryRef": "StaffAssignments.PhotoUrl",
               "nativeQueryRef": "تصویر"
             },
             {
