@@ -6,7 +6,7 @@
     "y": 200,
     "z": 10,
     "width": 480,
-    "height": 1800,
+    "height": 1480,
     "tabOrder": 2
   },
   "visual": {
@@ -242,6 +242,19 @@
         }
       ],
       "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
         {
           "properties": {
             "show": {
