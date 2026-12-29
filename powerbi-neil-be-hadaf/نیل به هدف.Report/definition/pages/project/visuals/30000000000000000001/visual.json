@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "فروش خالص"
                 }
               },
-              "queryRef": "Measures.فروش خالص",
+              "queryRef": "شاخص‌ها.فروش خالص",
               "nativeQueryRef": "فروش خالص"
             }
           ]
