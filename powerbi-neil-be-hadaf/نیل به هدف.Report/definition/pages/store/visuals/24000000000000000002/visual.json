@@ -17,6 +17,20 @@
           "projections": [
             {
               "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "شاخص‌ها"
+                    }
+                  },
+                  "Property": "رتبه فروش"
+                }
+              },
+              "queryRef": "شاخص‌ها.رتبه فروش",
+              "nativeQueryRef": "رتبه فروش"
+            },
+            {
+              "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
@@ -76,6 +90,20 @@
         }
       ],
       "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "شاخص‌ها.رتبه فروش"
+          }
+        },
         {
           "properties": {
             "value": {
@@ -280,52 +308,47 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "StaffSide_Right",
+        "name": "DynamicStaffSide_Right",
         "field": {
-          "Column": {
+          "Measure": {
             "Expression": {
               "SourceRef": {
-                "Entity": "StaffAssignments"
+                "Entity": "شاخص‌ها"
               }
             },
-            "Property": "DisplaySide"
+            "Property": "نمایش ستون راست"
           }
         },
-        "type": "Categorical",
+        "type": "Advanced",
         "filter": {
           "Version": 2,
           "From": [
             {
               "Name": "s",
-              "Entity": "StaffAssignments",
+              "Entity": "شاخص‌ها",
               "Type": 0
             }
           ],
           "Where": [
             {
               "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "s"
-                          }
-                        },
-                        "Property": "DisplaySide"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'Right'"
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "s"
                         }
-                      }
-                    ]
-                  ]
+                      },
+                      "Property": "نمایش ستون راست"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0D"
+                    }
+                  }
                 }
               }
             }

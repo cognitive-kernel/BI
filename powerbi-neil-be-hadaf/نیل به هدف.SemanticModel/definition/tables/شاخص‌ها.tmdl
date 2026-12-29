@@ -48,6 +48,16 @@ table شاخص‌ها
     measure 'رتبه فروش' = VAR AssignedSellers = CALCULATETABLE(VALUES(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[DisplaySide])) RETURN RANKX(AssignedSellers, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)
         formatString: 0
 
+    measure 'تعداد پرسنل گزارش' = CALCULATE(DISTINCTCOUNT(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[DisplaySide]))
+        formatString: 0
+        displayFolder: داشبورد
+    measure 'نمایش ستون چپ' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([رتبه فروش] <= LeftCount, 1, 0)
+        formatString: 0
+        displayFolder: داشبورد
+    measure 'نمایش ستون راست' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([رتبه فروش] > LeftCount, 1, 0)
+        formatString: 0
+        displayFolder: داشبورد
+
     measure 'آخرین بروزرسانی' = "آخرین بروزرسانی: " & COALESCE(SELECTEDVALUE(ETL_Last_Update[LastUpdatedText]), "نامشخص")
         displayFolder: بازه گزارش
     measure 'مقدار گیج' = VAR ProgressValue = MAX(0, MIN(100, [درصد تحقق هدف])) RETURN SWITCH(SELECTEDVALUE(GaugeSegments[Segment]), "تحقق شده", ProgressValue, "باقی‌مانده", 100 - ProgressValue, 0)

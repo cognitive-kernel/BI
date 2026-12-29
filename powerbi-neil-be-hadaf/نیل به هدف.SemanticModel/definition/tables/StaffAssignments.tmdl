@@ -24,9 +24,6 @@ table StaffAssignments
         summarizeBy: none
         sourceColumn: PhotoDataUri
         dataCategory: ImageUrl
-    column DisplaySide = VAR CurrentReportKey = StaffAssignments[ReportKey] VAR TotalPeople = COUNTROWS(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey)) VAR CurrentPositionKey = StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID] VAR Position = RANKX(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey), StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID], CurrentPositionKey, ASC, DENSE) RETURN IF(Position <= ROUNDUP(DIVIDE(TotalPeople, 2), 0), "Left", "Right")
-        dataType: string
-        summarizeBy: none
 
     partition StaffAssignments = m
         mode: import

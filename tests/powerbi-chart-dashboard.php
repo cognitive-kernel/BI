@@ -32,6 +32,7 @@ $expectedKpis = [
 ];
 $checks = [];
 
+
 $readJson = static function (string $relative) use ($reportRoot): array {
     $raw = file_get_contents($reportRoot . '/' . $relative);
     if ($raw === false) throw new RuntimeException("Cannot read {$relative}");
@@ -60,6 +61,12 @@ $checks['semantic model exposes timestamp and dashboard SVG measures'] =
     str_contains($metricsTmdl, "measure 'عنوان عملکرد'");
 $checks['both SVG measures are categorized as images'] =
     substr_count($metricsTmdl, 'dataCategory: ImageUrl') >= 2;
+$checks['dynamic staff split measures follow sales rank and report scope'] =
+    str_contains($metricsTmdl, "measure 'نمایش ستون چپ'") &&
+    str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
+    str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
+    str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
+    !str_contains($staffTmdl, 'column DisplaySide =');
 $checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
     str_contains($metricsTmdl, "font-size='34'") &&
