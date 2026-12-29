@@ -38,3 +38,13 @@ table شاخص‌ها
         formatString: #,##0
     measure 'رتبه فروش' = VAR AssignedSellers = CALCULATETABLE(VALUES(StaffAssignments[Seller_ID]), ALL(StaffAssignments[Seller_ID])) RETURN RANKX(AssignedSellers, CALCULATE([فروش خالص]), , DESC, SKIP)
         formatString: 0
+
+    measure 'آخرین بروزرسانی' = COALESCE(SELECTEDVALUE(ETL_Last_Update[LastUpdatedText]), "نامشخص")
+        displayFolder: بازه گزارش
+    measure 'مقدار گیج' = VAR ProgressValue = MAX(0, MIN(100, [درصد تحقق هدف])) RETURN SWITCH(SELECTEDVALUE(GaugeSegments[Segment]), "تحقق شده", ProgressValue, "باقی‌مانده", 100 - ProgressValue, 0)
+        formatString: 0.0
+        displayFolder: داشبورد
+    measure 'متن تحقق هدف' = FORMAT([درصد تحقق هدف], "0.0", "fa-IR") & "٪"
+        displayFolder: داشبورد
+    measure 'روز محاسبه‌شده' = VAR M = [ماه گزارش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) VAR D = [روز آخر فروش] RETURN IF(D > 0, FORMAT(D, "0", "fa-IR") & " از " & FORMAT(Days, "0", "fa-IR"), "بدون فروش")
+        displayFolder: داشبورد
