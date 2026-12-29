@@ -41,7 +41,7 @@ table StaffAssignments
                         FolderPath = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
                         ThumbnailPath = FolderPath & Character.FromNumber(92) & "powerbi" & Character.FromNumber(92) & Text.From([Seller_ID]) & ".jpg",
                         ImageBinary = try Binary.Buffer(File.Contents(ThumbnailPath)) otherwise null,
-                        Encoded = if ImageBinary = null or Binary.Length(ImageBinary) > 2400 then null else Binary.ToText(ImageBinary, BinaryEncoding.Base64)
+                        Encoded = if ImageBinary = null then null else if Binary.Length(ImageBinary) > 2400 then null else Binary.ToText(ImageBinary, BinaryEncoding.Base64)
                     in
                         if Encoded = null then null else "data:image/jpeg;base64," & Encoded, type text),
                 Result = Table.RemoveColumns(PhotosWithDataUri, {"PhotoPath"})
