@@ -1,8 +1,13 @@
 {
   "version": "1.0",
   "artifacts": [
-    { "report": { "path": "نیل به هدف.Report" } },
-    { "semanticModel": { "path": "نیل به هدف.SemanticModel" } }
+    {
+      "report": {
+        "path": "نیل به هدف.Report"
+      }
+    }
   ],
-  "settings": { "enableAutoRecovery": true }
+  "settings": {
+    "enableAutoRecovery": true
+  }
 }
