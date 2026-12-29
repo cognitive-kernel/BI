@@ -26,7 +26,7 @@ $checks = [
     'Target override measure is scoped by report key' => str_contains($measures, 'TargetOverrides[ReportKey] = Report'),
     'Store month slicer uses one month label sorted by month number' => count($storeMonthProjections) === 1 && ($storeMonthProjections[0]['field']['Column']['Property'] ?? null) === 'jmonthName' && str_contains($dateTable, 'sortByColumn: jmonthN'),
     'Project month slicer uses one month label' => count($projectMonthProjections) === 1 && ($projectMonthProjections[0]['field']['Column']['Property'] ?? null) === 'jmonthName',
-    'Report period falls back to the latest invoice month when no period is selected' => str_contains($measures, 'LatestFactDate') && str_contains($measures, 'COALESCE(SelectedYear, LatestYear)') && str_contains($measures, 'COALESCE(SelectedMonth, LatestMonth)'),
+    'Report period falls back to the latest invoice month when no period is selected' => str_contains($measures, 'LatestFactDate') && str_contains($measures, 'COALESCE(IFERROR(SelectedYear, BLANK()), LatestYear)') && str_contains($measures, 'COALESCE(SelectedMonth, LatestMonth)'),
     'Report period ignores daily chart categories while honoring page slicers' => substr_count($measures, 'ALLSELECTED(Dim_Date)') >= 4,
     'Sales are filtered directly by assigned seller IDs' => str_contains($measures, 'TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID])'),
     'Sales and targets use the same Jalali period date keys' => str_contains($measures, 'TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])') && str_contains($measures, 'VAR Y = [سال گزارش] VAR M = [ماه گزارش]'),
