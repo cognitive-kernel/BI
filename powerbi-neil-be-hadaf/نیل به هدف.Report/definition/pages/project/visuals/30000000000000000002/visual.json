@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "هدف کل"
                 }
               },
-              "queryRef": "Measures.هدف کل",
+              "queryRef": "شاخص‌ها.هدف کل",
               "nativeQueryRef": "هدف کل"
             }
           ]
