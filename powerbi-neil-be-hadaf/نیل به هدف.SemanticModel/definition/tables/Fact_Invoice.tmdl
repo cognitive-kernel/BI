@@ -1,0 +1,50 @@
+table Fact_Invoice
+    column Seller_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID
+
+    column Gr_Date
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Gr_Date
+
+    column Net_Price
+        dataType: double
+        summarizeBy: sum
+        sourceColumn: Net_Price
+
+    column Is_Return
+        dataType: boolean
+        summarizeBy: none
+        sourceColumn: Is_Return
+
+    column Invoice_Status
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Invoice_Status
+
+    column Invoice_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Invoice_ID
+
+    column Customer_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Customer_ID
+
+    column Invoice_Item_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Invoice_Item_ID
+
+    partition Fact_Invoice = m
+        mode: import
+        source =
+            let
+                Source = Sql.Database(DWHHost, DWHDatabase),
+                Data = Source{[Schema="sale",Item="Fact_Invoice"]}[Data],
+                Selected = Table.SelectColumns(Data, {"Seller_ID", "Gr_Date", "Net_Price", "Is_Return", "Invoice_Status", "Invoice_ID", "Customer_ID", "Invoice_Item_ID"})
+            in
+                Selected

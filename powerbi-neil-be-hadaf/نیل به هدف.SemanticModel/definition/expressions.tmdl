@@ -1,0 +1,17 @@
+expression DWHHost = "."
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression DWHDatabase = "DWH"
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression TargetWorkbookPath = "\\192.168.1.76\Share\Target.xlsx"
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression StaffAssignmentsWorkbookPath = "\\127.0.0.1\Share\StaffAssignments.xlsx"
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression TargetPicturesFolder = "\\192.168.1.76\Share\Target_pic"
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression StaffPhotosFolder = "\\192.168.1.76\bi\storage\staff-photos"
+    meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]

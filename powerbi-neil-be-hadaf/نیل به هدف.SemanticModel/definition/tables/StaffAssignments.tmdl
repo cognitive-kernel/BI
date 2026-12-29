@@ -1,0 +1,37 @@
+table StaffAssignments
+    column ReportKey
+        dataType: string
+        summarizeBy: none
+        sourceColumn: ReportKey
+
+    column Seller_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID
+
+    column Seller_Name
+        dataType: string
+        summarizeBy: none
+        sourceColumn: Seller_Name
+
+    column SortOrder
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: SortOrder
+
+    column Active
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Active
+
+    partition StaffAssignments = m
+        mode: import
+        source =
+            let
+                Workbook = Excel.Workbook(File.Contents(StaffAssignmentsWorkbookPath), null, true),
+                Sheet = Workbook{[Item="Assignments",Kind="Sheet"]}[Data],
+                Headers = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+                Typed = Table.TransformColumnTypes(Headers, {{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Seller_Name", type text}, {"SortOrder", Int64.Type}, {"Active", Int64.Type}}),
+                ActiveRows = Table.SelectRows(Typed, each [Active] = 1 and List.Contains({"store", "project"}, [ReportKey]))
+            in
+                ActiveRows

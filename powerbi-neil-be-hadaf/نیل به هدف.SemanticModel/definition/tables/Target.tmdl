@@ -1,0 +1,38 @@
+table Target
+    column Seller_ID_BK
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID_BK
+
+    column Seller_Name
+        dataType: string
+        summarizeBy: none
+        sourceColumn: Seller_Name
+
+    column Target
+        dataType: double
+        summarizeBy: sum
+        sourceColumn: Target
+
+    column Year
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Year
+
+    column Month
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Month
+
+    partition Target = m
+        mode: import
+        source =
+            let
+                Workbook = Excel.Workbook(File.Contents(TargetWorkbookPath), null, true),
+                Sheet = Workbook{[Item="Target",Kind="Sheet"]}[Data],
+                Headers = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+                Typed = Table.TransformColumnTypes(Headers, {{"Seller_ID_BK", Int64.Type}, {"Seller_Name", type text}, {"Target", type number}, {"Year", Int64.Type}, {"Month", type text}}),
+                CleanMonth = Table.TransformColumns(Typed, {{"Month", each Text.PadStart(Text.Select(Text.From(_), {"0".."9"}), 2, "0"), type text}}),
+                Valid = Table.SelectRows(CleanMonth, each [Seller_ID_BK] <> null and [Seller_ID_BK] > 0 and [Year] <> null and [Month] <> "00")
+            in
+                Valid

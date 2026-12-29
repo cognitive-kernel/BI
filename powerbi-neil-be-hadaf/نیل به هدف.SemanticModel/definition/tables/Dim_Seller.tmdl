@@ -1,0 +1,20 @@
+table Dim_Seller
+    column Seller_ID_BK
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID_BK
+
+    column Seller_Name
+        dataType: string
+        summarizeBy: none
+        sourceColumn: Seller_Name
+
+    partition Dim_Seller = m
+        mode: import
+        source =
+            let
+                Source = Sql.Database(DWHHost, DWHDatabase),
+                Data = Source{[Schema="sale",Item="Dim_Seller"]}[Data],
+                Selected = Table.SelectColumns(Data, {"Seller_ID_BK", "Seller_Name"})
+            in
+                Selected

@@ -1,0 +1,5 @@
+model Model
+    culture: fa-IR
+    defaultPowerBIDataSourceVersion: powerBI_V3
+    sourceQueryCulture: fa-IR
+    annotation __PBI_TimeIntelligenceEnabled = 0

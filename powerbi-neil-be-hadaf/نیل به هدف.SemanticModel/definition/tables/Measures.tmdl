@@ -1,0 +1,34 @@
+table Measures
+    measure 'فروش خالص' = CALCULATE(SUMX(Fact_Invoice, IF(Fact_Invoice[Is_Return] = TRUE(), -Fact_Invoice[Net_Price], Fact_Invoice[Net_Price])), Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status]), Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status]))
+        formatString: #,##0
+        displayFolder: فروش
+
+    measure 'تعداد فاکتور' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_ID]), Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status]), Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status]))
+        formatString: #,##0
+        displayFolder: فروش
+
+    measure 'تعداد مشتری' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Customer_ID]), Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status]), Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status]))
+        formatString: #,##0
+        displayFolder: فروش
+
+    measure 'تعداد اقلام فاکتور' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_Item_ID]), Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status]), Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status]))
+        formatString: #,##0
+        displayFolder: فروش
+
+    measure 'هدف ماه' = VAR Report = SELECTEDVALUE(StaffAssignments[ReportKey]) VAR Seller = SELECTEDVALUE(Dim_Seller[Seller_ID_BK]) RETURN CALCULATE(SUM(Target[Target]), TREATAS({Seller}, Target[Seller_ID_BK]), TREATAS({Report}, StaffAssignments[ReportKey]))
+
+    measure 'هدف تا روز جاری' = VAR M = SELECTEDVALUE(Dim_Date[jmonthN]) VAR D = [روز آخر فروش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) RETURN DIVIDE([هدف ماه], Days) * D
+
+    measure 'روز آخر فروش' = CALCULATE(MAX(Dim_Date[J_Day]), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments))
+
+    measure 'درصد تحقق هدف' = DIVIDE([فروش خالص], [هدف ماه], 0) * 100
+        formatString: 0.0
+
+    measure 'درصد تحقق روزانه' = DIVIDE([فروش خالص], [هدف تا روز جاری], 0) * 100
+        formatString: 0.0
+
+    measure 'مانده تا هدف' = MAX(0, [هدف ماه] - [فروش خالص])
+        formatString: #,##0
+
+    measure 'رتبه فروش' = RANKX(ALLSELECTED(Dim_Seller[Seller_ID_BK]), [فروش خالص], , DESC, SKIP)
+        formatString: 0
