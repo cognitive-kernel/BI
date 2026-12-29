@@ -60,28 +60,35 @@ $checks['semantic model exposes timestamp and dashboard SVG measures'] =
     str_contains($metricsTmdl, "measure 'عنوان عملکرد'");
 $checks['both SVG measures are categorized as images'] =
     substr_count($metricsTmdl, 'dataCategory: ImageUrl') >= 2;
-$checks['employee SVG card matches Web dimensions, avatar stack, and typography'] =
+$checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, "width='480' height='180'") &&
-    str_contains($metricsTmdl, "font-size='23'") &&
     str_contains($metricsTmdl, "font-size='16'") &&
-    str_contains($metricsTmdl, "font-size='15'") &&
+    str_contains($metricsTmdl, "font-size='12'") &&
+    str_contains($metricsTmdl, "font-size='11'") &&
+    str_contains($metricsTmdl, "stop-color='%23ffffff'") &&
+    str_contains($metricsTmdl, 'StaffAssignments[PhotoDataUri]') &&
+    str_contains($metricsTmdl, 'RankImages[ImageDataUri]') &&
     str_contains($metricsTmdl, "x='399' y='14'") &&
-    str_contains($metricsTmdl, "x='416' y='76'");
+    str_contains($metricsTmdl, "x='416' y='78'") &&
+    str_contains($metricsTmdl, 'LEN(PhotoData) <= 4000') &&
+    str_contains($metricsTmdl, 'LEN(RankData) <= 4000');
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
-$checks['employee images use compact file URLs without Base64 payloads'] =
+$checks['employee photos are embedded as strictly size-limited thumbnail data URIs'] =
     str_contains($staffTmdl, 'StaffPhotosFolder') &&
-    str_contains($staffTmdl, 'file:///') &&
-    str_contains($staffTmdl, 'dataCategory: ImageUrl') &&
-    !str_contains($staffTmdl, 'Binary.ToText') &&
-    !str_contains($staffTmdl, 'File.Contents');
-$checks['rank images use compact file URLs without Base64 payloads'] =
+    str_contains($staffTmdl, 'powerbi') &&
+    str_contains($staffTmdl, 'PhotoDataUri') &&
+    str_contains($staffTmdl, 'Binary.Length(ImageBinary) > 2400') &&
+    str_contains($staffTmdl, 'Binary.ToText') &&
+    str_contains($staffTmdl, 'File.Contents') &&
+    !str_contains($staffTmdl, 'file:///');
+$checks['rank badges embed only image data below the memory safety limit'] =
     str_contains($rankTmdl, 'Folder.Files(TargetPicturesFolder)') &&
-    str_contains($rankTmdl, 'ImagePath') &&
-    str_contains($rankTmdl, 'file:///') &&
-    !str_contains($rankTmdl, 'Binary.ToText') &&
-    !str_contains($rankTmdl, 'ImageDataUri');
+    str_contains($rankTmdl, 'ImageDataUri') &&
+    str_contains($rankTmdl, 'Binary.Length([Content]) > 2400') &&
+    str_contains($rankTmdl, 'Binary.ToText') &&
+    !str_contains($rankTmdl, 'file:///');
 
 $reportJson = $readJson('report.json');
 $registeredResources = json_encode($reportJson['resourcePackages'] ?? [], JSON_UNESCAPED_UNICODE);
@@ -95,7 +102,7 @@ foreach ($pages as $pageName => $page) {
     $pageJson = $readJson("pages/{$pageName}/page.json");
     $checks["{$pageName} page keeps its report filter and Web-width layout"] =
         (int) ($pageJson['width'] ?? 0) === 1600 &&
-        (int) ($pageJson['height'] ?? 0) === 2000 &&
+        (int) ($pageJson['height'] ?? 0) === 2150 &&
         ($pageJson['displayOption'] ?? null) === 'FitToWidth' &&
         str_contains(json_encode($pageJson, JSON_UNESCAPED_UNICODE), $page['reportKey']);
 
@@ -131,7 +138,7 @@ foreach ($pages as $pageName => $page) {
         $panelResource === 'performance-panel20261229114500.svg' &&
         (int) ($panel['position']['x'] ?? -1) === 530 &&
         (int) ($panel['position']['y'] ?? -1) === 195 &&
-        (int) ($panel['position']['height'] ?? -1) === 970;
+        (int) ($panel['position']['height'] ?? -1) === 1480;
 
     $gauge = $readJson("pages/{$pageName}/visuals/{$page['gauge']}/visual.json");
     $gaugeState = $gauge['visual']['query']['queryState'] ?? [];
@@ -180,13 +187,14 @@ foreach ($pages as $pageName => $page) {
             ($table['visual']['visualType'] ?? null) === 'tableEx' &&
             (int) ($table['position']['x'] ?? -1) === $x &&
             (int) ($table['position']['y'] ?? -1) === 200 &&
-            (int) ($table['position']['height'] ?? 0) === 1800 &&
+            (int) ($table['position']['height'] ?? 0) === 1480 &&
             $columnName === 'Seller_ID' &&
             $cardMeasure === 'کارت پرسنل SVG' &&
             $imageHeight === '180D' && $imageWidth === '478D' &&
             $hiddenKeyWidth === '1D' && $cardColumnWidth === '478D' &&
             str_contains($filterJson, $side) &&
-            str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'");
+            str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'") &&
+            (($table['visual']['visualContainerObjects']['visualTooltip'][0]['properties']['show']['expr']['Literal']['Value'] ?? null) === 'false');
     }
 
     $heading = $readJson("pages/{$pageName}/visuals/{$page['heading']}/visual.json");
@@ -212,12 +220,19 @@ foreach ($pages as $pageName => $page) {
     $checks["{$pageName} legacy duplicate gauge card remains hidden"] = ($legacyGaugeKpi['isHidden'] ?? false) === true;
 
     $visualRoot = $reportRoot . "/pages/{$pageName}/visuals";
-    $chartPrefix = $pageName === 'store' ? '22' : '32';
+    $chartId = $pageName === 'store' ? '22000000000000000001' : '32000000000000000001';
     $selectorPrefix = $pageName === 'store' ? '21' : '31';
-    $chartFiles = glob($visualRoot . '/' . $chartPrefix . '*/visual.json') ?: [];
     $selectorFiles = glob($visualRoot . '/' . $selectorPrefix . '*/visual.json') ?: [];
-    $checks["{$pageName} has no charts or chart selectors that are absent from Web"] =
-        $chartFiles === [] && $selectorFiles === [];
+    $chart = $readJson("pages/{$pageName}/visuals/{$chartId}/visual.json");
+    $chartCategory = $chart['visual']['query']['queryState']['Category']['projections'][0]['field']['Column']['Property'] ?? null;
+    $chartMeasure = $chart['visual']['query']['queryState']['Y']['projections'][0]['field']['Measure']['Property'] ?? null;
+    $checks["{$pageName} restores the main daily sales chart below the dashboard"] =
+        ($chart['visual']['visualType'] ?? null) === 'lineChart' &&
+        $chartCategory === 'J_Day' &&
+        $chartMeasure === 'فروش خالص' &&
+        (int) ($chart['position']['y'] ?? -1) === 1740 &&
+        (int) ($chart['position']['height'] ?? -1) === 340;
+    $checks["{$pageName} removes the unrelated chart-type selector only"] = $selectorFiles === [];
 
     $interactionMap = [];
     foreach (($pageJson['visualInteractions'] ?? []) as $interaction) {
@@ -226,8 +241,8 @@ foreach ($pages as $pageName => $page) {
     $leftId = $page['leftTable'];
     $rightId = $page['rightTable'];
     $targets = $pageName === 'store'
-        ? ['20000000000000000001','20000000000000000002','20000000000000000003','20000000000000000004','20000000000000000005','24000000000000000003','24000000000000000006','24000000000000000008']
-        : ['30000000000000000001','30000000000000000002','30000000000000000003','30000000000000000004','30000000000000000005','34000000000000000003','34000000000000000006','34000000000000000008'];
+        ? ['20000000000000000001','20000000000000000002','20000000000000000003','20000000000000000004','20000000000000000005','24000000000000000003','24000000000000000006','24000000000000000008','24000000000000000009']
+        : ['30000000000000000001','30000000000000000002','30000000000000000003','30000000000000000004','30000000000000000005','34000000000000000003','34000000000000000006','34000000000000000008','34000000000000000009'];
     foreach ([[$leftId,$rightId],[$rightId,$leftId]] as [$source,$other]) {
         $checks["{$pageName} employee-card selection does not filter the other employee list"] =
             ($interactionMap[$source][$other] ?? null) === 'NoFilter';
@@ -235,6 +250,8 @@ foreach ($pages as $pageName => $page) {
             $checks["{$pageName} employee-card selection filters central performance visuals"] =
                 ($interactionMap[$source][$target] ?? null) === 'DataFilter';
         }
+        $checks["{$pageName} employee-card selection filters the restored daily chart"] =
+            ($interactionMap[$source][$chartId] ?? null) === 'DataFilter';
     }
 }
 
