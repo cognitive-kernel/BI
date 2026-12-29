@@ -1,27 +1,144 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "34000000000000000008",
-  "position": {"x": 720, "y": 340, "z": 20, "width": 160, "height": 90, "tabOrder": 5},
+  "position": {
+    "x": 720,
+    "y": 340,
+    "z": 20,
+    "width": 160,
+    "height": 90,
+    "tabOrder": 5
+  },
   "visual": {
     "visualType": "cardVisual",
-    "query": {"queryState": {"Data": {"projections": [{
-      "field": {"Measure": {"Expression": {"SourceRef": {"Entity": "شاخص‌ها"}}, "Property": "متن تحقق هدف"}},
-      "queryRef": "شاخص‌ها.متن تحقق هدف", "nativeQueryRef": "متن تحقق هدف"
-    }]}}},
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "شاخص‌ها"
+                    }
+                  },
+                  "Property": "متن تحقق هدف"
+                }
+              },
+              "queryRef": "شاخص‌ها.متن تحقق هدف",
+              "nativeQueryRef": "متن تحقق هدف"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
-      "calloutValue": [{"properties": {
-        "fontColor": {"solid": {"color": {"expr": {"Literal": {"Value": "'#FFFFFF'"}}}}},
-        "fontSize": {"expr": {"Literal": {"Value": "25D"}}},
-        "fontFamily": {"expr": {"Literal": {"Value": "'Segoe UI'"}}}},
-        "bold": {"expr": {"Literal": {"Value": "true"}}}
-      }}],
-      "categoryLabels": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}]
+      "calloutValue": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI'"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
-      "title": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
-      "background": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
-      "border": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
-      "visualHeader": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}]
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": false
   }
