@@ -13,7 +13,7 @@ final class StaffAssignmentsWorkbook
 
     private static function path(): string
     {
-        return (string) envv('STAFF_ASSIGNMENTS_XLSX', '\\\\127.0.0.1\\Share\\StaffAssignments.xlsx');
+        return (string) envv('STAFF_ASSIGNMENTS_XLSX', '\\\\192.168.1.110\\Share\\StaffAssignments.xlsx');
     }
 
     private static function load(bool $createSheet = true): Spreadsheet
