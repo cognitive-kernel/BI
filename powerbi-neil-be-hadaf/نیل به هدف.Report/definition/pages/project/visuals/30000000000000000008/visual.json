@@ -48,13 +48,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "رتبه فروش"
                 }
               },
-              "queryRef": "Measures.رتبه فروش",
+              "queryRef": "شاخص‌ها.رتبه فروش",
               "nativeQueryRef": "رتبه"
             },
             {
@@ -62,13 +62,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "هدف ماه"
                 }
               },
-              "queryRef": "Measures.هدف ماه",
+              "queryRef": "شاخص‌ها.هدف ماه",
               "nativeQueryRef": "هدف ماه"
             },
             {
@@ -76,13 +76,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "فروش خالص"
                 }
               },
-              "queryRef": "Measures.فروش خالص",
+              "queryRef": "شاخص‌ها.فروش خالص",
               "nativeQueryRef": "فروش خالص"
             },
             {
@@ -90,13 +90,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "درصد تحقق هدف"
                 }
               },
-              "queryRef": "Measures.درصد تحقق هدف",
+              "queryRef": "شاخص‌ها.درصد تحقق هدف",
               "nativeQueryRef": "درصد تحقق"
             },
             {
@@ -104,13 +104,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "مانده تا هدف"
                 }
               },
-              "queryRef": "Measures.مانده تا هدف",
+              "queryRef": "شاخص‌ها.مانده تا هدف",
               "nativeQueryRef": "مانده تا هدف"
             },
             {
@@ -118,13 +118,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "درصد تحقق روزانه"
                 }
               },
-              "queryRef": "Measures.درصد تحقق روزانه",
+              "queryRef": "شاخص‌ها.درصد تحقق روزانه",
               "nativeQueryRef": "تحقق روزانه"
             }
           ]
@@ -137,7 +137,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "شاخص‌ها"
                   }
                 },
                 "Property": "رتبه فروش"
