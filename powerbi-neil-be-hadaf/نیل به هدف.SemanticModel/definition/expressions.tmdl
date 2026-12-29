@@ -1,6 +1,7 @@
 expression DWHHost = "192.168.1.76" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression DWHDatabase = "DWH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression TargetWorkbookPath = "\\192.168.1.76\Share\Target.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression StaffAssignmentsWorkbookPath = "\\192.168.1.110\Share\StaffAssignments.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression SQLiteDatabasePath = "\\192.168.1.110\storage\app.sqlite" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression SQLiteOdbcDriver = "SQLite3 ODBC Driver" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 expression SQLiteConnectionString = "Driver={" & SQLiteOdbcDriver & "};Database=" & SQLiteDatabasePath & ";" meta [IsParameterQuery=false]
