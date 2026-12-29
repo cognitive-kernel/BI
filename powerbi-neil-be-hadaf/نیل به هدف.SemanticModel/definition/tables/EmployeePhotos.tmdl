@@ -1,0 +1,22 @@
+table EmployeePhotos
+    column Seller_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID
+    column PhotoPath
+        dataType: string
+        summarizeBy: none
+        sourceColumn: PhotoPath
+    column PhotoUrl
+        dataType: string
+        summarizeBy: none
+        sourceColumn: PhotoUrl
+    partition EmployeePhotos = m
+        mode: import
+        source =
+            let
+                Source = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos"),
+                Typed = Table.TransformColumnTypes(Source, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
+                AddPath = Table.AddColumn(Typed, "PhotoUrl", each StaffPhotosFolder & "\\" & Text.AfterDelimiter([PhotoPath], "storage/staff-photos/"), type text)
+            in
+                AddPath

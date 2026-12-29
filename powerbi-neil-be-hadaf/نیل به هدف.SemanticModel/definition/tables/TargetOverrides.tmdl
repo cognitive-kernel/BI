@@ -1,0 +1,29 @@
+table TargetOverrides
+    column ReportKey
+        dataType: string
+        summarizeBy: none
+        sourceColumn: ReportKey
+    column Seller_ID
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Seller_ID
+    column Year
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Year
+    column Month
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: Month
+    column TargetAmount
+        dataType: double
+        summarizeBy: sum
+        sourceColumn: TargetAmount
+    partition TargetOverrides = m
+        mode: import
+        source =
+            let
+                Source = Odbc.Query(SQLiteConnectionString, "SELECT report_key AS ReportKey, seller_id AS Seller_ID, year AS Year, CAST(month AS INTEGER) AS Month, target_amount AS TargetAmount FROM report_targets"),
+                Typed = Table.TransformColumnTypes(Source, {{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Year", Int64.Type}, {"Month", Int64.Type}, {"TargetAmount", type number}})
+            in
+                Typed

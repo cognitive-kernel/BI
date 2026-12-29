@@ -1,15 +1,12 @@
 relationship 6eecb18b-1d0a-4c8c-8d31-111111111111
     fromColumn: Fact_Invoice.Seller_ID
     toColumn: Dim_Seller.Seller_ID_BK
-
 relationship 6eecb18b-1d0a-4c8c-8d31-222222222222
     fromColumn: Fact_Invoice.Gr_Date
     toColumn: Dim_Date.MiladiDateKey
-
 relationship 6eecb18b-1d0a-4c8c-8d31-333333333333
     fromColumn: Target.Seller_ID_BK
     toColumn: Dim_Seller.Seller_ID_BK
-
-relationship 6eecb18b-1d0a-4c8c-8d31-444444444444
-    fromColumn: StaffAssignments.Seller_ID
+relationship 6eecb18b-1d0a-4c8c-8d31-555555555555
+    fromColumn: EmployeePhotos.Seller_ID
     toColumn: Dim_Seller.Seller_ID_BK
