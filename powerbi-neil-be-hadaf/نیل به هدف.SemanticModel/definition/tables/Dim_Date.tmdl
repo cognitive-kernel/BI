@@ -16,6 +16,13 @@ table Dim_Date
         summarizeBy: none
         sourceColumn: jmonthName
         sortByColumn: jmonthN
+    column سال = Dim_Date[jyear]
+        dataType: int64
+        summarizeBy: none
+    column ماه = Dim_Date[jmonthName]
+        dataType: string
+        summarizeBy: none
+        sortByColumn: jmonthN
     column J_Day
         dataType: int64
         summarizeBy: none
