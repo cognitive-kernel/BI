@@ -48,13 +48,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "درصد تحقق روزانه"
                 }
               },
-              "queryRef": "Measures.درصد تحقق روزانه",
+              "queryRef": "شاخص‌ها.درصد تحقق روزانه",
               "nativeQueryRef": "تحقق روزانه"
             }
           ]
