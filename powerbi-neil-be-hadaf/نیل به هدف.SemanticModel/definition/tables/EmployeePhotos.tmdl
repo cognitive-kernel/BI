@@ -11,12 +11,15 @@ table EmployeePhotos
         dataType: string
         summarizeBy: none
         sourceColumn: PhotoUrl
+        dataCategory: ImageUrl
     partition EmployeePhotos = m
         mode: import
         source =
             let
                 Source = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos"),
                 Typed = Table.TransformColumnTypes(Source, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
-                AddPath = Table.AddColumn(Typed, "PhotoUrl", each StaffPhotosFolder & "\\" & Text.AfterDelimiter([PhotoPath], "storage/staff-photos/"), type text)
+                Relative = Table.AddColumn(Typed, "RelativePhotoPath", each Text.Replace(Text.Replace([PhotoPath], "storage/staff-photos/", ""), "storage\\staff-photos\\", ""), type text),
+                AddPath = Table.AddColumn(Relative, "PhotoUrl", each StaffPhotosFolder & "\\" & Text.Replace([RelativePhotoPath], "/", "\\"), type text),
+                Clean = Table.RemoveColumns(AddPath, {"RelativePhotoPath"})
             in
-                AddPath
+                Clean

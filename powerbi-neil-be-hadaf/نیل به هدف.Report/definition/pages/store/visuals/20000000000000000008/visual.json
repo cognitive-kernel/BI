@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "20000000000000000008",
+  "position": {
+    "x": 35,
+    "y": 260,
+    "z": 0,
+    "width": 1530,
+    "height": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StaffAssignments"
+                    }
+                  },
+                  "Property": "Seller_Name"
+                }
+              },
+              "queryRef": "StaffAssignments.Seller_Name",
+              "nativeQueryRef": "نام پرسنل"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "رتبه فروش"
+                }
+              },
+              "queryRef": "Measures.رتبه فروش",
+              "nativeQueryRef": "رتبه"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "هدف ماه"
+                }
+              },
+              "queryRef": "Measures.هدف ماه",
+              "nativeQueryRef": "هدف ماه"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "فروش خالص"
+                }
+              },
+              "queryRef": "Measures.فروش خالص",
+              "nativeQueryRef": "فروش خالص"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "درصد تحقق هدف"
+                }
+              },
+              "queryRef": "Measures.درصد تحقق هدف",
+              "nativeQueryRef": "درصد تحقق"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "مانده تا هدف"
+                }
+              },
+              "queryRef": "Measures.مانده تا هدف",
+              "nativeQueryRef": "مانده تا هدف"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
