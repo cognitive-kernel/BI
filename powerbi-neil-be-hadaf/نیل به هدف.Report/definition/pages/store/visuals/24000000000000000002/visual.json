@@ -31,164 +31,124 @@
             },
             {
               "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "StaffAssignments"
-                    }
-                  },
-                  "Property": "PhotoUrl"
-                }
-              },
-              "queryRef": "StaffAssignments.PhotoUrl",
-              "nativeQueryRef": "PhotoUrl"
-            },
-            {
-              "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "شاخص‌ها"
                     }
                   },
-                  "Property": "رتبه فروش"
+                  "Property": "کارت پرسنل SVG"
                 }
               },
-              "queryRef": "شاخص‌ها.رتبه فروش",
-              "nativeQueryRef": "رتبه فروش"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "درصد تحقق هدف"
-                }
-              },
-              "queryRef": "شاخص‌ها.درصد تحقق هدف",
-              "nativeQueryRef": "درصد تحقق هدف"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "هدف ماه"
-                }
-              },
-              "queryRef": "شاخص‌ها.هدف ماه",
-              "nativeQueryRef": "هدف ماه"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "فروش خالص"
-                }
-              },
-              "queryRef": "شاخص‌ها.فروش خالص",
-              "nativeQueryRef": "فروش خالص"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "درصد تحقق روزانه"
-                }
-              },
-              "queryRef": "شاخص‌ها.درصد تحقق روزانه",
-              "nativeQueryRef": "درصد تحقق روزانه"
+              "queryRef": "شاخص‌ها.کارت پرسنل SVG",
+              "nativeQueryRef": "کارت پرسنل SVG"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "شاخص‌ها"
-                  }
-                },
-                "Property": "رتبه فروش"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": true
       }
     },
     "objects": {
       "columnHeaders": [
         {
           "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0B2856'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "false"
+                }
+              }
+            },
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'fixedWidth'"
+                }
+              }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           }
         }
       ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1D'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "StaffAssignments.Seller_Name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "'478D'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "شاخص‌ها.کارت پرسنل SVG"
+          }
+        }
+      ],
       "values": [
         {
           "properties": {
-            "fontColor": {
+            "fontColorPrimary": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#172440'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
               }
             },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
+            "fontColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#071b3b'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#071b3b'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#071b3b'"
+                    }
+                  }
                 }
               }
             }
@@ -208,7 +168,21 @@
             "gridHorizontal": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
+                }
+              }
+            },
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "'118D'"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "'478D'"
                 }
               }
             },
@@ -217,7 +191,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#DCE4EF'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -228,52 +202,13 @@
       ]
     },
     "visualContainerObjects": {
-      "title": [
+      "stylePreset": [
         {
           "properties": {
-            "show": {
+            "name": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'عملکرد پرسنل'"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#17385F'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "13D"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'center'"
+                  "Value": "'None'"
                 }
               }
             }
@@ -286,25 +221,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
@@ -317,32 +234,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D7E3F1'"
-                    }
-                  }
-                }
-              }
-            },
-            "radius": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
+                  "Value": "false"
                 }
               }
             }
