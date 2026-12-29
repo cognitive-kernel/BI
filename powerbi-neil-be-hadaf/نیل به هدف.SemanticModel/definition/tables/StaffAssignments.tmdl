@@ -44,7 +44,7 @@ table StaffAssignments
                         AbsolutePath = if RelativePath = null then null else Text.Replace(StaffPhotosFolder & "/" & RelativePath, Character.FromNumber(92), "/"),
                         SafePath = if AbsolutePath = null then null else Text.Replace(AbsolutePath, " ", "%20")
                     in
-                        if SafePath = null then null else "file:///" & SafePath, type text),
+                        if SafePath = null then null else if Text.StartsWith(SafePath, "//") then "file:" & SafePath else "file:///" & SafePath, type text),
                 Result = Table.RemoveColumns(PhotosWithUrl, {"PhotoPath"})
             in
                 Result
