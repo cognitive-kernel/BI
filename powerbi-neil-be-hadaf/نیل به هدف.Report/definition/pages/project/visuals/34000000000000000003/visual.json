@@ -3,75 +3,34 @@
   "name": "34000000000000000003",
   "position": {
     "x": 650,
-    "y": 215,
+    "y": 218,
     "z": 8,
     "width": 300,
-    "height": 295,
+    "height": 300,
     "tabOrder": 4
   },
   "visual": {
-    "visualType": "donutChart",
-    "query": {
-      "queryState": {
-        "Legend": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "GaugeSegments"
-                    }
-                  },
-                  "Property": "Segment"
+    "visualType": "image",
+    "objects": {
+      "image": [
+        {
+          "properties": {
+            "sourceType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'imageData'"
                 }
-              },
-              "queryRef": "GaugeSegments.Segment",
-              "nativeQueryRef": "Segment"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
+              }
+            },
+            "sourceField": {
+              "expr": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "شاخص‌ها"
                     }
                   },
-                  "Property": "مقدار گیج"
-                }
-              },
-              "queryRef": "شاخص‌ها.مقدار گیج",
-              "nativeQueryRef": "مقدار گیج"
-            }
-          ]
-        }
-      }
-    },
-    "objects": {
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "detailLabels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+                  "Property": "دایره تحقق SVG"
                 }
               }
             }
@@ -99,25 +58,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0A2454'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
