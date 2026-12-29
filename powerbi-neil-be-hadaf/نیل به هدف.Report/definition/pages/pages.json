@@ -1,8 +1,8 @@
 {
   "pageOrder": [
-    "a4f6c2d8e1b3097a5c21",
-    "b7e3a9c1d5f8026a4b30"
+    "store",
+    "project"
   ],
-  "activePageName": "a4f6c2d8e1b3097a5c21",
+  "activePageName": "store",
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json"
 }
