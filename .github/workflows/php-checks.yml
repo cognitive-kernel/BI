@@ -32,3 +32,5 @@ jobs:
         run: php tests/auth-permissions.php
       - name: Power BI shared settings source tests
         run: php tests/powerbi-settings-source.php
+      - name: Power BI chart dashboard tests
+        run: php tests/powerbi-chart-dashboard.php
