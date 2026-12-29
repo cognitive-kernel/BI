@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "هدف تا روز جاری"
                 }
               },
-              "queryRef": "Measures.هدف تا روز جاری",
+              "queryRef": "شاخص‌ها.هدف تا روز جاری",
               "nativeQueryRef": "هدف تا روز جاری"
             }
           ]
