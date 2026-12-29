@@ -113,10 +113,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                             $savePhoto = $pdo->prepare('INSERT INTO staff_photos(seller_id,photo_path,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(seller_id) DO UPDATE SET photo_path=excluded.photo_path,updated_at=CURRENT_TIMESTAMP');
                             $savePhoto->execute([$sellerId, $relativePath]);
+                            $thumbnailPath = $photoDirectory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . $sellerId . '.jpg';
+                            if (is_file($thumbnailPath)) @unlink($thumbnailPath);
                             try {
                                 create_powerbi_photo_thumbnail(
                                     $destination,
-                                    $photoDirectory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . $sellerId . '.jpg',
+                                    $thumbnailPath,
                                     2400
                                 );
                                 $message = 'تصویر پرسنل ذخیره شد و نسخه کم‌حجم Power BI نیز ساخته شد.';
