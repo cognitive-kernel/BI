@@ -1,26 +1,34 @@
 table شاخص‌ها
-    measure 'فروش خالص' = CALCULATE(SUMX(Fact_Invoice, IF(Fact_Invoice[Is_Return] = TRUE(), -Fact_Invoice[Net_Price], Fact_Invoice[Net_Price])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK]))
+    measure 'سال گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestYear = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), IFERROR(VALUE(Dim_Date[jyear]), BLANK())) VAR SelectedYear = IFERROR(VALUE(SELECTEDVALUE(Dim_Date[jyear])), BLANK()) RETURN COALESCE(SelectedYear, LatestYear)
+        formatString: 0
+        displayFolder: بازه گزارش
+    measure 'ماه گزارش' = VAR LatestFactDate = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments)) VAR LatestMonth = MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LatestFactDate), Dim_Date[jmonthN]) VAR SelectedMonth = SELECTEDVALUE(Dim_Date[jmonthN]) RETURN COALESCE(SelectedMonth, LatestMonth)
+        formatString: 0
+        displayFolder: بازه گزارش
+    measure 'دوره گزارش' = FORMAT([سال گزارش], "0") & "/" & FORMAT([ماه گزارش], "00")
+        displayFolder: بازه گزارش
+    measure 'فروش خالص' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) RETURN CALCULATE(SUMX(Fact_Invoice, IF(Fact_Invoice[Is_Return] = TRUE(), -Fact_Invoice[Net_Price], Fact_Invoice[Net_Price])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID]), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date]))
         formatString: #,##0
         displayFolder: فروش
-    measure 'تعداد فاکتور' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK]))
+    measure 'تعداد فاکتور' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) RETURN CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID]), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date]))
         formatString: #,##0
         displayFolder: فروش
-    measure 'تعداد مشتری' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Customer_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK]))
+    measure 'تعداد مشتری' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) RETURN CALCULATE(DISTINCTCOUNT(Fact_Invoice[Customer_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID]), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date]))
         formatString: #,##0
         displayFolder: فروش
-    measure 'تعداد اقلام فاکتور' = CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_Item_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK]))
+    measure 'تعداد اقلام فاکتور' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) RETURN CALCULATE(DISTINCTCOUNT(Fact_Invoice[Invoice_Item_ID]), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 1 || ISBLANK(Fact_Invoice[Invoice_Status])), KEEPFILTERS(Fact_Invoice[Invoice_Status] <> 6 || ISBLANK(Fact_Invoice[Invoice_Status])), TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID]), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date]))
         formatString: #,##0
         displayFolder: فروش
-    measure 'هدف ماه' = VAR Seller = SELECTEDVALUE(StaffAssignments[Seller_ID]) VAR Report = SELECTEDVALUE(StaffAssignments[ReportKey]) VAR Y = SELECTEDVALUE(Dim_Date[jyear]) VAR YearNumber = IFERROR(VALUE(Y), BLANK()) VAR M = SELECTEDVALUE(Dim_Date[jmonthN]) VAR OverrideValue = CALCULATE(MAX(TargetOverrides[TargetAmount]), FILTER(ALL(TargetOverrides), TargetOverrides[Seller_ID] = Seller && TargetOverrides[ReportKey] = Report && TargetOverrides[Year] = YearNumber && TargetOverrides[Month] = M)) VAR BaseValue = CALCULATE(SUM(Target[Target]), FILTER(ALL(Target), Target[Seller_ID_BK] = Seller && Target[Year] = YearNumber && Target[Month] = M)) RETURN COALESCE(OverrideValue, BaseValue, 0)
+    measure 'هدف ماه' = VAR Seller = SELECTEDVALUE(StaffAssignments[Seller_ID]) VAR Report = SELECTEDVALUE(StaffAssignments[ReportKey]) VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR OverrideValue = CALCULATE(MAX(TargetOverrides[TargetAmount]), FILTER(ALL(TargetOverrides), TargetOverrides[Seller_ID] = Seller && TargetOverrides[ReportKey] = Report && TargetOverrides[Year] = Y && TargetOverrides[Month] = M)) VAR BaseValue = CALCULATE(SUM(Target[Target]), FILTER(ALL(Target), Target[Seller_ID_BK] = Seller && Target[Year] = Y && Target[Month] = M)) RETURN COALESCE(OverrideValue, BaseValue, 0)
         formatString: #,##0
         displayFolder: هدف
     measure 'هدف کل' = SUMX(VALUES(StaffAssignments[Seller_ID]), CALCULATE([هدف ماه]))
         formatString: #,##0
         displayFolder: هدف
-    measure 'هدف تا روز جاری' = VAR M = SELECTEDVALUE(Dim_Date[jmonthN]) VAR D = [روز آخر فروش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) VAR TargetValue = IF(ISINSCOPE(StaffAssignments[Seller_ID]), [هدف ماه], [هدف کل]) RETURN DIVIDE(TargetValue, Days, 0) * D
+    measure 'هدف تا روز جاری' = VAR M = [ماه گزارش] VAR D = [روز آخر فروش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) VAR TargetValue = IF(ISINSCOPE(StaffAssignments[Seller_ID]), [هدف ماه], [هدف کل]) RETURN DIVIDE(TargetValue, Days, 0) * D
         formatString: #,##0
         displayFolder: هدف
-    measure 'روز آخر فروش' = CALCULATE(MAX(Dim_Date[J_Day]), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments))
+    measure 'روز آخر فروش' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) VAR LastSaleDateKey = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])) RETURN MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LastSaleDateKey), Dim_Date[J_Day])
         formatString: 0
     measure 'درصد تحقق هدف' = DIVIDE([فروش خالص], IF(ISINSCOPE(StaffAssignments[Seller_ID]), [هدف ماه], [هدف کل]), 0) * 100
         formatString: 0.0
