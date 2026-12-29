@@ -24,9 +24,9 @@ $pages = [
     ],
 ];
 $expectedKpis = [
-    '20000000000000000001' => ['هدف کل', 590, 540, 205, 70],
-    '20000000000000000002' => ['فروش خالص', 810, 540, 205, 70],
-    '20000000000000000003' => ['مانده تا هدف', 590, 620, 425, 65],
+    '20000000000000000001' => ['هدف کل میلیون', 590, 540, 205, 70],
+    '20000000000000000002' => ['فروش خالص میلیون', 810, 540, 205, 70],
+    '20000000000000000003' => ['مانده تا هدف میلیون', 590, 620, 425, 65],
     '20000000000000000004' => ['درصد تحقق روزانه', 590, 700, 205, 70],
     '20000000000000000005' => ['روز محاسبه‌شده', 810, 700, 205, 70],
 ];
@@ -61,15 +61,17 @@ $checks['semantic model exposes timestamp and dashboard SVG measures'] =
 $checks['both SVG measures are categorized as images'] =
     substr_count($metricsTmdl, 'dataCategory: ImageUrl') >= 2;
 $checks['employee SVG cards use a white background and compact readable text'] =
-    str_contains($metricsTmdl, "width='480' height='180'") &&
+    str_contains($metricsTmdl, "width='478' height='132'") &&
+    str_contains($metricsTmdl, "font-size='23'") &&
     str_contains($metricsTmdl, "font-size='16'") &&
-    str_contains($metricsTmdl, "font-size='12'") &&
-    str_contains($metricsTmdl, "font-size='11'") &&
-    str_contains($metricsTmdl, "stop-color='%23ffffff'") &&
+    str_contains($metricsTmdl, "font-size='15'") &&
+    str_contains($metricsTmdl, "stop-color='#ffffff'") &&
     str_contains($metricsTmdl, 'StaffAssignments[PhotoDataUri]') &&
     str_contains($metricsTmdl, 'RankImages[ImageDataUri]') &&
-    str_contains($metricsTmdl, "x='399' y='14'") &&
-    str_contains($metricsTmdl, "x='416' y='78'") &&
+    str_contains($metricsTmdl, "x='401' y='8'") &&
+    str_contains($metricsTmdl, "x='440' y='49'") &&
+    str_contains($metricsTmdl, 'xmlns:xlink') &&
+    str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
     str_contains($metricsTmdl, 'LEN(PhotoData) <= 4000') &&
     str_contains($metricsTmdl, 'LEN(RankData) <= 4000');
 $checks['semantic model registers all image and ETL helper tables'] =
@@ -84,7 +86,7 @@ $checks['employee photos are embedded as strictly size-limited thumbnail data UR
     str_contains($staffTmdl, 'File.Contents') &&
     !str_contains($staffTmdl, 'file:///');
 $checks['rank badges embed only image data below the memory safety limit'] =
-    str_contains($rankTmdl, 'Folder.Files(TargetPicturesFolder)') &&
+    str_contains($rankTmdl, 'Folder.Files(ThumbnailFolder)') &&
     str_contains($rankTmdl, 'ImageDataUri') &&
     str_contains($rankTmdl, 'Binary.Length([Content]) > 2400') &&
     str_contains($rankTmdl, 'Binary.ToText') &&
@@ -98,6 +100,15 @@ $checks['glass panel SVG resource exists and is registered'] =
     str_contains($registeredResources, 'performance-panel20261229114500.svg') &&
     str_contains((string) file_get_contents($panelPath), 'linearGradient') &&
     str_contains((string) file_get_contents($panelPath), 'width="540" height="1480"');
+$backgroundPath = $reportProjectRoot . '/StaticResources/RegisteredResources/dashboard-background.svg';
+$logoPath = $reportProjectRoot . '/StaticResources/RegisteredResources/brand-logo.svg';
+$checks['Web radial page background and brand logo are registered assets'] =
+    is_file($backgroundPath) &&
+    is_file($logoPath) &&
+    str_contains($registeredResources, 'dashboard-background.svg') &&
+    str_contains($registeredResources, 'brand-logo.svg') &&
+    str_contains((string) file_get_contents($backgroundPath), 'radialGradient') &&
+    str_contains((string) file_get_contents($logoPath), '<svg');
 
 foreach ($pages as $pageName => $page) {
     $pageJson = $readJson("pages/{$pageName}/page.json");
@@ -105,13 +116,20 @@ foreach ($pages as $pageName => $page) {
         (int) ($pageJson['width'] ?? 0) === 1600 &&
         (int) ($pageJson['height'] ?? 0) === 2150 &&
         ($pageJson['displayOption'] ?? null) === 'FitToWidth' &&
-        str_contains(json_encode($pageJson, JSON_UNESCAPED_UNICODE), $page['reportKey']);
+        str_contains(json_encode($pageJson, JSON_UNESCAPED_UNICODE), $page['reportKey']) &&
+        (($pageJson['objects']['background'][0]['properties']['image']['image']['url']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'dashboard-background.svg');
 
     $header = $readJson("pages/{$pageName}/visuals/{$page['header']}/visual.json");
     $checks["{$pageName} has the centered Web dashboard title"] =
         ($header['visual']['visualType'] ?? null) === 'textbox' &&
-        (int) ($header['position']['x'] ?? -1) === 550 &&
+        (int) ($header['position']['x'] ?? -1) === 610 &&
         str_contains(json_encode($header, JSON_UNESCAPED_UNICODE), 'نیل به هدف');
+
+    $logoId = $pageName === 'store' ? '25000000000000000001' : '35000000000000000001';
+    $logo = $readJson("pages/{$pageName}/visuals/{$logoId}/visual.json");
+    $checks["{$pageName} has the registered Web brand logo"] =
+        ($logo['visual']['visualType'] ?? null) === 'image' &&
+        (($logo['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'brand-logo.svg');
 
     $lastUpdate = $readJson("pages/{$pageName}/visuals/{$page['lastUpdate']}/visual.json");
     $checks["{$pageName} preserves the live last-update display"] =
@@ -119,7 +137,7 @@ foreach ($pages as $pageName => $page) {
         $measureProperty($lastUpdate) === 'آخرین بروزرسانی' &&
         str_contains(json_encode($lastUpdate, JSON_UNESCAPED_UNICODE), 'آخرین بروزرسانی');
 
-    foreach ([[$page['yearSlicer'], 'jyear', 'سال شمسی'], [$page['monthSlicer'], 'jmonthName', 'ماه شمسی']] as [$id, $column, $title]) {
+    foreach ([[$page['yearSlicer'], 'سال', 'سال شمسی'], [$page['monthSlicer'], 'ماه', 'ماه شمسی']] as [$id, $column, $title]) {
         $slicer = $readJson("pages/{$pageName}/visuals/{$id}/visual.json");
         $property = $slicer['visual']['query']['queryState']['Values']['projections'][0]['field']['Column']['Property'] ?? null;
         $mode = $slicer['visual']['objects']['data'][0]['properties']['mode']['expr']['Literal']['Value'] ?? null;
@@ -191,7 +209,7 @@ foreach ($pages as $pageName => $page) {
             (int) ($table['position']['height'] ?? 0) === 1480 &&
             $columnName === 'Seller_ID' &&
             $cardMeasure === 'کارت پرسنل SVG' &&
-            $imageHeight === '180D' && $imageWidth === '478D' &&
+            $imageHeight === '132D' && $imageWidth === '478D' &&
             $hiddenKeyWidth === '1D' && $cardColumnWidth === '478D' &&
             str_contains($filterJson, $side) &&
             str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'") &&
@@ -209,12 +227,21 @@ foreach ($pages as $pageName => $page) {
             : str_replace('200000000000000000', '300000000000000000', $baseId);
         $kpi = $readJson("pages/{$pageName}/visuals/{$id}/visual.json");
         $position = $kpi['position'] ?? [];
+        $valueProperties = $kpi['visual']['objects']['value'][0]['properties'] ?? [];
+        $fillShow = $kpi['visual']['objects']['fillCustom'][0]['properties']['show']['expr']['Literal']['Value'] ?? null;
+        $displayUnits = $valueProperties['labelDisplayUnits']['expr']['Literal']['Value'] ?? null;
+        $fontSize = $valueProperties['fontSize']['expr']['Literal']['Value'] ?? null;
+        $vcoPadding = $kpi['visual']['visualContainerObjects']['padding'][0]['properties'] ?? [];
         $checks["{$pageName} central KPI {$property} is correctly bound and placed"] =
             $measureProperty($kpi) === $property &&
             (int) ($position['x'] ?? -1) === $x &&
             (int) ($position['y'] ?? -1) === $y &&
             (int) ($position['width'] ?? -1) === $width &&
-            (int) ($position['height'] ?? -1) === $height;
+            (int) ($position['height'] ?? -1) === $height &&
+            $displayUnits === '1D' &&
+            in_array($fontSize, ['16D', '8D', '15D', '30D'], true) &&
+            $fillShow === 'false' &&
+            ($vcoPadding['top']['expr']['Literal']['Value'] ?? null) === '0D';
     }
 
     $legacyGaugeKpi = $readJson("pages/{$pageName}/visuals/{$page['legacyGaugeKpi']}/visual.json");
