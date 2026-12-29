@@ -228,6 +228,7 @@ foreach ($pages as $pageName => $page) {
             (int) ($table['position']['height'] ?? 0) === 615 &&
             $columnName === 'Seller_ID' &&
             $cardMeasure === 'کارت پرسنل SVG' && $rankMeasure === 'رتبه فروش' &&
+            ($table['visual']['query']['sortDefinition']['sort'][0]['direction'] ?? null) === 'Ascending' &&
             $imageHeight === '180D' && $imageWidth === '526D' &&
             $hiddenKeyWidth === '1D' && $rankColumnWidth === '1D' && $cardColumnWidth === '526D' &&
             str_contains($filterJson, $side === 'Left' ? 'نمایش ستون چپ' : 'نمایش ستون راست') &&
