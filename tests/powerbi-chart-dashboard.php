@@ -73,15 +73,18 @@ $checks['both SVG measures are categorized as images'] =
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
-$checks['employee images are embedded as data URIs from the configured share'] =
-    str_contains($staffTmdl, 'File.Contents(StaffPhotosFolder') &&
-    str_contains($staffTmdl, 'Binary.ToText') &&
-    str_contains($staffTmdl, 'data:');
-$checks['rank images are imported and embedded as data URIs'] =
+$checks['employee images use compact file URLs without Base64 payloads'] =
+    str_contains($staffTmdl, 'StaffPhotosFolder') &&
+    str_contains($staffTmdl, 'file:///') &&
+    str_contains($staffTmdl, 'dataCategory: ImageUrl') &&
+    !str_contains($staffTmdl, 'Binary.ToText') &&
+    !str_contains($staffTmdl, 'File.Contents');
+$checks['rank images use compact file URLs without Base64 payloads'] =
     str_contains($rankTmdl, 'Folder.Files(TargetPicturesFolder)') &&
-    str_contains($rankTmdl, 'Binary.ToText') &&
-    str_contains($rankTmdl, 'ImageDataUri') &&
-    str_contains($rankTmdl, 'dataCategory: ImageUrl');
+    str_contains($rankTmdl, 'ImagePath') &&
+    str_contains($rankTmdl, 'file:///') &&
+    !str_contains($rankTmdl, 'Binary.ToText') &&
+    !str_contains($rankTmdl, 'ImageDataUri');
 
 $reportJson = $readJson('report.json');
 $registeredResources = json_encode($reportJson['resourcePackages'] ?? [], JSON_UNESCAPED_UNICODE);
@@ -133,12 +136,20 @@ foreach ($pages as $pageName => $page) {
         (int) ($panel['position']['y'] ?? -1) === 195;
 
     $gauge = $readJson("pages/{$pageName}/visuals/{$page['gauge']}/visual.json");
-    $gaugeProperties = $gauge['visual']['objects']['image'][0]['properties'] ?? [];
-    $gaugeMeasure = $gaugeProperties['sourceField']['expr']['Measure']['Property'] ?? null;
-    $checks["{$pageName} central circular gauge is a dynamic SVG image"] =
-        ($gauge['visual']['visualType'] ?? null) === 'image' &&
-        ($gaugeProperties['sourceType']['expr']['Literal']['Value'] ?? null) === "'imageData'" &&
-        $gaugeMeasure === 'دایره تحقق SVG';
+    $gaugeState = $gauge['visual']['query']['queryState'] ?? [];
+    $gaugeCategory = $gaugeState['Category']['projections'][0]['field']['Column']['Property'] ?? null;
+    $gaugeMeasure = $gaugeState['Y']['projections'][0]['field']['Measure']['Property'] ?? null;
+    $checks["{$pageName} central circular gauge uses a native donut chart"] =
+        ($gauge['visual']['visualType'] ?? null) === 'donutChart' &&
+        $gaugeCategory === 'Segment' &&
+        $gaugeMeasure === 'مقدار گیج';
+    $gaugeOverlayId = $pageName === 'store' ? '24000000000000000008' : '34000000000000000008';
+    $gaugeOverlay = $readJson("pages/{$pageName}/visuals/{$gaugeOverlayId}/visual.json");
+    $checks["{$pageName} gauge displays the dynamic percentage in its center"] =
+        ($gaugeOverlay['visual']['visualType'] ?? null) === 'cardVisual' &&
+        $measureProperty($gaugeOverlay) === 'متن تحقق هدف' &&
+        (int) ($gaugeOverlay['position']['x'] ?? -1) === 720 &&
+        (int) ($gaugeOverlay['position']['y'] ?? -1) === 340;
 
     $dynamicHeading = $readJson("pages/{$pageName}/visuals/{$page['dynamicHeading']}/visual.json");
     $checks["{$pageName} central heading responds to employee selection"] =
