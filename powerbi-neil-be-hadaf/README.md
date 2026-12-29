@@ -18,7 +18,6 @@
 - `DWHHost`: `192.168.1.76`
 - `DWHDatabase`: `DWH`
 - `TargetWorkbookPath`: `\\192.168.1.76\Share\Target.xlsx`
-- `StaffAssignmentsWorkbookPath`: `\\192.168.1.110\Share\StaffAssignments.xlsx`
 - `TargetPicturesFolder`: `\\192.168.1.76\Share\Target_pic`
 - `SQLiteDatabasePath`: مسیر دقیق فایل SQLite نسخه وب؛ منبع تخصیص پرسنل، تصاویر و اصلاح تارگت‌ها.
 - `SQLiteOdbcDriver`: نام دقیق درایور ODBC نصب‌شده؛ پیش‌فرض `SQLite3 ODBC Driver`.
