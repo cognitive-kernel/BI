@@ -57,3 +57,5 @@ table شاخص‌ها
         dataCategory: ImageUrl
         formatString: "General"
         displayFolder: داشبورد
+    measure 'عنوان عملکرد' = IF(HASONEVALUE(StaffAssignments[Seller_ID]), "عملکرد فروش " & SELECTEDVALUE(StaffAssignments[Seller_Name]), "عملکرد کل فروش")
+        displayFolder: داشبورد
