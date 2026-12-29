@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "مانده تا هدف"
                 }
               },
-              "queryRef": "Measures.مانده تا هدف",
+              "queryRef": "شاخص‌ها.مانده تا هدف",
               "nativeQueryRef": "مانده تا هدف"
             }
           ]
