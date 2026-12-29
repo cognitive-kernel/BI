@@ -97,10 +97,10 @@ $registeredResources = json_encode($reportJson['resourcePackages'] ?? [], JSON_U
 $panelPath = $reportProjectRoot . '/StaticResources/RegisteredResources/performance-panel-bi.svg';
 $checks['glass panel SVG resource exists and is registered'] =
     is_file($panelPath) &&
-    str_contains($registeredResources, 'performance-panel20261229114500.svg') &&
+    str_contains($registeredResources, 'performance-panel-bi.svg') &&
     str_contains((string) file_get_contents($panelPath), 'linearGradient') &&
     str_contains((string) file_get_contents($panelPath), 'width="480" height="700"');
-$backgroundPath = $reportProjectRoot . '/StaticResources/RegisteredResources/dashboard-background.svg';
+$backgroundPath = $reportProjectRoot . '/StaticResources/RegisteredResources/dashboard-background-bi.svg';
 $logoPath = $reportProjectRoot . '/StaticResources/RegisteredResources/brand-logo.svg';
 $checks['Web radial page background and brand logo are registered assets'] =
     is_file($backgroundPath) &&
@@ -117,7 +117,7 @@ foreach ($pages as $pageName => $page) {
         (int) ($pageJson['height'] ?? 0) === 1600 &&
         ($pageJson['displayOption'] ?? null) === 'FitToWidth' &&
         str_contains(json_encode($pageJson, JSON_UNESCAPED_UNICODE), $page['reportKey']) &&
-        (($pageJson['objects']['background'][0]['properties']['image']['image']['url']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'dashboard-background.svg');
+        (($pageJson['objects']['background'][0]['properties']['image']['image']['url']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'dashboard-background-bi.svg');
 
     $header = $readJson("pages/{$pageName}/visuals/{$page['header']}/visual.json");
     $checks["{$pageName} has the centered Web dashboard title"] =
@@ -154,7 +154,7 @@ foreach ($pages as $pageName => $page) {
     $panelResource = $panel['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null;
     $checks["{$pageName} has a registered glass-style central panel"] =
         ($panel['visual']['visualType'] ?? null) === 'image' &&
-        $panelResource === 'performance-panel20261229114500.svg' &&
+        $panelResource === 'performance-panel-bi.svg' &&
         (int) ($panel['position']['x'] ?? -1) === 560 &&
         (int) ($panel['position']['y'] ?? -1) === 175 &&
         (int) ($panel['position']['height'] ?? -1) === 700;
