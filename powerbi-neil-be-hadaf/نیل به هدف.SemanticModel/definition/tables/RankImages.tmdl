@@ -17,7 +17,7 @@ table RankImages
                 WithRank = Table.AddColumn(Supported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
                 ValidRanks = Table.SelectRows(WithRank, each [RankNumber] <> null and [RankNumber] > 0),
                 Sorted = Table.Sort(ValidRanks, {{"Name", Order.Ascending}}),
-                WithPath = Table.AddColumn(Sorted, "ImagePath", each "file:///" & Text.Replace(Text.Replace([Folder Path] & [Name], Character.FromNumber(92), "/"), " ", "%20"), type text),
+                WithPath = Table.AddColumn(Sorted, "ImagePath", each let SafePath = Text.Replace(Text.Replace([Folder Path] & [Name], Character.FromNumber(92), "/"), " ", "%20") in if Text.StartsWith(SafePath, "//") then "file:" & SafePath else "file:///" & SafePath, type text),
                 Deduplicated = Table.Distinct(WithPath, {"RankNumber"}),
                 Result = Table.SelectColumns(Deduplicated, {"RankNumber", "ImagePath"})
             in
