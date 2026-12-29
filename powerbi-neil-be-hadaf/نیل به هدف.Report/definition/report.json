@@ -49,6 +49,36 @@
           "name": "brand-logo.svg",
           "path": "brand-logo.svg",
           "type": "Image"
+        },
+        {
+          "name": "dashboard-background-bi.svg",
+          "path": "dashboard-background-bi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "performance-panel-bi.svg",
+          "path": "performance-panel-bi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "remaining-box-bi.svg",
+          "path": "remaining-box-bi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "store-icon-bi.svg",
+          "path": "store-icon-bi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "project-icon-bi.svg",
+          "path": "project-icon-bi.svg",
+          "type": "Image"
+        },
+        {
+          "name": "header-divider-bi.svg",
+          "path": "header-divider-bi.svg",
+          "type": "Image"
         }
       ]
     }

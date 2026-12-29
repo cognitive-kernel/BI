@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "displayOption": "FitToWidth",
-  "height": 2150,
+  "height": 1600,
   "width": 1600,
   "filterConfig": {
     "filters": [
@@ -84,7 +84,7 @@
               "name": {
                 "expr": {
                   "Literal": {
-                    "Value": "'dashboard-background.svg'"
+                    "Value": "'dashboard-background-bi.svg'"
                   }
                 }
               },
@@ -93,7 +93,7 @@
                   "ResourcePackageItem": {
                     "PackageName": "RegisteredResources",
                     "PackageType": 1,
-                    "ItemName": "dashboard-background.svg"
+                    "ItemName": "dashboard-background-bi.svg"
                   }
                 }
               },

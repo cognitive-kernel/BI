@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "34000000000000000005",
   "position": {
-    "x": 530,
-    "y": 195,
+    "x": 560,
+    "y": 175,
     "z": 1,
-    "width": 540,
-    "height": 1480,
+    "width": 480,
+    "height": 700,
     "tabOrder": 0
   },
   "visual": {
@@ -20,7 +20,7 @@
                 "ResourcePackageItem": {
                   "PackageName": "RegisteredResources",
                   "PackageType": 1,
-                  "ItemName": "performance-panel20261229114500.svg"
+                  "ItemName": "performance-panel-bi.svg"
                 }
               }
             }

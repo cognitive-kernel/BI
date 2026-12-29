@@ -3,10 +3,10 @@
   "name": "20000000000000000005",
   "position": {
     "x": 810,
-    "y": 700,
+    "y": 785,
     "z": 15,
     "width": 205,
-    "height": 70,
+    "height": 44,
     "tabOrder": 3
   },
   "visual": {
@@ -193,7 +193,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "16D"
+                  "Value": "18D"
                 }
               }
             },
