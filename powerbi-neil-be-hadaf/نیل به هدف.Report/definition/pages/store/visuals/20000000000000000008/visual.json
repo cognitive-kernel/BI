@@ -165,7 +165,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'10D'"
+                  "Value": "10D"
                 }
               }
             }
@@ -189,7 +189,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'10D'"
+                  "Value": "10D"
                 }
               }
             }
@@ -260,7 +260,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "'13D'"
+                  "Value": "13D"
                 }
               }
             },
@@ -305,7 +305,7 @@
             "transparency": {
               "expr": {
                 "Literal": {
-                  "Value": "'0D'"
+                  "Value": "0D"
                 }
               }
             }
@@ -336,14 +336,14 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "'10D'"
+                  "Value": "10D"
                 }
               }
             },
             "width": {
               "expr": {
                 "Literal": {
-                  "Value": "'1D'"
+                  "Value": "1D"
                 }
               }
             }
