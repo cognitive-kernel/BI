@@ -86,10 +86,10 @@ $checks['rank images are imported and embedded as data URIs'] =
 
 $reportJson = $readJson('report.json');
 $registeredResources = json_encode($reportJson['resourcePackages'] ?? [], JSON_UNESCAPED_UNICODE);
-$panelPath = $reportProjectRoot . '/StaticResources/RegisteredResources/performance-panel.svg';
+$panelPath = $reportProjectRoot . '/StaticResources/RegisteredResources/performance-panel20261229114500.svg';
 $checks['glass panel SVG resource exists and is registered'] =
     is_file($panelPath) &&
-    str_contains($registeredResources, 'performance-panel.svg') &&
+    str_contains($registeredResources, 'performance-panel20261229114500.svg') &&
     str_contains((string) file_get_contents($panelPath), 'linearGradient');
 
 foreach ($pages as $pageName => $page) {
@@ -129,7 +129,7 @@ foreach ($pages as $pageName => $page) {
     $panelResource = $panel['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null;
     $checks["{$pageName} has a registered glass-style central panel"] =
         ($panel['visual']['visualType'] ?? null) === 'image' &&
-        $panelResource === 'performance-panel.svg' &&
+        $panelResource === 'performance-panel20261229114500.svg' &&
         (int) ($panel['position']['x'] ?? -1) === 530 &&
         (int) ($panel['position']['y'] ?? -1) === 195;
 
