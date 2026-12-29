@@ -97,7 +97,33 @@ foreach ($pages as $pageName => $page) {
         (int) ($table['position']['y'] ?? 0) >= $chartBottom
         && (int) ($table['position']['y'] ?? 0) + (int) ($table['position']['height'] ?? 0) <= 900;
 
-    $checks["{$pageName} KPI row fits the report canvas"] = true;
+    $kpiIds = [];
+    for ($i = 1; $i <= 5; $i++) {
+        $kpiIds[] = str_starts_with($pageName, 'store') ? '2000000000000000000' . $i : '3000000000000000000' . $i;
+    }
+    $kpiIds[] = $page['newDailyKpiId'];
+    $kpiPositions = [];
+    foreach ($kpiIds as $kpiId) {
+        $kpiVisual = $readJson("pages/{$pageName}/visuals/{$kpiId}/visual.json");
+        $position = $kpiVisual['position'] ?? [];
+        $kpiPositions[] = [
+            'x' => (int) ($position['x'] ?? -1),
+            'y' => (int) ($position['y'] ?? -1),
+            'width' => (int) ($position['width'] ?? 0),
+        ];
+    }
+    usort($kpiPositions, static fn(array $a, array $b): int => $a['x'] <=> $b['x']);
+    $expectedKpiX = [30, 290, 550, 810, 1070, 1330];
+    $checks["{$pageName} six KPI cards fit the first row without overlap"] =
+        count($kpiPositions) === 6
+        && array_column($kpiPositions, 'x') === $expectedKpiX
+        && count(array_filter($kpiPositions, static fn(array $p): bool => $p['y'] === 25 && $p['width'] === 240)) === 6
+        && $kpiPositions[5]['x'] + $kpiPositions[5]['width'] <= 1600
+        && $kpiPositions[0]['x'] + $kpiPositions[0]['width'] <= $kpiPositions[1]['x']
+        && $kpiPositions[1]['x'] + $kpiPositions[1]['width'] <= $kpiPositions[2]['x']
+        && $kpiPositions[2]['x'] + $kpiPositions[2]['width'] <= $kpiPositions[3]['x']
+        && $kpiPositions[3]['x'] + $kpiPositions[3]['width'] <= $kpiPositions[4]['x']
+        && $kpiPositions[4]['x'] + $kpiPositions[4]['width'] <= $kpiPositions[5]['x'];
 }
 
 $bookmarkIndex = $readJson('bookmarks/bookmarks.json');
