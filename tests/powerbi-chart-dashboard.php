@@ -66,7 +66,7 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
     str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
     str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
-    !str_contains($staffTmdl, 'column DisplaySide =');
+    str_contains($staffTmdl, 'column DisplaySide =');
 $checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
     str_contains($metricsTmdl, "font-size='34'") &&
