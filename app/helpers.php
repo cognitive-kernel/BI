@@ -130,6 +130,91 @@ function layout_footer(): void
     echo '</main><footer>گزارش فروش و نیل به هدف</footer></body></html>';
 }
 
+
+/**
+ * Create a very small JPEG thumbnail for Power BI SVG cards.
+ * Keeping the encoded image below 2.4 KB prevents oversized strings in VertiPaq.
+ */
+function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, int $maxBytes = 2400): void
+{
+    if (!extension_loaded('gd')) {
+        throw new RuntimeException('افزونه GD برای ساخت تصویر کوچک Power BI فعال نیست.');
+    }
+    if ($maxBytes < 512 || !is_file($sourcePath) || !is_readable($sourcePath)) {
+        throw new RuntimeException('فایل تصویر پرسنل برای ساخت تصویر کوچک قابل خواندن نیست.');
+    }
+
+    $sourceBytes = file_get_contents($sourcePath);
+    $sourceImage = $sourceBytes !== false ? @imagecreatefromstring($sourceBytes) : false;
+    if (!$sourceImage instanceof GdImage) {
+        throw new RuntimeException('خواندن تصویر پرسنل برای ساخت تصویر کوچک ناموفق بود.');
+    }
+
+    $sourceWidth = imagesx($sourceImage);
+    $sourceHeight = imagesy($sourceImage);
+    $cropSize = min($sourceWidth, $sourceHeight);
+    $sourceX = (int) floor(($sourceWidth - $cropSize) / 2);
+    $sourceY = (int) floor(($sourceHeight - $cropSize) / 2);
+
+    $targetDirectory = dirname($targetPath);
+    if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0770, true) && !is_dir($targetDirectory)) {
+        imagedestroy($sourceImage);
+        throw new RuntimeException('امکان ایجاد پوشه تصاویر کوچک Power BI وجود ندارد.');
+    }
+    if (!is_writable($targetDirectory)) {
+        imagedestroy($sourceImage);
+        throw new RuntimeException('پوشه تصاویر کوچک Power BI دسترسی نوشتن ندارد.');
+    }
+
+    try {
+        foreach ([64, 56, 48] as $dimension) {
+            foreach ([48, 42, 36, 30, 24] as $quality) {
+                $thumbnail = imagecreatetruecolor($dimension, $dimension);
+                if (!$thumbnail instanceof GdImage) {
+                    throw new RuntimeException('ساخت تصویر کوچک Power BI ناموفق بود.');
+                }
+
+                $white = imagecolorallocate($thumbnail, 255, 255, 255);
+                imagefill($thumbnail, 0, 0, $white);
+                imagecopyresampled(
+                    $thumbnail,
+                    $sourceImage,
+                    0,
+                    0,
+                    $sourceX,
+                    $sourceY,
+                    $dimension,
+                    $dimension,
+                    $cropSize,
+                    $cropSize
+                );
+
+                ob_start();
+                $encoded = imagejpeg($thumbnail, null, $quality);
+                $jpegBytes = ob_get_clean();
+                imagedestroy($thumbnail);
+
+                if (!$encoded || !is_string($jpegBytes) || strlen($jpegBytes) > $maxBytes) {
+                    continue;
+                }
+
+                $temporaryPath = $targetPath . '.tmp';
+                if (file_put_contents($temporaryPath, $jpegBytes, LOCK_EX) === false) {
+                    throw new RuntimeException('ذخیره تصویر کوچک Power BI ناموفق بود.');
+                }
+                if (!@rename($temporaryPath, $targetPath)) {
+                    @unlink($temporaryPath);
+                    throw new RuntimeException('جایگزینی تصویر کوچک Power BI ناموفق بود.');
+                }
+                return;
+            }
+        }
+        throw new RuntimeException('کاهش حجم تصویر پرسنل به اندازه مجاز Power BI ناموفق بود.');
+    } finally {
+        imagedestroy($sourceImage);
+    }
+}
+
 function money_fa(float|int $number): string
 {
     return number_format((float) $number, 0, '.', ',');
