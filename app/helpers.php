@@ -146,7 +146,7 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
 
     $sourceBytes = file_get_contents($sourcePath);
     $sourceImage = $sourceBytes !== false ? @imagecreatefromstring($sourceBytes) : false;
-    if (!$sourceImage instanceof GdImage) {
+    if ($sourceImage === false) {
         throw new RuntimeException('خواندن تصویر پرسنل برای ساخت تصویر کوچک ناموفق بود.');
     }
 
@@ -170,7 +170,7 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
         foreach ([64, 56, 48] as $dimension) {
             foreach ([48, 42, 36, 30, 24] as $quality) {
                 $thumbnail = imagecreatetruecolor($dimension, $dimension);
-                if (!$thumbnail instanceof GdImage) {
+                if ($thumbnail === false) {
                     throw new RuntimeException('ساخت تصویر کوچک Power BI ناموفق بود.');
                 }
 
@@ -198,13 +198,8 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
                     continue;
                 }
 
-                $temporaryPath = $targetPath . '.tmp';
-                if (file_put_contents($temporaryPath, $jpegBytes, LOCK_EX) === false) {
+                if (file_put_contents($targetPath, $jpegBytes, LOCK_EX) === false) {
                     throw new RuntimeException('ذخیره تصویر کوچک Power BI ناموفق بود.');
-                }
-                if (!@rename($temporaryPath, $targetPath)) {
-                    @unlink($temporaryPath);
-                    throw new RuntimeException('جایگزینی تصویر کوچک Power BI ناموفق بود.');
                 }
                 return;
             }
