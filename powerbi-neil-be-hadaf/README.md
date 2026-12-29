@@ -6,7 +6,7 @@
 
 - **DWH:** جداول SQL Server مورد استفاده نسخه وب: `sale.Fact_Invoice`، `sale.Dim_Seller` و `sale.Dim_Date` در دیتابیس `DWH` روی `192.168.1.76`.
 - **هدف پایه:** فایل `Target.xlsx`، شیت `Target` از مسیر `TargetWorkbookPath`.
-- **تخصیص پرسنل:** فرم تنظیمات نسخه وب، تخصیص‌ها را در جدول `report_staff` دیتابیس SQLite ذخیره می‌کند. جدول `StaffAssignments` در مدل Power BI مستقیماً همین جدول را می‌خواند و فقط ردیف‌های فعال گزارش‌های `store` و `project` را نگه می‌دارد. فایل واسط `StaffAssignments.xlsx` دیگر منبع مدل نیست.
+- **تخصیص پرسنل:** فرم تنظیمات نسخه وب، تخصیص‌ها را در جدول `report_staff` دیتابیس SQLite ذخیره می‌کند. جدول `StaffAssignments` در مدل Power BI مستقیماً همین جدول را می‌خواند و فقط ردیف‌های فعال گزارش‌های `store` و `project` را نگه می‌دارد. فایل واسط Excel در مدل استفاده نمی‌شود.
 - **اصلاح تارگت‌ها:** از جدول `report_targets` همان SQLite خوانده می‌شود و بر مقدار پایه Excel اولویت دارد.
 - **تصاویر پرسنل:** از جدول `staff_photos` در همان SQLite خوانده می‌شوند و فایل‌های تصویر از مسیر `StaffPhotosFolder` بارگذاری می‌شوند.
 - **تصاویر رتبه:** از پوشه `TargetPicturesFolder` خوانده می‌شوند.
