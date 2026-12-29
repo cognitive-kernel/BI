@@ -145,8 +145,15 @@ foreach ($pages as $pageName => $page) {
     $checks["{$pageName} gauge displays the dynamic percentage in its center"] =
         ($gaugeOverlay['visual']['visualType'] ?? null) === 'cardVisual' &&
         $measureProperty($gaugeOverlay) === 'متن تحقق هدف' &&
-        (int) ($gaugeOverlay['position']['x'] ?? -1) === 720 &&
-        (int) ($gaugeOverlay['position']['y'] ?? -1) === 340;
+        (int) ($gaugeOverlay['position']['x'] ?? -1) === 700 &&
+        (int) ($gaugeOverlay['position']['y'] ?? -1) === 350;
+    $gaugeSubtitleId = $pageName === 'store' ? '24000000000000000009' : '34000000000000000009';
+    $gaugeSubtitle = $readJson("pages/{$pageName}/visuals/{$gaugeSubtitleId}/visual.json");
+    $checks["{$pageName} gauge retains the Web-style subtitle"] =
+        ($gaugeSubtitle['visual']['visualType'] ?? null) === 'textbox' &&
+        str_contains(json_encode($gaugeSubtitle, JSON_UNESCAPED_UNICODE), 'تحقق هدف ماه') &&
+        (int) ($gaugeSubtitle['position']['x'] ?? -1) === 710 &&
+        (int) ($gaugeSubtitle['position']['y'] ?? -1) === 401;
 
     $dynamicHeading = $readJson("pages/{$pageName}/visuals/{$page['dynamicHeading']}/visual.json");
     $checks["{$pageName} central heading responds to employee selection"] =
