@@ -235,6 +235,7 @@ foreach ($pages as $pageName => $page) {
                 ($interactionMap[$source][$target] ?? null) === 'DataFilter';
         }
     }
+}
 
 foreach ($checks as $label => $passed) {
     if (!$passed) {
