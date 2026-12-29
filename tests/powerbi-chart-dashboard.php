@@ -231,6 +231,7 @@ foreach ($pages as $pageName => $page) {
             $imageHeight === '180D' && $imageWidth === '526D' &&
             $hiddenKeyWidth === '1D' && $rankColumnWidth === '1D' && $cardColumnWidth === '526D' &&
             str_contains($filterJson, $side === 'Left' ? 'نمایش ستون چپ' : 'نمایش ستون راست') &&
+            str_contains($filterJson, '1D') &&
             str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'") &&
             (($table['visual']['visualContainerObjects']['visualTooltip'][0]['properties']['show']['expr']['Literal']['Value'] ?? null) === 'false');
     }
