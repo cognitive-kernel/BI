@@ -1,0 +1,20 @@
+table ETL_Last_Update
+    column LastUpdatedText
+        dataType: string
+        summarizeBy: none
+        sourceColumn: LastUpdatedText
+    partition ETL_Last_Update = m
+        mode: import
+        source =
+            let
+                Source = Sql.Database(DWHHost, DWHDatabase),
+                Data = Source{[Schema="dbo", Item="Last_ETL_Date"]}[Data],
+                WithDate = Table.SelectRows(Data, each [Last_Date] <> null),
+                Earliest = Table.FirstN(Table.Sort(WithDate, {{"Last_Date", Order.Ascending}}), 1),
+                Typed = Table.TransformColumnTypes(Earliest, {{"Last_Date", type datetime}}),
+                WithPersianDate = Table.AddColumn(Typed, "LastUpdatedText", each if [Last_Date] = null then null else DateTime.ToText([Last_Date], [Format="yyyy/MM/dd HH:mm", Culture="fa-IR"]), type text),
+                Digits = {{"0","۰"},{"1","۱"},{"2","۲"},{"3","۳"},{"4","۴"},{"5","۵"},{"6","۶"},{"7","۷"},{"8","۸"},{"9","۹"}},
+                Localized = Table.TransformColumns(WithPersianDate, {{"LastUpdatedText", each if _ = null then null else List.Accumulate(Digits, _, (state, pair) => Text.Replace(state, pair{0}, pair{1})), type text}}),
+                Result = Table.SelectColumns(Localized, {"LastUpdatedText"})
+            in
+                Result
