@@ -28,6 +28,34 @@
               },
               "queryRef": "Dim_Date.jmonthN",
               "nativeQueryRef": "ماه"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "jmonthName"
+                }
+              },
+              "queryRef": "Dim_Date.jmonthName",
+              "nativeQueryRef": "ماه"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "درصد تحقق روزانه"
+                }
+              },
+              "queryRef": "Measures.درصد تحقق روزانه",
+              "nativeQueryRef": "تحقق روزانه"
             }
           ]
         }

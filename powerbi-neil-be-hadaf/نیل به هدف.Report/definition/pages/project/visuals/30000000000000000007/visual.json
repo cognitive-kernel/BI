@@ -23,10 +23,10 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "jmonthN"
+                  "Property": "jmonthName"
                 }
               },
-              "queryRef": "Dim_Date.jmonthN",
+              "queryRef": "Dim_Date.jmonthName",
               "nativeQueryRef": "ماه"
             }
           ]
