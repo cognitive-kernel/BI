@@ -18,7 +18,7 @@ $pages = [
         'leftTable' => '20000000000000000008', 'rightTable' => '24000000000000000002',
         'lastUpdate' => '24000000000000000001', 'gauge' => '24000000000000000003',
         'panel' => '24000000000000000005', 'dynamicHeading' => '24000000000000000006',
-        'unitNote' => '24000000000000000007', 'legacyGaugeKpi' => '20000000000000000009',
+        'unitNote' => '24000000000000000007', 'heading' => '24000000000000000004', 'legacyGaugeKpi' => '20000000000000000009',
         'reportKey' => "'store'", 'yearSlicer' => '20000000000000000006',
         'monthSlicer' => '20000000000000000007', 'header' => '23000000000000000001',
     ],
@@ -27,7 +27,7 @@ $pages = [
         'leftTable' => '30000000000000000008', 'rightTable' => '34000000000000000002',
         'lastUpdate' => '34000000000000000001', 'gauge' => '34000000000000000003',
         'panel' => '34000000000000000005', 'dynamicHeading' => '34000000000000000006',
-        'unitNote' => '34000000000000000007', 'legacyGaugeKpi' => '30000000000000000009',
+        'unitNote' => '34000000000000000007', 'heading' => '34000000000000000004', 'legacyGaugeKpi' => '30000000000000000009',
         'reportKey' => "'project'", 'yearSlicer' => '30000000000000000006',
         'monthSlicer' => '30000000000000000007', 'header' => '33000000000000000001',
     ],
@@ -55,8 +55,7 @@ $measureNameFromProjection = static function (array $projection): ?string {
 };
 
 $etlTmdl = file_get_contents($modelRoot . '/tables/ETL_Last_Update.tmdl') ?: '';
-$metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها. tmdl') ?: '';
-if ($metricsTmdl === '') $metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها.tmdl') ?: '';
+$metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها.tmdl') ?: '';
 $staffTmdl = file_get_contents($modelRoot . '/tables/StaffAssignments.tmdl') ?: '';
 $rankTmdl = file_get_contents($modelRoot . '/tables/RankImages.tmdl') ?: '';
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
