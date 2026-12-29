@@ -203,22 +203,34 @@ foreach ($pages as $pageName => $page) {
         $table = $readJson("pages/{$pageName}/visuals/{$id}/visual.json");
         $filterJson = json_encode($table['filterConfig'] ?? [], JSON_UNESCAPED_UNICODE);
         $projections = $table['visual']['query']['queryState']['Values']['projections'] ?? [];
-        $columnName = $projections[0]['field']['Column']['Property'] ?? null;
-        $cardMeasure = $measureNameFromProjection($projections[1] ?? []);
+        $columnName = null;
+        $cardMeasure = null;
+        $rankMeasure = null;
+        foreach ($projections as $projection) {
+            $columnName ??= $projection['field']['Column']['Property'] ?? null;
+            $property = $measureNameFromProjection($projection);
+            if ($property === 'کارت پرسنل SVG') $cardMeasure = $property;
+            if ($property === 'رتبه فروش') $rankMeasure = $property;
+        }
         $imageHeight = $table['visual']['objects']['grid'][0]['properties']['imageHeight']['expr']['Literal']['Value'] ?? null;
         $imageWidth = $table['visual']['objects']['grid'][0]['properties']['imageWidth']['expr']['Literal']['Value'] ?? null;
-        $hiddenKeyWidth = $table['visual']['objects']['columnWidth'][0]['properties']['value']['expr']['Literal']['Value'] ?? null;
-        $cardColumnWidth = $table['visual']['objects']['columnWidth'][1]['properties']['value']['expr']['Literal']['Value'] ?? null;
+        $widths = [];
+        foreach ($table['visual']['objects']['columnWidth'] as $width) {
+            $widths[$width['selector']['metadata'] ?? ''] = $width['properties']['value']['expr']['Literal']['Value'] ?? null;
+        }
+        $hiddenKeyWidth = $widths['StaffAssignments.Seller_ID'] ?? null;
+        $rankColumnWidth = $widths['شاخص‌ها.رتبه فروش'] ?? null;
+        $cardColumnWidth = $widths['شاخص‌ها.کارت پرسنل SVG'] ?? null;
         $checks["{$pageName} {$side} employee list uses rounded SVG profile cards"] =
             ($table['visual']['visualType'] ?? null) === 'tableEx' &&
             (int) ($table['position']['x'] ?? -1) === $x &&
             (int) ($table['position']['y'] ?? -1) === 180 &&
             (int) ($table['position']['height'] ?? 0) === 615 &&
             $columnName === 'Seller_ID' &&
-            $cardMeasure === 'کارت پرسنل SVG' &&
+            $cardMeasure === 'کارت پرسنل SVG' && $rankMeasure === 'رتبه فروش' &&
             $imageHeight === '180D' && $imageWidth === '526D' &&
-            $hiddenKeyWidth === '1D' && $cardColumnWidth === '526D' &&
-            str_contains($filterJson, $side) &&
+            $hiddenKeyWidth === '1D' && $rankColumnWidth === '1D' && $cardColumnWidth === '526D' &&
+            str_contains($filterJson, $side === 'Left' ? 'نمایش ستون چپ' : 'نمایش ستون راست') &&
             str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'") &&
             (($table['visual']['visualContainerObjects']['visualTooltip'][0]['properties']['show']['expr']['Literal']['Value'] ?? null) === 'false');
     }
