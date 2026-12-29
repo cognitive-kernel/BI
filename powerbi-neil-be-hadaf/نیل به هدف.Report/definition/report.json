@@ -29,5 +29,18 @@
         }
       }
     ]
-  }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "performance-panel.svg",
+          "path": "performance-panel.svg",
+          "type": "Image"
+        }
+      ]
+    }
+  ]
 }
