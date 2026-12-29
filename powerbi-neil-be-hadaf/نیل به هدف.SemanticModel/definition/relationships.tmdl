@@ -11,12 +11,9 @@ relationship 6eecb18b-1d0a-4c8c-8d31-555555555555
     fromColumn: EmployeePhotos.Seller_ID
     toColumn: Dim_Seller.Seller_ID_BK
 
-// StaffAssignments contains one row per seller/report pair. Dim_Seller is
-// the unique seller dimension used by Fact_Invoice and the report measures.
+// StaffAssignments contains one row per seller/report pair. Allow the
+// selected report's assignments to filter the seller dimension and facts.
 relationship 6eecb18b-1d0a-4c8c-8d31-444444444444
+    crossFilteringBehavior: bothDirections
     fromColumn: StaffAssignments.Seller_ID
     toColumn: Dim_Seller.Seller_ID_BK
-    fromCardinality: many
-    toCardinality: one
-    crossFilteringBehavior: oneDirection
-    isActive: true
