@@ -1,0 +1,9 @@
+table GaugeSegments
+    column Segment
+        dataType: string
+        summarizeBy: none
+        sourceColumn: Segment
+    partition GaugeSegments = m
+        mode: import
+        source =
+            #table(type table [Segment = text], {{"تحقق شده"}, {"باقی‌مانده"}})
