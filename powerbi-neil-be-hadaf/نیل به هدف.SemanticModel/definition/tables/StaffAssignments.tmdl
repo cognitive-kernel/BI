@@ -37,8 +37,15 @@ table StaffAssignments
                 Typed = Table.TransformColumnTypes(AssignmentsSource, {{ "ReportKey", type text }, { "Seller_ID", Int64.Type }, { "Seller_Name", type text }, { "SortOrder", Int64.Type }, { "Active", Int64.Type }, { "PhotoPath", type text }}),
                 ActiveAssignments = Table.SelectRows(Typed, each [ReportKey] <> null and List.Contains({"store", "project"}, Text.Lower(Text.Trim([ReportKey]))) and [Seller_ID] <> null and [Seller_ID] > 0 and [Seller_Name] <> null and [Active] = 1),
                 PhotosNormalized = Table.TransformColumns(ActiveAssignments, {{"PhotoPath", each if _ = null then null else Text.Replace(_, Character.FromNumber(92), "/"), type text}}),
-                PhotosRelative = Table.AddColumn(PhotosNormalized, "RelativePhotoPath", each if [PhotoPath] = null then null else Text.AfterDelimiter([PhotoPath], "storage/staff-photos/"), type text),
-                PhotosWithUrl = Table.AddColumn(PhotosRelative, "PhotoUrl", each if [RelativePhotoPath] = null then null else StaffPhotosFolder & Character.FromNumber(92) & Text.Replace([RelativePhotoPath], "/", Character.FromNumber(92)), type text),
+                PhotosRelative = Table.AddColumn(PhotosNormalized, "RelativePhotoPath", each if [PhotoPath] = null then null else try Text.AfterDelimiter([PhotoPath], "storage/staff-photos/") otherwise Text.TrimStart([PhotoPath], "/"), type text),
+                PhotosWithUrl = Table.AddColumn(PhotosRelative, "PhotoUrl", each
+                    let
+                        RelativePath = [RelativePhotoPath],
+                        Extension = if RelativePath = null then "" else try Text.Lower(Text.AfterDelimiter(RelativePath, ".", {0, RelativePosition.FromEnd})) otherwise "",
+                        MimeType = if Extension = "jpg" or Extension = "jpeg" then "image/jpeg" else if Extension = "png" then "image/png" else if Extension = "gif" then "image/gif" else if Extension = "bmp" then "image/bmp" else if Extension = "webp" then "image/webp" else "",
+                        Encoded = if MimeType = "" then null else try Binary.ToText(Binary.Buffer(File.Contents(StaffPhotosFolder & Character.FromNumber(92) & Text.Replace(RelativePath, "/", Character.FromNumber(92)))), BinaryEncoding.Base64) otherwise null
+                    in
+                        if Encoded = null then null else "data:" & MimeType & ";base64," & Encoded, type text),
                 Result = Table.RemoveColumns(PhotosWithUrl, {"PhotoPath", "RelativePhotoPath"})
             in
                 Result
