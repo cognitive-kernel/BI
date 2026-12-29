@@ -86,6 +86,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (is_file($oldPhoto)) unlink($oldPhoto);
                 }
                 $pdo->prepare('DELETE FROM staff_photos WHERE seller_id=?')->execute([$sellerId]);
+                $oldThumbnail = $photoDirectory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . $sellerId . '.jpg';
+                if (is_file($oldThumbnail)) unlink($oldThumbnail);
                 $message = 'تصویر پرسنل حذف شد.';
             } else {
                 $upload = $_FILES['staff_photo'] ?? null;
@@ -111,7 +113,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             }
                             $savePhoto = $pdo->prepare('INSERT INTO staff_photos(seller_id,photo_path,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(seller_id) DO UPDATE SET photo_path=excluded.photo_path,updated_at=CURRENT_TIMESTAMP');
                             $savePhoto->execute([$sellerId, $relativePath]);
-                            $message = 'تصویر پرسنل ذخیره شد.';
+                            try {
+                                create_powerbi_photo_thumbnail(
+                                    $destination,
+                                    $photoDirectory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . $sellerId . '.jpg',
+                                    2400
+                                );
+                                $message = 'تصویر پرسنل ذخیره شد و نسخه کم‌حجم Power BI نیز ساخته شد.';
+                            } catch (Throwable $exception) {
+                                $message = 'تصویر وب ذخیره شد؛ ساخت نسخه Power BI ناموفق بود: ' . $exception->getMessage();
+                            }
                         }
                     }
                 }
