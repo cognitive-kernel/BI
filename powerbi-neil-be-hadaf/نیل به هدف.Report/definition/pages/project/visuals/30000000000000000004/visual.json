@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "شاخص‌ها"
                     }
                   },
                   "Property": "درصد تحقق هدف"
                 }
               },
-              "queryRef": "Measures.درصد تحقق هدف",
+              "queryRef": "شاخص‌ها.درصد تحقق هدف",
               "nativeQueryRef": "درصد تحقق هدف"
             }
           ]
