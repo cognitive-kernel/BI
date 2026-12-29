@@ -13,6 +13,9 @@ $projectPage = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به ه�
 
 $storeMonthSlicer = json_decode(file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Report/definition/pages/store/visuals/20000000000000000007/visual.json'), true);
 $storeMonthProjections = $storeMonthSlicer['visual']['query']['queryState']['Values']['projections'] ?? [];
+$projectMonthSlicer = json_decode(file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Report/definition/pages/project/visuals/30000000000000000007/visual.json'), true);
+$projectMonthProjections = $projectMonthSlicer['visual']['query']['queryState']['Values']['projections'] ?? [];
+$dateTable = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/Dim_Date.tmdl');
 
 $checks = [
     'Power BI reads staff assignments from Web SQLite' => str_contains($staff, 'FROM report_staff AS rs'),
@@ -21,7 +24,10 @@ $checks = [
     'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),
     'Target override measure is scoped by report key' => str_contains($measures, 'TargetOverrides[ReportKey] = Report'),
-    'Store month slicer contains only date columns, not measures' => count($storeMonthProjections) === 2 && count(array_filter($storeMonthProjections, static fn($projection) => isset($projection['field']['Measure']))) === 0,
+    'Store month slicer uses one month label sorted by month number' => count($storeMonthProjections) === 1 && ($storeMonthProjections[0]['field']['Column']['Property'] ?? null) === 'jmonthName' && str_contains($dateTable, 'sortByColumn: jmonthN'),
+    'Project month slicer uses one month label' => count($projectMonthProjections) === 1 && ($projectMonthProjections[0]['field']['Column']['Property'] ?? null) === 'jmonthName',
+    'Invoice item measure has a closed DISTINCTCOUNT argument' => str_contains($measures, 'DISTINCTCOUNT(Fact_Invoice[Invoice_Item_ID]), KEEPFILTERS'),
+    'Target lookup normalizes the selected Jalali year' => str_contains($measures, 'IFERROR(VALUE(Y), BLANK())'),
     'Store page is scoped to store assignments' => str_contains($storePage, "'store'"),
     'Project page is scoped to project assignments' => str_contains($projectPage, "'project'"),
     'Legacy staff workbook parameter is removed' => !str_contains($expressions, 'StaffAssignmentsWorkbookPath'),
