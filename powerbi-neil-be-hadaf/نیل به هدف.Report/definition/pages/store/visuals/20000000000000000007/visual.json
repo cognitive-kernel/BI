@@ -23,20 +23,6 @@
                       "Entity": "Dim_Date"
                     }
                   },
-                  "Property": "jmonthN"
-                }
-              },
-              "queryRef": "Dim_Date.jmonthN",
-              "nativeQueryRef": "ماه"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Dim_Date"
-                    }
-                  },
                   "Property": "jmonthName"
                 }
               },
