@@ -22,7 +22,7 @@
                     "value": "داشبورد عملکرد",
                     "textStyle": {
                       "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif",
-                      "fontSize": "11pt",
+                      "fontSize": "9pt",
                       "color": "#A8C9F0"
                     }
                   }
@@ -34,7 +34,7 @@
                     "value": "نیل به هدف | فروش فروشگاهی",
                     "textStyle": {
                       "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif",
-                      "fontSize": "22pt",
+                      "fontSize": "16pt",
                       "color": "#FFFFFF"
                     }
                   }
