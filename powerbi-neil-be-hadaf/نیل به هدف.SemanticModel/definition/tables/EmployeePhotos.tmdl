@@ -36,7 +36,7 @@ table EmployeePhotos
                 Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl", "Priority"}),
                 Ordered = Table.Sort(Selected, {{"Seller_ID", Order.Ascending}, {"Priority", Order.Ascending}, {"PhotoPath", Order.Ascending}}),
                 Buffered = Table.Buffer(Ordered),
-                Grouped = Table.Group(Buffered, {"Seller_ID"}, {{"SelectedPhoto", each Table.FirstN(_, 1){0}, type record}}),
+                Grouped = Table.Group(Buffered, {"Seller_ID"}, {{"SelectedPhoto", each Table.First(Table.Sort(_, {{"Priority", Order.Ascending}, {"PhotoPath", Order.Ascending}})), type record}}),
                 UniquePhotos = Table.ExpandRecordColumn(Grouped, "SelectedPhoto", {"PhotoPath", "PhotoUrl"}, {"PhotoPath", "PhotoUrl"})
             in
                 UniquePhotos
