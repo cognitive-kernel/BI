@@ -3,7 +3,10 @@
   "displayName": "نمایش کل پرسنل",
   "name": "a1b2c3d4e5f607182931",
   "options": {
-    "targetVisualNames": ["30000000000000000008", "34000000000000000002"],
+    "targetVisualNames": [
+      "30000000000000000008",
+      "34000000000000000002"
+    ],
     "suppressData": false,
     "suppressDisplay": true,
     "suppressActiveSection": true,
@@ -15,8 +18,70 @@
     "sections": {
       "project": {
         "visualContainers": {
-          "30000000000000000008": {"singleVisual": {}},
-          "34000000000000000002": {"singleVisual": {}}
+          "30000000000000000008": {
+            "singleVisual": {}
+          },
+          "34000000000000000002": {
+            "singleVisual": {}
+          }
+        },
+        "filters": {
+          "byExpr": [
+            {
+              "name": "ReportKeyFilter",
+              "type": "Categorical",
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "a",
+                    "Entity": "StaffAssignments",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "a"
+                                }
+                              },
+                              "Property": "ReportKey"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'project'"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "StaffAssignments"
+                    }
+                  },
+                  "Property": "ReportKey"
+                }
+              },
+              "howCreated": 1
+            }
+          ]
         }
       }
     }
