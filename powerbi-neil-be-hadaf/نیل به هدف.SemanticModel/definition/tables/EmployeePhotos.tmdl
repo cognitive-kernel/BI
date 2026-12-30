@@ -34,24 +34,40 @@ table EmployeePhotos
                 ),
                 Root = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
                 ThumbnailRoot = Root & Character.FromNumber(92) & "powerbi",
-                WithContent = Table.AddColumn(
+                WithPhoto = Table.AddColumn(
                     ValidMappings,
-                    "Content",
+                    "Photo",
                     each
                         let
                             ThumbnailPath = ThumbnailRoot & Character.FromNumber(92) & Text.From([Seller_ID], "en-US") & ".jpg",
                             OriginalPath = Root & Character.FromNumber(92) & Text.Replace([RelativePath], "/", Character.FromNumber(92)),
                             Thumbnail = try Binary.Buffer(File.Contents(ThumbnailPath)) otherwise null,
-                            Original = if Thumbnail <> null then null else try Binary.Buffer(File.Contents(OriginalPath)) otherwise null
+                            Original = if Thumbnail <> null then null else try Binary.Buffer(File.Contents(OriginalPath)) otherwise null,
+                            DataUriPrefix =
+                                if Thumbnail <> null then "data:image/jpeg"
+                                else if [Extension] = ".png" then "data:image/png"
+                                else if [Extension] = ".webp" then "data:image/webp"
+                                else "data:image/jpeg"
                         in
-                            if Thumbnail <> null then Thumbnail else Original,
-                    type nullable binary
+                            if Thumbnail <> null then
+                                [Content = Thumbnail, DataUriPrefix = "data:image/jpeg"]
+                            else if Original <> null then
+                                [Content = Original, DataUriPrefix = DataUriPrefix]
+                            else
+                                null,
+                    type nullable record
                 ),
-                ReadablePhotos = Table.SelectRows(WithContent, each [Content] <> null),
-                WithPhotoUrl = Table.AddColumn(
+                ReadablePhotos = Table.SelectRows(WithPhoto, each [Photo] <> null),
+                ExpandedPhoto = Table.ExpandRecordColumn(
                     ReadablePhotos,
+                    "Photo",
+                    {"Content", "DataUriPrefix"},
+                    {"Content", "DataUriPrefix"}
+                ),
+                WithPhotoUrl = Table.AddColumn(
+                    ExpandedPhoto,
                     "PhotoUrl",
-                    each "data:image/jpeg;base64," & Binary.ToText([Content], BinaryEncoding.Base64),
+                    each [DataUriPrefix] & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64),
                     type text
                 ),
                 Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"}),
