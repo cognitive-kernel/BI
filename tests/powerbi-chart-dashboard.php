@@ -91,6 +91,9 @@ $checks['employee SVG cards retain the original 526x180 composition and embedded
     str_contains($metricsTmdl, "href='") &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
     str_contains($metricsTmdl, 'SUBSTITUTE(PhotoDataUri, "&", "&amp;")');
+$checks['rank measure has one format property and follows the unique sequential layout position'] =
+    str_contains($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
+    substr_count($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]\n        formatString: 0") === 1;
 $checks['semantic model registers the actual imported employee and rank image tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&
