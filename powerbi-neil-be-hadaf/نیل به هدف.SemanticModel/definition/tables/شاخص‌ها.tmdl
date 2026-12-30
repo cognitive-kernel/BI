@@ -55,10 +55,10 @@ table شاخص‌ها
     measure 'تعداد پرسنل گزارش' = CALCULATE(DISTINCTCOUNT(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[Seller_ID]), REMOVEFILTERS(StaffAssignments[DisplaySide]))
         formatString: 0
         displayFolder: داشبورد
-    measure 'نمایش ستون چپ' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([موقعیت پرسنل برای چیدمان] <= LeftCount, 1, 0)
+    measure 'نمایش ستون چپ' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([رتبه فروش] <= LeftCount && [موقعیت پرسنل برای چیدمان] <= LeftCount, 1, 0)
         formatString: 0
         displayFolder: داشبورد
-    measure 'نمایش ستون راست' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([موقعیت پرسنل برای چیدمان] > LeftCount, 1, 0)
+    measure 'نمایش ستون راست' = VAR TotalPeople = [تعداد پرسنل گزارش] VAR LeftCount = ROUNDUP(DIVIDE(TotalPeople, 2), 0) RETURN IF([رتبه فروش] > LeftCount || [موقعیت پرسنل برای چیدمان] > LeftCount, 1, 0)
         formatString: 0
         displayFolder: داشبورد
 
