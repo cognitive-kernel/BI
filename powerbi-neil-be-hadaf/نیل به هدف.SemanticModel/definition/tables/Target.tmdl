@@ -29,6 +29,11 @@ table Target
                 Typed = Table.TransformColumnTypes(Headers, {{"Seller_ID_BK", Int64.Type}, {"Seller_Name", type text}, {"Target", type number}, {"Year", Int64.Type}, {"Month", type text}}),
                 CleanMonth = Table.TransformColumns(Typed, {{"Month", each Text.PadStart(Text.Select(Text.From(_), {"0".."9"}), 2, "0"), type text}}),
                 MonthNumber = Table.TransformColumnTypes(CleanMonth, {{"Month", Int64.Type}}),
-                Valid = Table.SelectRows(MonthNumber, each [Seller_ID_BK] <> null and [Seller_ID_BK] > 0 and [Year] <> null and [Month] >= 1 and [Month] <= 12)
+                Valid = Table.SelectRows(MonthNumber, each [Seller_ID_BK] <> null and [Seller_ID_BK] > 0 and [Year] <> null and [Month] >= 1 and [Month] <= 12),
+                SourceOrder = Table.AddIndexColumn(Valid, "SourceOrder", 0, 1, Int64.Type),
+                Grouped = Table.Group(SourceOrder, {"Seller_ID_BK", "Year", "Month"}, {{"LatestRow", each Table.LastN(Table.Sort(_, {{"SourceOrder", Order.Ascending}}), 1){0}, type record}}),
+                Expanded = Table.ExpandRecordColumn(Grouped, "LatestRow", {"Seller_Name", "Target", "SourceOrder"}, {"Seller_Name", "Target", "SourceOrder"}),
+                WithoutIndex = Table.RemoveColumns(Expanded, {"SourceOrder"}),
+                Result = Table.ReorderColumns(WithoutIndex, {"Seller_ID_BK", "Seller_Name", "Target", "Year", "Month"})
             in
-                Valid
+                Result
