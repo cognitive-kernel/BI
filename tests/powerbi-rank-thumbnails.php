@@ -14,18 +14,18 @@ $checks = [
         str_contains($employeePhotos, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
         str_contains($employeePhotos, 'PhotoPath') &&
         str_contains($metrics, 'SafePhotoDataUri'),
-    'rank badge maps rank 1 to 1.png, rank 2 to 2.png and so on' =>
+    'rank badge maps each rank to the same numbered image file formats as the Web endpoint' =>
         str_contains($metrics, 'LOOKUPVALUE(RankImageAssets[ImageDataUri], RankImageAssets[RankNumber], RankNo)') &&
         str_contains($metrics, 'SafeRankImageDataUri') &&
         str_contains($metrics, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
         str_contains($metrics, "measure 'موقعیت پرسنل برای چیدمان'") &&
-        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & ".png"'),
+        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & [Extension]'),
     'employee photos are joined to the exact numeric seller thumbnail in the configured share' =>
         str_contains($employeePhotos, 'StaffPhotosFolder') &&
         str_contains($employeePhotos, 'Folder.Contents(ThumbnailFolder)') &&
         str_contains($employeePhotos, 'Table.NestedJoin(WithThumbnailName') &&
         str_contains($employeePhotos, 'Binary.ToText([Content], BinaryEncoding.Base64)'),
-    'rank images are loaded only from exact PNG files in the TargetPicturesFolder root' =>
+    'rank images are loaded from exact Web-supported files in the TargetPicturesFolder root' =>
         str_contains($rankImages, 'TargetPicturesFolder') &&
         str_contains($rankImages, 'Folder.Contents(Root)') &&
         str_contains($rankImages, 'Text.Lower([Extension]) = ".png"') &&
