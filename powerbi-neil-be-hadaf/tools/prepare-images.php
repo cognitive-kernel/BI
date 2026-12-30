@@ -22,7 +22,14 @@ function fail(string $message): never
 
 function normalizedDirectory(string $path, string $label): string
 {
-    $path = trim($path);
+    $path = str_replace('/', DIRECTORY_SEPARATOR, trim($path));
+
+    // PowerShell users sometimes pass three or more leading backslashes.
+    // Normalize them to the two required for a Windows UNC network path.
+    if (DIRECTORY_SEPARATOR === '\\' && str_starts_with($path, '\\')) {
+        $path = '\\\\' . ltrim($path, '\\');
+    }
+
     if ($path === '' || !is_dir($path) || !is_readable($path)) {
         fail($label . ' قابل خواندن نیست: ' . ($path !== '' ? $path : '(خالی)'));
     }
