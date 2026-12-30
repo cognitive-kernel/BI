@@ -109,3 +109,29 @@
 ### اعتبارسنجی لازم در Power BI Desktop
 
 پس از دریافت تغییرات، مجوز دسترسی به Shareها را بررسی کنید، سپس مدل را Refresh کنید و هر دو صفحه فروشگاهی و پروژه‌ای را کنترل کنید: یکتایی کارت‌ها، نمایش عکس و نشان رتبه، عدم نمایش URL طولانی در hover، نمایش تمام KPIها و تاریخ آخرین به‌روزرسانی، عنوان «عملکرد کل فروش»، و پاک‌شدن انتخاب با کلیک روی فضای خالی بوم. آزمون نهایی رندر و تعامل فقط در Power BI Desktop یا Report Server متصل به Share و DWH واقعی قابل تأیید است؛ Git نمی‌تواند دسترسی شبکه یا خروجی رندر Power BI را شبیه‌سازی کند.
+
+## تطبیق منبع داده با نسخه وب و هشدار امنیتی Power BI
+
+مدل Power BI از همان منابعی استفاده می‌کند که نسخه وب مصرف می‌کند؛ نگاشت فعلی به این صورت است:
+
+| بخش | منبع نسخه وب | جدول/فایل | منبع متناظر در مدل BI |
+|---|---|---|---|
+| فروش و تعداد فاکتور/مشتری/اقلام | SQL Server با اتصال DWH | `sale.Fact_Invoice` به‌همراه `sale.Dim_Seller` و `sale.Dim_Date` | `Fact_Invoice`، `Dim_Seller`، `Dim_Date` |
+| روز آخر فروش | SQL Server با اتصال DWH | `sale.Fact_Invoice.Gr_Date` و `sale.Dim_Date.J_Day` | `Fact_LastSaleDay` و `Dim_Date` |
+| تاریخ آخرین ETL | SQL Server با اتصال DWH | `dbo.Last_ETL_Date` با تجمیع `MIN(Last_Date)` | `ETL_Last_Update` |
+| هدف پایه | فایل Excel | شیت `Target` در `Target.xlsx` | `Target` |
+| تخصیص پرسنل | SQLite نسخه وب | `report_staff` با `active=1` | `StaffAssignments` |
+| اصلاح هدف | SQLite نسخه وب | `report_targets` | `TargetOverrides` |
+| تصویر پرسنل | SQLite نسخه وب + فایل اصلی تصویر | `staff_photos.photo_path` و فایل زیر `storage/staff-photos` | `EmployeePhotos` |
+| تصویر رتبه | فایل‌های شماره‌گذاری‌شده Share | `Target_pic/{rank}.{jpg,jpeg,png,gif,webp}` در ریشه پوشه | `RankImageAssets` |
+
+منطق فیلتر وضعیت فاکتور (حذف ۱ و ۶ و پذیرش NULL)، علامت منفی مرجوعی، شمارش متمایز شناسه‌ها، اولویت اصلاح هدف SQLite، رتبه‌بندی SKIP و محاسبه روز آخر فروش باید با منطق `PowerBiData::report()` و `PowerBiData::sales()` یکسان بماند.
+
+### هشدار چند منبع داده
+
+هشدار **Potential security risk / This file uses multiple data sources** از Power BI Desktop می‌آید؛ مدل فعلی به SQL Server، فایل Excel، SQLite از طریق ODBC و Shareهای فایل تصویر متصل است. این هشدار، تأیید اعتماد به فایل و ترکیب منابع است و از داخل TMDL یا کد PHP قابل حذف امن نیست. برای حفظ کنترل حریم خصوصی، سطح حریم خصوصی هر منبع را در Power BI Desktop از مسیر **File → Options and settings → Data source settings → Edit Permissions** روی **Organizational** تنظیم کنید؛ گزینه نادیده‌گرفتن Privacy Levels را فعال نکنید. اگر هشدار اعتماد هنگام بازکردن فایل نمایش داده شد، فقط در صورتی ادامه دهید که فایل را از مخزن رسمی همین پروژه دریافت کرده‌اید.
+
+### تصاویر رتبه
+
+جدول `RankImageAssets` فقط فرمت‌هایی را می‌خواند که endpoint نسخه وب یعنی `public/photo.php?rank=...` نیز ارائه می‌کند. خواندن و تبدیل محتوای هر فایل به Data URI به‌صورت محافظت‌شده انجام می‌شود؛ فایل غیرقابل‌خواندن از کل Refresh خطای ردیفی تولید نمی‌کند و از خروجی حذف می‌شود. در صورت خالی‌شدن جدول، دسترسی حساب اجرای Power BI به `TargetPicturesFolder` و نام‌گذاری فایل‌ها را بررسی کنید.
+
