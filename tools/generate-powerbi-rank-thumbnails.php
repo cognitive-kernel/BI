@@ -14,14 +14,14 @@ require_once BASE_PATH . '/app/helpers.php';
 function generate_powerbi_rank_thumbnails(string $sourceDirectory): array
 {
     $root = realpath($sourceDirectory);
-    if ($root === false || !is_dir($root) || !is_readable($root)) {
+    if ($root === false || !is_dir($root)) {
         throw new RuntimeException("پوشه تصاویر رتبه قابل خواندن نیست: {$sourceDirectory}");
     }
 
     $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     $rankFiles = [];
     foreach (glob($root . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-        if (!is_file($file) || !is_readable($file)) {
+        if (!is_file($file)) {
             continue;
         }
 
