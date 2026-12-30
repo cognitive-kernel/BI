@@ -18,23 +18,14 @@ table EmployeePhotos
             let
                 Empty = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Root = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
-                ThumbnailSource = try Folder.Contents(Root & Character.FromNumber(92) & "powerbi") otherwise Empty,
-                OriginalSource = try Folder.Contents(Root) otherwise Empty,
-                BuildRows = (Files as table, MaxBytes as number) as table =>
-                    let
-                        Supported = Table.SelectRows(Files, each List.Contains({".jpg", ".jpeg", ".png"}, Text.Lower([Extension])) and (try Record.FieldOrDefault([Attributes], "Size", 0) <= MaxBytes otherwise false)),
-                        WithSellerId = Table.AddColumn(Supported, "Seller_ID", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
-                        Valid = Table.SelectRows(WithSellerId, each [Seller_ID] <> null and [Seller_ID] > 0),
-                        WithPhotoPath = Table.AddColumn(Valid, "PhotoPath", each [Name], type text),
-                        WithPhotoUrl = Table.AddColumn(WithPhotoPath, "PhotoUrl", each "data:" & (if Text.Lower([Extension]) = ".png" then "image/png" else "image/jpeg") & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
-                        Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"})
-                    in
-                        Selected,
-                Thumbnails = BuildRows(ThumbnailSource, 2400),
-                ThumbnailIds = List.Buffer(Thumbnails[Seller_ID]),
-                SmallOriginals = Table.SelectRows(BuildRows(OriginalSource, 9000), each not List.Contains(ThumbnailIds, [Seller_ID])),
-                Combined = Table.Combine({Thumbnails, SmallOriginals}),
-                OrderedPhotos = Table.Sort(Combined, {{"PhotoPath", Order.Ascending}}),
-                UniquePhotos = Table.Distinct(Table.Buffer(OrderedPhotos), {"Seller_ID"})
+                ThumbnailFolder = Root & Character.FromNumber(92) & "powerbi",
+                Files = try Folder.Contents(ThumbnailFolder) otherwise Empty,
+                Supported = Table.SelectRows(Files, each Text.Lower([Extension]) = ".jpg" and (try Record.FieldOrDefault([Attributes], "Size", 0) <= 2400 otherwise false)),
+                WithSellerId = Table.AddColumn(Supported, "Seller_ID", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
+                Valid = Table.SelectRows(WithSellerId, each [Seller_ID] <> null and [Seller_ID] > 0),
+                WithPhotoPath = Table.AddColumn(Valid, "PhotoPath", each [Name], type text),
+                WithPhotoUrl = Table.AddColumn(WithPhotoPath, "PhotoUrl", each "data:image/jpeg;base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
+                Ordered = Table.Sort(Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"}), {{"Seller_ID", Order.Ascending}}),
+                UniquePhotos = Table.Distinct(Table.Buffer(Ordered), {"Seller_ID"})
             in
                 UniquePhotos
