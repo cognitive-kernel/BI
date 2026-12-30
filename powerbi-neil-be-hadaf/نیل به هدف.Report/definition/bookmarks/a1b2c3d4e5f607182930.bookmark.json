@@ -24,64 +24,6 @@
           "24000000000000000002": {
             "singleVisual": {}
           }
-        },
-        "filters": {
-          "byExpr": [
-            {
-              "name": "ReportKeyFilter",
-              "type": "Categorical",
-              "filter": {
-                "Version": 2,
-                "From": [
-                  {
-                    "Name": "a",
-                    "Entity": "StaffAssignments",
-                    "Type": 0
-                  }
-                ],
-                "Where": [
-                  {
-                    "Condition": {
-                      "In": {
-                        "Expressions": [
-                          {
-                            "Column": {
-                              "Expression": {
-                                "SourceRef": {
-                                  "Source": "a"
-                                }
-                              },
-                              "Property": "ReportKey"
-                            }
-                          }
-                        ],
-                        "Values": [
-                          [
-                            {
-                              "Literal": {
-                                "Value": "'store'"
-                              }
-                            }
-                          ]
-                        ]
-                      }
-                    }
-                  }
-                ]
-              },
-              "expression": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "StaffAssignments"
-                    }
-                  },
-                  "Property": "ReportKey"
-                }
-              },
-              "howCreated": 1
-            }
-          ]
         }
       }
     }
