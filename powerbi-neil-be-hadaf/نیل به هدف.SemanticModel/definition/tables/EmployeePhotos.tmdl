@@ -17,8 +17,8 @@ table EmployeePhotos
         source =
             let
                 Empty = #table({"Content", "Name", "Extension", "Folder Path", "Attributes"}, {}),
-                Root = Text.TrimEnd(StaffPhotosFolder, {"\\", "/"}),
-                ThumbnailSource = try Folder.Contents(Root & "\\powerbi") otherwise Empty,
+                Root = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
+                ThumbnailSource = try Folder.Contents(Root & Character.FromNumber(92) & "powerbi") otherwise Empty,
                 OriginalSource = try Folder.Contents(Root) otherwise Empty,
                 BuildRows = (Files as table, MaxBytes as number) as table =>
                     let
