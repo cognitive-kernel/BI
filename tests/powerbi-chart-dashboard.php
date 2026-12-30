@@ -159,7 +159,7 @@ foreach ($pages as $pageName => $page) {
 
     $centerReset = $readJson("pages/{$pageName}/visuals/37000000000000000002/visual.json");
     $checks["{$pageName} transparent center reset remains behind KPI and gauge visuals"] =
-        (int) ($centerReset['position']['z'] ?? 999) === 0;
+        (int) ($centerReset['position']['z'] ?? 999) === 10;
     $visibleReset = $readJson("pages/{$pageName}/visuals/38000000000000000001/visual.json");
     $checks["{$pageName} visible reset-all-employees button is available"] =
         ($visibleReset['visual']['visualType'] ?? null) === 'actionButton' &&
