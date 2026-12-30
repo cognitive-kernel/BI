@@ -92,11 +92,15 @@ $checks['employee photos are embedded as strictly size-limited thumbnail data UR
     str_contains($staffTmdl, 'Binary.ToText') &&
     str_contains($staffTmdl, 'File.Contents') &&
     !str_contains($staffTmdl, 'file:///');
-$checks['rank badges embed only image data below the memory safety limit'] =
-    str_contains($rankTmdl, 'Folder.Files(ThumbnailFolder)') &&
+$checks['rank badges are loaded directly from TargetPicturesFolder without a generated subfolder'] =
+    str_contains($rankTmdl, 'Folder.Files(TargetPicturesFolder)') &&
+    str_contains($rankTmdl, 'List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}') &&
     str_contains($rankTmdl, 'ImageDataUri') &&
-    str_contains($rankTmdl, 'Binary.Length([Content]) > 2400') &&
     str_contains($rankTmdl, 'Binary.ToText') &&
+    !str_contains($rankTmdl, 'ThumbnailFolder') &&
+    !str_contains($rankTmdl, 'powerbi') &&
+    !str_contains($rankTmdl, '2400') &&
+    !str_contains($metricsTmdl, 'LEN(RankData) <= 4000') &&
     !str_contains($rankTmdl, 'file:///');
 
 $reportJson = $readJson('report.json');
