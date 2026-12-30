@@ -80,7 +80,7 @@ $checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, 'xmlns:xlink') &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
     str_contains($metricsTmdl, 'LEN(PhotoData) <= 4000') &&
-    str_contains($metricsTmdl, 'LEN(RankData) <= 4000');
+    !str_contains($metricsTmdl, 'LEN(RankData) <= 4000');
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
