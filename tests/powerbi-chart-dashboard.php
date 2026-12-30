@@ -118,7 +118,7 @@ $checks['employee and rank images are imported from Web-supported Share files wi
     str_contains($rankTmdl, 'Folder.Contents(Root)') &&
     str_contains($rankTmdl, 'Text.Lower([Extension])') &&
     str_contains($rankTmdl, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
-    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & [Extension]') &&
+    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & ".")') &&
     !str_contains($rankTmdl, 'ThumbnailFolder') &&
     str_contains($rankTmdl, 'Binary.Buffer([Content])') && str_contains($rankTmdl, 'try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null') && str_contains($rankTmdl, 'ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null)') &&
     !str_contains($staffTmdl, 'PowerBIImageToken') &&
