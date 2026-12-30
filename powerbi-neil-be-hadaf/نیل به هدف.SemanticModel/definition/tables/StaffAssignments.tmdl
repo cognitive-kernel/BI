@@ -36,10 +36,13 @@ table StaffAssignments
                 Typed = Table.TransformColumnTypes(AssignmentsSource, {{ "ReportKey", type text }, { "Seller_ID", Int64.Type }, { "Seller_Name", type text }, { "SortOrder", Int64.Type }, { "Active", Int64.Type }}),
                 ActiveAssignments = Table.SelectRows(Typed, each [ReportKey] <> null and List.Contains({"store", "project"}, Text.Lower(Text.Trim([ReportKey]))) and [Seller_ID] <> null and [Seller_ID] > 0 and [Seller_Name] <> null and [Active] = 1),
                 NormalizedReportKey = Table.TransformColumns(ActiveAssignments, {{"ReportKey", each Text.Lower(Text.Trim(_)), type text}}),
-                StableOrder = Table.Sort(NormalizedReportKey, {{"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}}),
-                // One active card per seller in each report, even if SQLite contains duplicate assignment rows.
-                Deduplicated = Table.Group(StableOrder, {"ReportKey", "Seller_ID"}, {{"Assignment", each Table.First(_), type record}}),
-                UniqueAssignments = Table.ExpandRecordColumn(Deduplicated, "Assignment", {"Seller_Name", "SortOrder", "Active"}, {"Seller_Name", "SortOrder", "Active"}),
-                WithImageUrlBase = Table.AddColumn(UniqueAssignments, "ImageUrlBase", each Text.TrimEnd(PowerBIImageBaseUrl, "/") & "?token=" & Uri.EscapeDataString(PowerBIImageToken), type text)
+                StableOrder = Table.Sort(NormalizedReportKey, {{"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}, {"Seller_Name", Order.Ascending}}),
+                BufferedOrder = Table.Buffer(StableOrder),
+                // Keep exactly one deterministic row for each report and seller ID.
+                Deduplicated = Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}, {{"Assignment", each Table.FirstN(_, 1){0}, type record}}),
+                ExpandedAssignments = Table.ExpandRecordColumn(Deduplicated, "Assignment", {"Seller_Name", "SortOrder", "Active"}, {"Seller_Name", "SortOrder", "Active"}),
+                UniqueAssignments = Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"}),
+                OrderedAssignments = Table.Sort(UniqueAssignments, {{"ReportKey", Order.Ascending}, {"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}}),
+                WithImageUrlBase = Table.AddColumn(OrderedAssignments, "ImageUrlBase", each Text.TrimEnd(PowerBIImageBaseUrl, "/") & "?token=" & Uri.EscapeDataString(PowerBIImageToken), type text)
             in
                 WithImageUrlBase
