@@ -68,6 +68,7 @@ $checks = [
     'rank thumbnails retry smaller dimensions and lower quality within the same payload cap' => str_contains($helpers, 'foreach ([64, 56, 48, 40, 32, 24, 16] as $dimension)') && str_contains($helpers, 'foreach ([48, 42, 36, 30, 24, 20, 16, 12] as $quality)'),
     'Web and Power BI use the same default DWH host and Web reports preserve staff when DWH is unavailable' => str_contains($powerBiData, "envv('DWH_HOST', '192.168.1.76')") && str_contains($powerBiData, 'self::$reportWarnings[]') && str_contains($powerBiData, 'sales_available'),
     'Power BI rank calculation uses RANKX over the page-scoped assigned sellers' => str_contains($measures, 'RANKX(People, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)'),
+    'all sales and count measures apply the same active assigned-seller scope' => substr_count($measures, 'TREATAS(INTERSECT(VALUES(StaffAssignments[Seller_ID]), VALUES(Dim_Seller[Seller_ID_BK])), Fact_Invoice[Seller_ID])') === 4,
 ];
 
 foreach ($checks as $label => $passed) {
