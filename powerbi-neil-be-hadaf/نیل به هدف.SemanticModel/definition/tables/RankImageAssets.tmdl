@@ -15,6 +15,7 @@ table RankImageAssets
                 EmptyFiles = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Root = Text.TrimEnd(TargetPicturesFolder, {Character.FromNumber(92), "/"}),
                 SourceFiles = try Folder.Contents(Root) otherwise EmptyFiles,
+                // Keep exactly the formats served by public/photo.php in the Web version.
                 AllowedExtensions = {".jpg", ".jpeg", ".png", ".gif", ".webp"},
                 SupportedFiles = Table.SelectRows(
                     SourceFiles,
@@ -36,22 +37,25 @@ table RankImageAssets
                         and [Name] = Text.From([RankNumber], "en-US") & [Extension]
                 ),
                 Ordered = Table.Sort(ValidRanks, {{"RankNumber", Order.Ascending}, {"Name", Order.Ascending}}),
-                WithMimeType = Table.AddColumn(
-                    Ordered,
-                    "MimeType",
-                    each if Text.Lower([Extension]) = ".jpg" or Text.Lower([Extension]) = ".jpeg" then "image/jpeg"
-                        else if Text.Lower([Extension]) = ".png" then "image/png"
-                        else if Text.Lower([Extension]) = ".gif" then "image/gif"
-                        else "image/webp",
-                    type text
-                ),
                 WithImageDataUri = Table.AddColumn(
-                    WithMimeType,
+                    Ordered,
                     "ImageDataUri",
-                    each "data:" & [MimeType] & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64),
-                    type text
+                    each
+                        let
+                            FileContent = try Binary.Buffer([Content]) otherwise null,
+                            Encoded = if FileContent = null then null
+                                else try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null,
+                            Extension = Text.Lower([Extension]),
+                            MimeType = if Extension = ".jpg" or Extension = ".jpeg" then "image/jpeg"
+                                else if Extension = ".png" then "image/png"
+                                else if Extension = ".gif" then "image/gif"
+                                else "image/webp"
+                        in
+                            if Encoded = null then null else "data:" & MimeType & ";base64," & Encoded,
+                    type nullable text
                 ),
-                Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri", "Name"}),
+                ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null),
+                Selected = Table.SelectColumns(ReadableImages, {"RankNumber", "ImageDataUri", "Name"}),
                 Buffered = Table.Buffer(Selected),
                 Grouped = Table.Group(Buffered, {"RankNumber"}, {{"SelectedImage", each Table.FirstN(Table.Sort(_, {{"Name", Order.Ascending}}, Comparer.Ordinal), 1){0}, type record}}),
                 UniqueRanks = Table.ExpandRecordColumn(Grouped, "SelectedImage", {"ImageDataUri"}, {"ImageDataUri"})
