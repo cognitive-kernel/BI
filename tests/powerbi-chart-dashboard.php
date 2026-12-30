@@ -24,11 +24,11 @@ $pages = [
     ],
 ];
 $expectedKpis = [
-    '20000000000000000001' => ['هدف کل میلیون', 590, 570, 205, 62],
-    '20000000000000000002' => ['فروش خالص میلیون', 810, 570, 205, 62],
+    '20000000000000000001' => ['هدف کل میلیون', 810, 570, 205, 62],
+    '20000000000000000002' => ['فروش خالص میلیون', 590, 570, 205, 62],
     '20000000000000000003' => ['مانده تا هدف میلیون', 735, 665, 190, 60],
-    '20000000000000000004' => ['درصد تحقق روزانه', 590, 785, 205, 44],
-    '20000000000000000005' => ['روز محاسبه‌شده', 810, 785, 205, 44],
+    '20000000000000000004' => ['درصد تحقق روزانه', 810, 785, 205, 44],
+    '20000000000000000005' => ['روز محاسبه‌شده', 590, 785, 205, 44],
 ];
 $checks = [];
 
@@ -264,6 +264,14 @@ foreach ($pages as $pageName => $page) {
             : str_replace('200000000000000000', '300000000000000000', $baseId);
         $kpi = $readJson("pages/{$pageName}/visuals/{$id}/visual.json");
         $position = $kpi['position'] ?? [];
+        $expectedTitles = [
+            '20000000000000000001' => "'هدف ماه'",
+            '20000000000000000002' => "'فروش کل'",
+            '20000000000000000004' => "'تحقق روزانه'",
+            '20000000000000000005' => "'روز محاسبه‌شده'",
+        ];
+        $expectedTitle = $expectedTitles[$baseId] ?? null;
+        $actualTitle = $kpi['visual']['visualContainerObjects']['title'][0]['properties']['text']['expr']['Literal']['Value'] ?? null;
         $valueProperties = $kpi['visual']['objects']['value'][0]['properties'] ?? [];
         $fillShow = $kpi['visual']['objects']['fillCustom'][0]['properties']['show']['expr']['Literal']['Value'] ?? null;
         $displayUnits = $valueProperties['labelDisplayUnits']['expr']['Literal']['Value'] ?? null;
@@ -271,6 +279,7 @@ foreach ($pages as $pageName => $page) {
         $vcoPadding = $kpi['visual']['visualContainerObjects']['padding'][0]['properties'] ?? [];
         $checks["{$pageName} central KPI {$property} is correctly bound and placed"] =
             $measureProperty($kpi) === $property &&
+            $actualTitle === $expectedTitle &&
             (int) ($position['x'] ?? -1) === $x &&
             (int) ($position['y'] ?? -1) === $y &&
             (int) ($position['width'] ?? -1) === $width &&
