@@ -40,8 +40,9 @@ table RankImageAssets
                     "ImageDataUri",
                     each
                         let
-                            FilePath = [Folder Path] & [Name],
-                            FileContent = try Binary.Buffer(File.Contents(FilePath)) otherwise null,
+                            // Folder.Contents already returns each file's binary Content.
+                            // It does not expose a Folder Path column.
+                            FileContent = try Binary.Buffer([Content]) otherwise null,
                             Encoded = if FileContent = null then null
                                 else try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null,
                             Extension = Text.Lower([Extension]),
