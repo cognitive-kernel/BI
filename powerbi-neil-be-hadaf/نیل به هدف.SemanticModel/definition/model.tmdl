@@ -8,6 +8,7 @@ ref table Dim_Date
 ref table ETL_Last_Update
 ref table GaugeSegments
 ref table RankImages
+ref table RankImageAssets
 ref table Dim_Seller
 ref table EmployeePhotos
 ref table Fact_Invoice
