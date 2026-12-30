@@ -46,7 +46,7 @@ table Fact_Invoice
                 Source = Sql.Database(DWHHost, DWHDatabase),
                 Data = Value.NativeQuery(
                     Source,
-                    "SELECT f.Seller_ID, f.Gr_Date, f.Net_Price, f.Is_Return, f.Invoice_Status, f.Invoice_ID, f.Customer_ID, f.Invoice_Item_ID FROM sale.Fact_Invoice AS f INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date",
+                    "SELECT f.Seller_ID, f.Gr_Date, f.Net_Price, f.Is_Return, f.Invoice_Status, f.Invoice_ID, f.Customer_ID, f.Invoice_Item_ID FROM sale.Fact_Invoice AS f INNER JOIN sale.Dim_Seller AS s ON s.Seller_ID_BK = f.Seller_ID INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date WHERE (f.Invoice_Status NOT IN (1, 6) OR f.Invoice_Status IS NULL)",
                     null,
                     [EnableFolding=true]
                 ),
