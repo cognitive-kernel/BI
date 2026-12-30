@@ -140,7 +140,7 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
     if (!extension_loaded('gd')) {
         throw new RuntimeException('افزونه GD برای ساخت تصویر کوچک Power BI فعال نیست.');
     }
-    if ($maxBytes < 512 || !is_file($sourcePath) || !is_readable($sourcePath)) {
+    if ($maxBytes < 512 || !is_file($sourcePath)) {
         throw new RuntimeException('فایل تصویر پرسنل برای ساخت تصویر کوچک قابل خواندن نیست.');
     }
 
@@ -161,11 +161,6 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
         imagedestroy($sourceImage);
         throw new RuntimeException('امکان ایجاد پوشه تصاویر کوچک Power BI وجود ندارد.');
     }
-    if (!is_writable($targetDirectory)) {
-        imagedestroy($sourceImage);
-        throw new RuntimeException('پوشه تصاویر کوچک Power BI دسترسی نوشتن ندارد.');
-    }
-
     try {
         // Retry at smaller dimensions and lower JPEG quality so complex rank images
         // are not silently omitted when the 2.4 KB model payload limit is reached.
