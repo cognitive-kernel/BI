@@ -23,7 +23,24 @@ table TargetOverrides
         mode: import
         source =
             let
+                ParseNumeric = (Input as any) as nullable number =>
+                    if Input = null then null
+                    else if Value.Is(Input, type number) then Number.From(Input)
+                    else
+                        let
+                            RawText = Text.Trim(Text.From(Input, "en-US")),
+                            DigitsNormalized = List.Accumulate(
+                                {{"۰","0"},{"۱","1"},{"۲","2"},{"۳","3"},{"۴","4"},{"۵","5"},{"۶","6"},{"۷","7"},{"۸","8"},{"۹","9"},{"٠","0"},{"١","1"},{"٢","2"},{"٣","3"},{"٤","4"},{"٥","5"},{"٦","6"},{"٧","7"},{"٨","8"},{"٩","9"}},
+                                RawText,
+                                (state, pair) => Text.Replace(state, pair{0}, pair{1})
+                            ),
+                            SeparatorsNormalized = Text.Replace(Text.Replace(DigitsNormalized, "٬", ","), "٫", "."),
+                            Compact = Text.Remove(SeparatorsNormalized, {" ", Character.FromNumber(160), Character.FromNumber(8204)}),
+                            Parsed = try Number.FromText(Compact, "en-US") otherwise try Number.FromText(Text.Replace(Compact, ",", "."), "en-US") otherwise null
+                        in
+                            Parsed,
                 Source = Odbc.Query(SQLiteConnectionString, "SELECT report_key AS ReportKey, seller_id AS Seller_ID, year AS Year, CAST(month AS INTEGER) AS Month, target_amount AS TargetAmount FROM report_targets"),
-                Typed = Table.TransformColumnTypes(Source, {{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Year", Int64.Type}, {"Month", Int64.Type}, {"TargetAmount", type number}})
+                Typed = Table.TransformColumnTypes(Source, {{"ReportKey", type text}, {"Seller_ID", Int64.Type}, {"Year", Int64.Type}, {"Month", Int64.Type}}),
+                NumericTarget = Table.TransformColumns(Typed, {{"TargetAmount", each ParseNumeric(_), type nullable number}})
             in
-                Typed
+                NumericTarget
