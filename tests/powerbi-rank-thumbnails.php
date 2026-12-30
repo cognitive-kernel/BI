@@ -20,7 +20,7 @@ $checks = [
         !str_contains($rankModel, 'ImageDataUri') &&
         !str_contains($rankModel, 'Binary.ToText'),
     'rank image endpoint loads the matching numeric file from the exact share' =>
-        str_contains($imageEndpoint, "glob($realRankRoot . DIRECTORY_SEPARATOR . $rank . '.*')") &&
+        str_contains($imageEndpoint, "glob(\$realRankRoot . DIRECTORY_SEPARATOR . \$rank . '.*')") &&
         str_contains($imageEndpoint, "envv('TARGET_PICTURES'") &&
         str_contains($imageEndpoint, '$insideDirectory($candidate, $realRankRoot)'),
     'rank image endpoint limits source files and resizes them before output' =>
