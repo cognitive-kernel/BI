@@ -96,7 +96,7 @@ $checks['employee photos are embedded as strictly size-limited thumbnail data UR
     str_contains($staffTmdl, 'StaffPhotosFolder') &&
     str_contains($staffTmdl, 'powerbi') &&
     str_contains($staffTmdl, 'PhotoDataUri') &&
-    str_contains($staffTmdl, 'Binary.Length(ImageBinary) > 2400') &&
+    str_contains($staffTmdl, 'Binary.Length(ImageBinary) > 1800') &&
     str_contains($staffTmdl, 'Binary.ToText') &&
     str_contains($staffTmdl, 'File.Contents') &&
     !str_contains($staffTmdl, 'file:///');
