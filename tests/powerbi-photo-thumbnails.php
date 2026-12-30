@@ -3,6 +3,14 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/helpers.php';
 
+$employeePhotosTmdl = file_get_contents(dirname(__DIR__) . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/EmployeePhotos.tmdl') ?: '';
+if (!str_contains($employeePhotosTmdl, 'ThumbnailRoot = Root & Character.FromNumber(92) & "powerbi"') ||
+    !str_contains($employeePhotosTmdl, 'File.Contents(ThumbnailRoot & Character.FromNumber(92)') ||
+    !str_contains($employeePhotosTmdl, 'data:image/jpeg;base64,')) {
+    fwrite(STDERR, "EmployeePhotos must import the generated compact thumbnails.\\n");
+    exit(1);
+}
+
 if (!extension_loaded('gd')) {
     fwrite(STDERR, "GD extension is required for thumbnail tests.\n");
     exit(1);

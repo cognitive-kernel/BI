@@ -33,25 +33,18 @@ table EmployeePhotos
                         and not List.Contains(Text.Split([RelativePath], "/"), "..")
                 ),
                 Root = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
+                ThumbnailRoot = Root & Character.FromNumber(92) & "powerbi",
                 WithContent = Table.AddColumn(
                     ValidMappings,
                     "Content",
-                    each try File.Contents(Root & Character.FromNumber(92) & Text.Replace([RelativePath], "/", Character.FromNumber(92))) otherwise null,
-                    type binary
+                    each try Binary.Buffer(File.Contents(ThumbnailRoot & Character.FromNumber(92) & Text.From([Seller_ID], "en-US") & ".jpg")) otherwise null,
+                    type nullable binary
                 ),
                 ReadablePhotos = Table.SelectRows(WithContent, each [Content] <> null),
-                WithMimeType = Table.AddColumn(
-                    ReadablePhotos,
-                    "MimeType",
-                    each if [Extension] = ".jpg" or [Extension] = ".jpeg" then "image/jpeg"
-                        else if [Extension] = ".png" then "image/png"
-                        else "image/webp",
-                    type text
-                ),
                 WithPhotoUrl = Table.AddColumn(
-                    WithMimeType,
+                    ReadablePhotos,
                     "PhotoUrl",
-                    each "data:" & [MimeType] & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64),
+                    each "data:image/jpeg;base64," & Binary.ToText([Content], BinaryEncoding.Base64),
                     type text
                 ),
                 Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"}),

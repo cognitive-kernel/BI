@@ -52,6 +52,8 @@ $rankTmdl = file_get_contents($modelRoot . '/tables/RankImageAssets.tmdl') ?: ''
 $factTmdl = file_get_contents($modelRoot . '/tables/Fact_Invoice.tmdl') ?: '';
 $lastSaleDayTmdl = file_get_contents($modelRoot . '/tables/Fact_LastSaleDay.tmdl') ?: '';
 $employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmdl') ?: '';
+$rankThumbnailTool = file_get_contents($root . '/tools/generate-powerbi-rank-thumbnails.php') ?: '';
+$photoThumbnailTool = file_get_contents($root . '/tools/generate-powerbi-photo-thumbnails.php') ?: '';
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
@@ -109,18 +111,18 @@ $checks['semantic model registers the actual imported employee and rank image ta
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&
     str_contains($modelTmdl, 'ref table RankImageAssets') &&
     str_contains($modelTmdl, 'ref table Fact_LastSaleDay');
-$checks['employee and rank images are imported from Web-supported Share files without HTTP tokens'] =
-    str_contains($employeePhotosTmdl, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
-    str_contains($employeePhotosTmdl, 'File.Contents(Root & Character.FromNumber(92)') &&
-    str_contains($employeePhotosTmdl, '{".jpg", ".jpeg", ".png", ".webp"}') &&
-    str_contains($employeePhotosTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
-    !str_contains($employeePhotosTmdl, 'ThumbnailFolder') &&
-    str_contains($rankTmdl, 'Folder.Contents(Root)') &&
-    str_contains($rankTmdl, 'Text.Lower([Extension])') &&
-    str_contains($rankTmdl, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
-    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & ".")') &&
-    !str_contains($rankTmdl, 'ThumbnailFolder') &&
-    str_contains($rankTmdl, 'Binary.Buffer([Content])') && str_contains($rankTmdl, 'try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null') && str_contains($rankTmdl, 'ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null)') &&
+$checks['employee and rank images use compact thumbnails derived from the Web image sources without HTTP tokens'] =
+    str_contains($employeePhotosTmdl, 'ThumbnailRoot = Root & Character.FromNumber(92) & "powerbi"') &&
+    str_contains($employeePhotosTmdl, 'File.Contents(ThumbnailRoot & Character.FromNumber(92)') &&
+    str_contains($employeePhotosTmdl, 'data:image/jpeg;base64,') &&
+    str_contains($photoThumbnailTool, 'create_powerbi_photo_thumbnail($file, $target, 2400)') &&
+    str_contains($rankTmdl, 'Folder.Contents(ThumbnailRoot)') &&
+    str_contains($rankTmdl, 'Text.Lower([Extension]) = ".jpg"') &&
+    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & ".jpg"') &&
+    str_contains($rankTmdl, 'Binary.Buffer([Content])') &&
+    str_contains($rankTmdl, 'data:image/jpeg;base64,') &&
+    str_contains($rankThumbnailTool, "['jpg', 'jpeg', 'png', 'gif', 'webp']") &&
+    str_contains($rankThumbnailTool, 'create_powerbi_photo_thumbnail($candidate, $target, 2400)') &&
     !str_contains($staffTmdl, 'PowerBIImageToken') &&
     !str_contains($staffTmdl, 'ImageUrlBase');
 
