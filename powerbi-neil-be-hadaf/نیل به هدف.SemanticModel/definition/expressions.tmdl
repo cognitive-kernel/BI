@@ -7,4 +7,4 @@ expression SQLiteConnectionString = "Driver={" & SQLiteOdbcDriver & "};Database=
 expression TargetPicturesFolder = "\\192.168.1.76\Share\Target_pic" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
 expression StaffPhotosFolder = "\\192.168.1.110\storage\staff-photos" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
 expression PowerBIImageBaseUrl = "http://192.168.1.76/BI/public/powerbi-image.php" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-expression PowerBIImageToken = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression PowerBIImageToken = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
