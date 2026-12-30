@@ -35,6 +35,7 @@ $checks = [
         !str_contains($rankTool, 'create_powerbi_photo_thumbnail(') &&
         !str_contains($rankTool, 'mkdir('),
 
+];
 
 foreach ($checks as $label => $passed) {
     if (!$passed) {
