@@ -38,7 +38,7 @@ $checks = [
     'Power BI last-sale-day source reads distinct dates without status or seller filtering' => str_contains($lastSaleDay, 'mode: directQuery') && !str_contains($lastSaleDay, 'Value.NativeQuery') && str_contains($lastSaleDay, 'Item="Fact_Invoice"') && str_contains($lastSaleDay, 'Table.Distinct') && str_contains($lastSaleDay, 'column Gr_Date') && !str_contains($lastSaleDay, 'Dim_Seller') && !str_contains($lastSaleDay, 'Invoice_Status'),
     'Power BI invoice source keeps the Web sales and last-sale-day fields' => str_contains($fact, 'Invoice_Status') && str_contains($fact, 'Is_Return') && str_contains($fact, 'Invoice_Item_ID'),
 
-    'Power BI includes only active staff assignments' => str_contains($staff, '[Active] = 1'),
+    'Power BI includes only active staff assignments with explicit numeric typing' => str_contains($staff, 'CAST(rs.seller_id AS INTEGER)') && str_contains($staff, 'CAST(rs.sort_order AS INTEGER)') && str_contains($staff, 'CAST(COALESCE(rs.active, 0) AS INTEGER)') && str_contains($measures, 'VALUE(StaffAssignments[Active])'),
     'Power BI deduplicates each employee within each report by the stable seller ID' => str_contains($staff, 'Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}') && str_contains($staff, 'Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"}'),
     'store page enforces its own page-level ReportKey filter' => str_contains($storePage, 'ReportKeyFilter') && str_contains($storePage, "'store'") && str_contains($storePage, 'isLockedInViewMode'),
     'project page enforces its own page-level ReportKey filter' => str_contains($projectPage, 'ReportKeyFilter') && str_contains($projectPage, "'project'") && str_contains($projectPage, 'isLockedInViewMode'),
