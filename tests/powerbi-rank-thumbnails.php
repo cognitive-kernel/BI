@@ -7,7 +7,7 @@ $staff = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Se
 $employeePhotos = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/EmployeePhotos.tmdl') ?: '';
 $rankImages = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/RankImageAssets.tmdl') ?: '';
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl') ?: '';
-$photoTool = file_get_contents($root . '/tools/generate-powerbi-photo-thumbnails.php') ?: '';
+
 $checks = [
     'employee portrait uses the seller ID and the Web photo_path mapping' =>
         str_contains($metrics, 'LOOKUPVALUE(EmployeePhotos[PhotoUrl], EmployeePhotos[Seller_ID], SellerId)') &&
@@ -20,11 +20,12 @@ $checks = [
         str_contains($metrics, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
         str_contains($metrics, "measure 'موقعیت پرسنل برای چیدمان'") &&
         str_contains($rankImages, 'Text.From([RankNumber], "en-US") & [Extension]'),
-    'employee photos are joined to the exact numeric seller thumbnail in the configured share' =>
+    'employee photos load the exact original Web file using the SQLite photo_path mapping' =>
         str_contains($employeePhotos, 'StaffPhotosFolder') &&
-        str_contains($employeePhotos, 'Folder.Contents(ThumbnailFolder)') &&
-        str_contains($employeePhotos, 'Table.NestedJoin(WithThumbnailName') &&
-        str_contains($employeePhotos, 'Binary.ToText([Content], BinaryEncoding.Base64)'),
+        str_contains($employeePhotos, 'File.Contents(Root & Character.FromNumber(92)') &&
+        str_contains($employeePhotos, '{".jpg", ".jpeg", ".png", ".webp"}') &&
+        str_contains($employeePhotos, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
+        !str_contains($employeePhotos, 'ThumbnailFolder'),
     'rank images are loaded from exact Web-supported files in the TargetPicturesFolder root' =>
         str_contains($rankImages, 'TargetPicturesFolder') &&
         str_contains($rankImages, 'Folder.Contents(Root)') &&
@@ -35,10 +36,9 @@ $checks = [
         str_contains($rankImages, 'image/gif') &&
         str_contains($rankImages, 'image/webp') &&
         !str_contains($rankImages, 'ThumbnailFolder'),
-    'employee photo thumbnail generation is available and does not change originals' =>
-        str_contains($photoTool, 'create_powerbi_photo_thumbnail') &&
-        str_contains($photoTool, 'powerbi') &&
-        str_contains($photoTool, 'preg_match'),
+    'employee photo loading does not require generated thumbnails' =>
+        !str_contains($employeePhotos, 'ThumbnailFolder') &&
+        !str_contains($employeePhotos, 'generate-powerbi-photo-thumbnails'),
     'image loading does not depend on a Web endpoint token' =>
         !str_contains($staff, 'PowerBIImageToken') &&
         !str_contains($expressions, 'PowerBIImageToken') &&
