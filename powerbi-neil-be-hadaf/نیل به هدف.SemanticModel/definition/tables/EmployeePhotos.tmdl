@@ -30,10 +30,11 @@ table EmployeePhotos
                         Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"})
                     in
                         Selected,
-                Thumbnails = BuildRows(ThumbnailSource, 18000),
+                Thumbnails = BuildRows(ThumbnailSource, 2400),
                 ThumbnailIds = List.Buffer(Thumbnails[Seller_ID]),
                 SmallOriginals = Table.SelectRows(BuildRows(OriginalSource, 2400), each not List.Contains(ThumbnailIds, [Seller_ID])),
                 Combined = Table.Combine({Thumbnails, SmallOriginals}),
-                UniquePhotos = Table.Distinct(Table.Buffer(Combined), {"Seller_ID"})
+                OrderedPhotos = Table.Sort(Combined, {{"PhotoPath", Order.Ascending}}),
+                UniquePhotos = Table.Distinct(Table.Buffer(OrderedPhotos), {"Seller_ID"})
             in
                 UniquePhotos
