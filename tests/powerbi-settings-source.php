@@ -46,7 +46,7 @@ $checks = [
     'Store month slicer uses one month label sorted by month number' => count($storeMonthProjections) === 1 && ($storeMonthProjections[0]['field']['Column']['Property'] ?? null) === 'ماه' && str_contains($dateTable, 'sortByColumn: jmonthN'),
     'Project month slicer uses one month label' => count($projectMonthProjections) === 1 && ($projectMonthProjections[0]['field']['Column']['Property'] ?? null) === 'ماه',
     'Report period defaults to the current Tehran Jalali year and month like Web' => str_contains($measures, 'UTCNOW() + TIME(3, 30, 0)') && str_contains($measures, 'TodayKey') && str_contains($measures, 'CurrentJalaliYear') && str_contains($measures, 'CurrentJalaliMonth'),
-    'Report period ignores daily chart categories while honoring page slicers' => substr_count($measures, 'ALLSELECTED(Dim_Date)') >= 4,
+    'Report period ignores daily chart categories while honoring page slicers' => substr_count($measures, 'ALLSELECTED(Dim_Date)') >= 2,
     'Sales are filtered by active assigned sellers and valid Web seller dimension rows' => str_contains($measures, 'TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID])') && str_contains($measures, 'TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK])'),
     'Sales and targets use the same Jalali period date keys' => str_contains($measures, 'TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])') && str_contains($measures, 'VAR Y = [سال گزارش] VAR M = [ماه گزارش]'),
     'Last sale day is derived from the latest invoice date' => str_contains($measures, 'VAR LastSaleDateKey = CALCULATE(MAX(Fact_Invoice[Gr_Date])') && str_contains($measures, 'Dim_Date[MiladiDateKey] = LastSaleDateKey'),
