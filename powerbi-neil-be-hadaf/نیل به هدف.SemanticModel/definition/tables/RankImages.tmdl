@@ -3,33 +3,16 @@ table RankImages
         dataType: int64
         summarizeBy: none
         sourceColumn: RankNumber
-    column ImageDataUri
-        dataType: string
-        summarizeBy: none
-        sourceColumn: ImageDataUri
-        dataCategory: ImageUrl
     partition RankImages = m
         mode: import
         source =
             let
-                // Read rank images directly from the configured share; no thumbnail subfolder is used.
-                Empty = #table(type table [Name = text, Extension = text, Content = binary], {}),
-                FilesAttempt = try Folder.Files(TargetPicturesFolder) otherwise Empty,
+                // Read only numeric image names from the exact Target_pic root; binary images are streamed by the LAN image endpoint.
+                Empty = #table(type table [Name = text, Extension = text], {}),
+                FilesAttempt = try Folder.Contents(TargetPicturesFolder) otherwise Empty,
                 Supported = Table.SelectRows(FilesAttempt, each List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}, Text.Lower([Extension]))),
                 WithRank = Table.AddColumn(Supported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
                 ValidRanks = Table.SelectRows(WithRank, each [RankNumber] <> null and [RankNumber] > 0),
-                // Reject oversized source binaries before creating a Base64 string for the model.
-                SizeLimited = Table.SelectRows(ValidRanks, each try Binary.Length([Content]) <= 900 otherwise false),
-                Sorted = Table.Sort(SizeLimited, {{"Name", Order.Ascending}}),
-                WithMimeType = Table.AddColumn(Sorted, "MimeType", each
-                    if List.Contains({".jpg", ".jpeg"}, Text.Lower([Extension])) then "image/jpeg"
-                    else if Text.Lower([Extension]) = ".png" then "image/png"
-                    else if Text.Lower([Extension]) = ".webp" then "image/webp"
-                    else if Text.Lower([Extension]) = ".bmp" then "image/bmp"
-                    else "image/gif", type text),
-                WithImageUri = Table.AddColumn(WithMimeType, "ImageDataUri", each
-                    "data:" & [MimeType] & ";base64," & Binary.ToText(Binary.Buffer([Content]), BinaryEncoding.Base64), type text),
-                Deduplicated = Table.Distinct(WithImageUri, {"RankNumber"}),
-                Result = Table.SelectColumns(Deduplicated, {"RankNumber", "ImageDataUri"})
+                Result = Table.Distinct(Table.SelectColumns(ValidRanks, {"RankNumber"}))
             in
                 Result

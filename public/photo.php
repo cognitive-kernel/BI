@@ -30,7 +30,7 @@ if (!$rank || $rank < 1 || $rank > 9999) {
     exit;
 }
 
-$directory = (string) envv('TARGET_PICTURES', '\\\\127.0.0.1\\Share\\Target_pic');
+$directory = (string) envv('TARGET_PICTURES', '\\\\192.168.1.76\\Share\\Target_pic');
 $realDirectory = $directory !== '' ? realpath($directory) : false;
 if ($realDirectory === false || !is_dir($realDirectory) || !is_readable($realDirectory)) {
     http_response_code(404);

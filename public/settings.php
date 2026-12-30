@@ -115,16 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $savePhoto->execute([$sellerId, $relativePath]);
                             $thumbnailPath = $photoDirectory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . $sellerId . '.jpg';
                             if (is_file($thumbnailPath)) @unlink($thumbnailPath);
-                            try {
-                                create_powerbi_photo_thumbnail(
-                                    $destination,
-                                    $thumbnailPath,
-                                    2400
-                                );
-                                $message = 'تصویر پرسنل ذخیره شد و نسخه کم‌حجم Power BI نیز ساخته شد.';
-                            } catch (Throwable $exception) {
-                                $message = 'تصویر وب ذخیره شد؛ ساخت نسخه Power BI ناموفق بود: ' . $exception->getMessage();
-                            }
+                            $message = 'تصویر پرسنل ذخیره شد.';
                         }
                     }
                 }

@@ -18,9 +18,8 @@ table EmployeePhotos
             let
                 Source = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos"),
                 Typed = Table.TransformColumnTypes(Source, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
-                Normalized = Table.TransformColumns(Typed, {{"PhotoPath", each Text.Replace(_, Character.FromNumber(92), "/"), type text}}),
-                Relative = Table.AddColumn(Normalized, "RelativePhotoPath", each Text.AfterDelimiter([PhotoPath], "storage/staff-photos/"), type text),
-                AddPath = Table.AddColumn(Relative, "PhotoUrl", each StaffPhotosFolder & Character.FromNumber(92) & Text.Replace([RelativePhotoPath], "/", Character.FromNumber(92)), type text),
-                Clean = Table.RemoveColumns(AddPath, {"RelativePhotoPath"})
+                WithPhotoUrl = Table.AddColumn(Typed, "PhotoUrl", each
+                    if [PhotoPath] = null or Text.Trim([PhotoPath]) = "" then null
+                    else PowerBIImageBaseUrl & "?token=" & Uri.EscapeDataString(PowerBIImageToken) & "&type=staff&seller_id=" & Text.From([Seller_ID], "en-US"), type text)
             in
-                Clean
+                WithPhotoUrl

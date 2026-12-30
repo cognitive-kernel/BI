@@ -353,7 +353,7 @@ final class PowerBiData
             $checks['dwh_etl'] = ['ok' => false, 'detail' => $exception->getMessage()];
         }
 
-        $imageDirectory = (string) envv('TARGET_PICTURES', '');
+        $imageDirectory = (string) envv('TARGET_PICTURES', '\\\\192.168.1.76\\Share\\Target_pic');
         $realDirectory = $imageDirectory !== '' ? realpath($imageDirectory) : false;
         if ($realDirectory === false || !is_dir($realDirectory) || !is_readable($realDirectory)) {
             $checks['photos'] = [
