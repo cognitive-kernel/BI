@@ -27,7 +27,6 @@ table EmployeePhotos
                     WithExtension,
                     each [Seller_ID] <> null
                         and [Seller_ID] > 0
-                        and [FileName] = Text.From([Seller_ID], "en-US") & [Extension]
                         and List.Contains(AllowedExtensions, [Extension])
                         and not Text.StartsWith([RelativePath], "/")
                         and not Text.Contains([RelativePath], ":")
