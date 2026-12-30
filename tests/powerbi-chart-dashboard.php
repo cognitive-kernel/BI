@@ -67,6 +67,12 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
     str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
     str_contains($staffTmdl, 'column DisplaySide =');
+$checks['employee SVG cards use the Web left/right blue and teal accents and safe image lengths'] =
+    str_contains($metricsTmdl, 'ProgressTextColor') &&
+    str_contains($metricsTmdl, 'ProgressStartColor') &&
+    str_contains($metricsTmdl, 'ProgressEndColor') &&
+    str_contains($metricsTmdl, 'LEN(RankData) <= 1250') &&
+    str_contains($metricsTmdl, 'M488 100L494 114L500 107L506 114L512 100Z');
 $checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
     str_contains($metricsTmdl, "font-size='34'") &&
@@ -77,10 +83,12 @@ $checks['employee SVG cards use a white background and compact readable text'] =
     str_contains($metricsTmdl, 'RankImages[ImageDataUri]') &&
     str_contains($metricsTmdl, "x='440' y='14'") &&
     str_contains($metricsTmdl, "x='482' y='73'") &&
-    str_contains($metricsTmdl, 'xmlns:xlink') &&
+    str_contains($metricsTmdl, "xmlns='http://www.w3.org/2000/svg'") &&
+    str_contains($metricsTmdl, "href='") &&
+    !str_contains($metricsTmdl, 'xlink:href') &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
     str_contains($metricsTmdl, 'LEN(PhotoData) <= 4000') &&
-    !str_contains($metricsTmdl, 'LEN(RankData) <= 4000');
+    str_contains($metricsTmdl, 'LEN(RankData) <= 1250');
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
@@ -99,7 +107,7 @@ $checks['rank badges are loaded directly from TargetPicturesFolder without a gen
     str_contains($rankTmdl, 'Binary.ToText') &&
     !str_contains($rankTmdl, 'ThumbnailFolder') &&
     !str_contains($rankTmdl, 'powerbi') &&
-    !str_contains($rankTmdl, '2400') &&
+    str_contains($rankTmdl, 'Binary.Length([Content]) <= 900') &&
     !str_contains($metricsTmdl, 'LEN(RankData) <= 4000') &&
     !str_contains($rankTmdl, 'file:///');
 
@@ -174,10 +182,14 @@ foreach ($pages as $pageName => $page) {
     $gaugeState = $gauge['visual']['query']['queryState'] ?? [];
     $gaugeCategory = $gaugeState['Category']['projections'][0]['field']['Column']['Property'] ?? null;
     $gaugeMeasure = $gaugeState['Y']['projections'][0]['field']['Measure']['Property'] ?? null;
-    $checks["{$pageName} central circular gauge uses a native donut chart"] =
+    $gaugeColors = $gauge['visual']['objects']['dataPoint'] ?? [];
+    $gaugeColorJson = json_encode($gaugeColors, JSON_UNESCAPED_UNICODE);
+    $gaugeHole = $gauge['visual']['objects']['slices'][0]['properties']['innerRadiusRatio']['expr']['Literal']['Value'] ?? null;
+    $checks["{$pageName} central circular gauge uses the Web completion/remainder colors and center hole"] =
         ($gauge['visual']['visualType'] ?? null) === 'donutChart' &&
-        $gaugeCategory === 'Segment' &&
-        $gaugeMeasure === 'مقدار گیج';
+        $gaugeCategory === 'Segment' && $gaugeMeasure === 'مقدار گیج' &&
+        str_contains($gaugeColorJson, '#16D6C6') && str_contains($gaugeColorJson, '#315078') &&
+        $gaugeHole === '82L';
     $gaugeOverlayId = $pageName === 'store' ? '24000000000000000008' : '34000000000000000008';
     $gaugeOverlay = $readJson("pages/{$pageName}/visuals/{$gaugeOverlayId}/visual.json");
     $checks["{$pageName} gauge displays the dynamic percentage in its center"] =
@@ -229,7 +241,7 @@ foreach ($pages as $pageName => $page) {
             ($table['visual']['visualType'] ?? null) === 'tableEx' &&
             (int) ($table['position']['x'] ?? -1) === $x &&
             (int) ($table['position']['y'] ?? -1) === 180 &&
-            (int) ($table['position']['height'] ?? 0) === 615 &&
+            (int) ($table['position']['height'] ?? 0) === 1120 &&
             $columnName === 'Seller_ID' &&
             $cardMeasure === 'کارت پرسنل SVG' && $rankMeasure === 'رتبه فروش' &&
             ($table['visual']['query']['sortDefinition']['sort'][0]['direction'] ?? null) === 'Ascending' &&
@@ -283,8 +295,8 @@ foreach ($pages as $pageName => $page) {
         ($chart['visual']['visualType'] ?? null) === 'lineChart' &&
         $chartCategory === 'J_Day' &&
         $chartMeasure === 'فروش خالص' &&
-        (int) ($chart['position']['y'] ?? -1) === 1240 &&
-        (int) ($chart['position']['height'] ?? -1) === 300;
+        (int) ($chart['position']['y'] ?? -1) === 1330 &&
+        (int) ($chart['position']['height'] ?? -1) === 260;
     $checks["{$pageName} removes the unrelated chart-type selector only"] = $selectorFiles === [];
 
 

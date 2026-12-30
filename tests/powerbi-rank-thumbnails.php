@@ -12,6 +12,10 @@ $checks = [
         str_contains($rankModel, 'Text.BeforeDelimiter([Name], ".")'),
     'rank image MIME type is preserved when creating the data URI' =>
         str_contains($rankModel, 'data:" & [MimeType] & ";base64,'),
+    'oversized rank images are filtered before Base64 conversion' =>
+        str_contains($rankModel, 'SizeLimited = Table.SelectRows(ValidRanks') &&
+        str_contains($rankModel, 'Binary.Length([Content]) <= 900') &&
+        strpos($rankModel, 'SizeLimited = Table.SelectRows') < strpos($rankModel, 'WithImageUri = Table.AddColumn'),
     'rank images do not require a generated powerbi directory' =>
         !str_contains($rankModel, 'ThumbnailFolder') &&
         str_contains($rankModel, 'TargetPicturesFolder') &&

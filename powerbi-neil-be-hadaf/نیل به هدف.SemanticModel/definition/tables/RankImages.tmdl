@@ -18,7 +18,9 @@ table RankImages
                 Supported = Table.SelectRows(FilesAttempt, each List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}, Text.Lower([Extension]))),
                 WithRank = Table.AddColumn(Supported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
                 ValidRanks = Table.SelectRows(WithRank, each [RankNumber] <> null and [RankNumber] > 0),
-                Sorted = Table.Sort(ValidRanks, {{"Name", Order.Ascending}}),
+                // Reject oversized source binaries before creating a Base64 string for the model.
+                SizeLimited = Table.SelectRows(ValidRanks, each try Binary.Length([Content]) <= 900 otherwise false),
+                Sorted = Table.Sort(SizeLimited, {{"Name", Order.Ascending}}),
                 WithMimeType = Table.AddColumn(Sorted, "MimeType", each
                     if List.Contains({".jpg", ".jpeg"}, Text.Lower([Extension])) then "image/jpeg"
                     else if Text.Lower([Extension]) = ".png" then "image/png"
