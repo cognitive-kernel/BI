@@ -16,10 +16,24 @@ table EmployeePhotos
         mode: import
         source =
             let
-                Source = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos"),
-                Typed = Table.TransformColumnTypes(Source, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
-                WithPhotoUrl = Table.AddColumn(Typed, "PhotoUrl", each
-                    if [PhotoPath] = null or Text.Trim([PhotoPath]) = "" then null
-                    else PowerBIImageBaseUrl & "?token=" & Uri.EscapeDataString(PowerBIImageToken) & "&type=staff&seller_id=" & Text.From([Seller_ID], "en-US"), type text)
+                Empty = #table({"Content", "Name", "Extension", "Folder Path", "Attributes"}, {}),
+                Root = Text.TrimEnd(StaffPhotosFolder, {"\\", "/"}),
+                ThumbnailSource = try Folder.Contents(Root & "\\powerbi") otherwise Empty,
+                OriginalSource = try Folder.Contents(Root) otherwise Empty,
+                BuildRows = (Files as table, MaxBytes as number) as table =>
+                    let
+                        Supported = Table.SelectRows(Files, each List.Contains({".jpg", ".jpeg", ".png"}, Text.Lower([Extension])) and (try Record.FieldOrDefault([Attributes], "Size", 0) <= MaxBytes otherwise false)),
+                        WithSellerId = Table.AddColumn(Supported, "Seller_ID", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
+                        Valid = Table.SelectRows(WithSellerId, each [Seller_ID] <> null and [Seller_ID] > 0),
+                        WithPhotoPath = Table.AddColumn(Valid, "PhotoPath", each [Folder Path] & [Name], type text),
+                        WithPhotoUrl = Table.AddColumn(WithPhotoPath, "PhotoUrl", each "data:" & (if Text.Lower([Extension]) = ".png" then "image/png" else "image/jpeg") & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
+                        Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"})
+                    in
+                        Selected,
+                Thumbnails = BuildRows(ThumbnailSource, 18000),
+                ThumbnailIds = List.Buffer(Thumbnails[Seller_ID]),
+                SmallOriginals = Table.SelectRows(BuildRows(OriginalSource, 2400), each not List.Contains(ThumbnailIds, [Seller_ID])),
+                Combined = Table.Combine({Thumbnails, SmallOriginals}),
+                UniquePhotos = Table.Distinct(Table.Buffer(Combined), {"Seller_ID"})
             in
-                WithPhotoUrl
+                UniquePhotos
