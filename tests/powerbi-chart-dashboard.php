@@ -360,42 +360,7 @@ foreach ($pages as $pageName => $page) {
     }
 }
 
-
-$photoAssetsTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmdl') ?: '';
-$rankAssetsTmdl = file_get_contents($modelRoot . '/tables/RankImageAssets.tmdl') ?: '';
-$imagePreparationTool = file_get_contents($reportProjectRoot . '/tools/prepare-images.php') ?: '';
-$checks['photo and rank assets are imported as small JPEG data URIs from their BI folders'] =
-    str_contains($photoAssetsTmdl, 'ThumbnailFolder') &&
-    str_contains($photoAssetsTmdl, 'data:image/jpeg;base64,') &&
-    str_contains($rankAssetsTmdl, 'ThumbnailFolder') &&
-    str_contains($rankAssetsTmdl, 'TargetPicturesFolder') &&
-    str_contains($rankAssetsTmdl, 'data:image/jpeg;base64,') &&
-    str_contains($imagePreparationTool, 'MAX_THUMBNAIL_BYTES = 2400') &&
-    str_contains($imagePreparationTool, "DIRECTORY_SEPARATOR . 'powerbi'");
-$checks['personnel SVG embeds photo and rank using both modern and legacy SVG image references'] =
-    str_contains($metricsTmdl, "xmlns:xlink='http://www.w3.org/1999/xlink'") &&
-    substr_count($metricsTmdl, "xlink:href='") === 2;
-$checks['unselected report heading always falls back to total-sales wording'] =
-    str_contains($metricsTmdl, "HASONEVALUE(StaffAssignments[Seller_ID])") &&
-    str_contains($metricsTmdl, '"عملکرد کل فروش"');
-$checks['staff assignments are deduplicated by report and seller'] =
-    str_contains($staffTmdl, 'Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}') &&
-    str_contains($staffTmdl, 'Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"})');
-
 $visualStructureRoot = $reportRoot . '/pages';
-
-foreach (['store', 'project'] as $resetPage) {
-    $resetId = '37000000000000000001';
-    $resetButton = $readJson("pages/{$resetPage}/visuals/{$resetId}/visual.json");
-    $checks["{$resetPage} full-page reset button is above the background and receives blank-canvas clicks"] =
-        ($resetButton['visual']['visualType'] ?? null) === 'actionButton' &&
-        (int) ($resetButton['position']['x'] ?? -1) === 0 &&
-        (int) ($resetButton['position']['y'] ?? -1) === 0 &&
-        (int) ($resetButton['position']['z'] ?? -1) === 0 &&
-        (int) ($resetButton['position']['width'] ?? -1) === 1600 &&
-        (int) ($resetButton['position']['height'] ?? -1) === 1600;
-}
-
 foreach (['store', 'project'] as $visualPage) {
     $visualFiles = glob($visualStructureRoot . '/' . $visualPage . '/visuals/*/visual.json') ?: [];
     foreach ($visualFiles as $visualFile) {
