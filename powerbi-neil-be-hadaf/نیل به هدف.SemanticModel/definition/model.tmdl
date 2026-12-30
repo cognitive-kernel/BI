@@ -10,6 +10,7 @@ ref table EmployeePhotos
 ref table GaugeSegments
 ref table Dim_Seller
 ref table Fact_Invoice
+ref table Fact_LastSaleDay
 ref table RankImageAssets
 ref table StaffAssignments
 ref table SQLiteDiagnostics
