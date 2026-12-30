@@ -15,7 +15,7 @@ table RankImageAssets
                 Empty = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Root = Text.TrimEnd(TargetPicturesFolder, {Character.FromNumber(92), "/"}),
                 ThumbnailFolder = Root & Character.FromNumber(92) & "powerbi",
-                OriginalFiles = try Folder.Contents(Root) otherwise Empty,
+                OriginalFiles = Folder.Contents(Root),
                 PreparedFiles = try Folder.Contents(ThumbnailFolder) otherwise Empty,
                 PreparedSupported = Table.SelectRows(PreparedFiles, each [Extension] <> null and Text.Lower([Extension]) = ".jpg" and (try Record.FieldOrDefault([Attributes], "Size", 0) <= 2400 otherwise false)),
                 PreparedWithRank = Table.AddColumn(PreparedSupported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
