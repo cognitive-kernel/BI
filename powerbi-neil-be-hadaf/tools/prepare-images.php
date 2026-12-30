@@ -218,6 +218,7 @@ function prepareSet(
     }
 
     $preparedIds = [];
+    $sourceIds = array_fill_keys(array_map('intval', array_keys($sources)), true);
     $totalBytes = 0;
     $failed = [];
 
@@ -241,7 +242,7 @@ function prepareSet(
         }
         if (preg_match('/^([1-9][0-9]*)\.jpg$/i', basename($existing), $match)) {
             $id = (int) $match[1];
-            if (!isset($preparedIds[$id])) {
+            if ($sourceIds && !isset($sourceIds[$id])) {
                 @unlink($existing);
             }
         }
