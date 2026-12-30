@@ -23,7 +23,7 @@ table RankImageAssets
                 PreparedPriority = Table.AddColumn(PreparedValid, "Priority", each 0, Int64.Type),
                 OriginalSupported = Table.SelectRows(OriginalFiles, each [Extension] <> null and List.Contains({".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"}, Text.Lower([Extension]))),
                 OriginalWithRank = Table.AddColumn(OriginalSupported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
-                OriginalValid = Table.SelectRows(OriginalWithRank, each [RankNumber] <> null and [RankNumber] > 0 and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 and Record.FieldOrDefault([Attributes], "Size", 0) <= 2400 otherwise false)),
+                OriginalValid = Table.SelectRows(OriginalWithRank, each [RankNumber] <> null and [RankNumber] > 0 and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 and Record.FieldOrDefault([Attributes], "Size", 0) <= 20971520 otherwise false)),
                 OriginalPriority = Table.AddColumn(OriginalValid, "Priority", each 1, Int64.Type),
                 Combined = Table.Combine({PreparedPriority, OriginalPriority}),
                 WithMimeType = Table.AddColumn(Combined, "MimeType", each if List.Contains({".jpg", ".jpeg"}, Text.Lower([Extension])) then "image/jpeg" else if Text.Lower([Extension]) = ".png" then "image/png" else if Text.Lower([Extension]) = ".gif" then "image/gif" else if Text.Lower([Extension]) = ".webp" then "image/webp" else "image/bmp", type text),

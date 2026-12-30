@@ -65,6 +65,7 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
     str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
     str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
+    str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
     str_contains($staffTmdl, 'column DisplaySide =');
 $checks['employee SVG cards preserve Web blue/teal accents and use the authenticated image endpoint'] =
     str_contains($metricsTmdl, 'ProgressTextColor') &&
@@ -155,6 +156,15 @@ foreach ($pages as $pageName => $page) {
     $checks["{$pageName} has the registered Web brand logo"] =
         ($logo['visual']['visualType'] ?? null) === 'image' &&
         (($logo['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'brand-logo.svg');
+
+    $centerReset = $readJson("pages/{$pageName}/visuals/37000000000000000002/visual.json");
+    $checks["{$pageName} transparent center reset remains behind KPI and gauge visuals"] =
+        (int) ($centerReset['position']['z'] ?? 999) === 0;
+    $visibleReset = $readJson("pages/{$pageName}/visuals/38000000000000000001/visual.json");
+    $checks["{$pageName} visible reset-all-employees button is available"] =
+        ($visibleReset['visual']['visualType'] ?? null) === 'actionButton' &&
+        str_contains(json_encode($visibleReset, JSON_UNESCAPED_UNICODE), 'نمایش کل پرسنل') &&
+        (int) ($visibleReset['position']['z'] ?? 0) > 10;
 
     $lastUpdate = $readJson("pages/{$pageName}/visuals/{$page['lastUpdate']}/visual.json");
     $checks["{$pageName} preserves the live last-update display"] =
