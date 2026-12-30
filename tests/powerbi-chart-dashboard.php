@@ -104,14 +104,15 @@ $checks['semantic model registers the actual imported employee and rank image ta
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&
     str_contains($modelTmdl, 'ref table RankImageAssets');
-$checks['employee and rank images are imported from numeric Share files without HTTP tokens'] =
+$checks['employee and rank images are imported from Web-supported Share files without HTTP tokens'] =
     str_contains($employeePhotosTmdl, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
     str_contains($employeePhotosTmdl, 'Folder.Contents(ThumbnailFolder)') &&
     str_contains($employeePhotosTmdl, 'Table.NestedJoin(WithThumbnailName') &&
     str_contains($employeePhotosTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
     str_contains($rankTmdl, 'Folder.Contents(Root)') &&
-    str_contains($rankTmdl, 'Text.Lower([Extension]) = ".png"') &&
-    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & ".png"') &&
+    str_contains($rankTmdl, 'Text.Lower([Extension])') &&
+    str_contains($rankTmdl, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
+    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & [Extension]') &&
     !str_contains($rankTmdl, 'ThumbnailFolder') &&
     str_contains($rankTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
     !str_contains($staffTmdl, 'PowerBIImageToken') &&
