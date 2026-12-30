@@ -9,6 +9,14 @@ $rankImages = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هد
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl') ?: '';
 
 $checks = [
+    'rank image imports safely buffer and encode each readable file without row-level errors' =>
+        str_contains($rankImages, 'Binary.Buffer([Content])') &&
+        str_contains($rankImages, 'try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null') &&
+        str_contains($rankImages, 'ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null)'),
+    'rank image formats exactly match the Web photo endpoint' =>
+        str_contains($rankImages, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
+        !str_contains($rankImages, '".bmp"'),
+
     'employee portrait uses the seller ID and the Web photo_path mapping' =>
         str_contains($metrics, 'LOOKUPVALUE(EmployeePhotos[PhotoUrl], EmployeePhotos[Seller_ID], SellerId)') &&
         str_contains($employeePhotos, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
