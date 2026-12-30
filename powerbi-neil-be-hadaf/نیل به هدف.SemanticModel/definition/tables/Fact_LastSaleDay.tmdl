@@ -1,0 +1,26 @@
+table Fact_LastSaleDay
+    column JalaliYear
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: JalaliYear
+    column JalaliMonth
+        dataType: int64
+        summarizeBy: none
+        sourceColumn: JalaliMonth
+    column LastSaleDay
+        dataType: int64
+        summarizeBy: max
+        sourceColumn: LastSaleDay
+    partition Fact_LastSaleDay = m
+        mode: directQuery
+        source =
+            let
+                Source = Sql.Database(DWHHost, DWHDatabase),
+                Data = Value.NativeQuery(
+                    Source,
+                    "SELECT d.jyear AS JalaliYear, d.jmonthN AS JalaliMonth, MAX(d.J_Day) AS LastSaleDay FROM sale.Fact_Invoice AS f INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date GROUP BY d.jyear, d.jmonthN",
+                    null,
+                    [EnableFolding=true]
+                )
+            in
+                Data
