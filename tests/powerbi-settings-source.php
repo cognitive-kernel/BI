@@ -11,6 +11,7 @@ $fact = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Sem
 $employeePhotos = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/EmployeePhotos.tmdl');
 $model = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/model.tmdl');
 $overrides = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/TargetOverrides.tmdl');
+$targets = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/Target.tmdl');
 $measures = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/شاخص‌ها.tmdl');
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl');
 $relationships = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/relationships.tmdl');
@@ -41,6 +42,9 @@ $checks = [
     'project page enforces its own page-level ReportKey filter' => str_contains($projectPage, 'ReportKeyFilter') && str_contains($projectPage, "'project'") && str_contains($projectPage, 'isLockedInViewMode'),
     'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),
+    'Power BI preserves exact Web report keys for staff assignments' => str_contains($staff, 'List.Contains({"store", "project"}, [ReportKey])') && !str_contains($staff, 'Text.Lower(Text.Trim([ReportKey]))'),
+    'Power BI target rows match Web employee-name eligibility and PHP float conversion' => str_contains($targets, '[Seller_Name] <> null') && str_contains($targets, 'Text.Trim([Seller_Name]) <> ""') && str_contains($targets, 'ParsePhpFloat') && str_contains($targets, 'List.FirstN(Text.ToList(RawText)'),
+    'Power BI SQLite overrides preserve the Web zero-padded month and PHP float conversion' => str_contains($overrides, 'column Month') && str_contains($overrides, 'dataType: string') && str_contains($overrides, 'month AS Month') && str_contains($overrides, 'ParsePhpFloat') && str_contains($measures, 'TargetOverrides[Month] = FORMAT(M, "00")'),
     'Target override measure is scoped by report key' => str_contains($measures, 'TargetOverrides[ReportKey] = Report'),
     'Power BI exposes Persian year and month aliases in the date table' => str_contains($dateTable, 'column سال = Dim_Date[jyear]') && str_contains($dateTable, 'column ماه = Dim_Date[jmonthName]') && str_contains($dateTable, 'sortByColumn: jmonthN'),
     'Store month slicer uses one month label sorted by month number' => count($storeMonthProjections) === 1 && ($storeMonthProjections[0]['field']['Column']['Property'] ?? null) === 'ماه' && str_contains($dateTable, 'sortByColumn: jmonthN'),
