@@ -54,12 +54,11 @@ $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
     str_contains($etlTmdl, 'DateTime.ToText') && str_contains($etlTmdl, 'fa-IR') && str_contains($etlTmdl, 'yyyy/MM/dd HH:mm');
-$checks['semantic model exposes timestamp and dashboard SVG measures'] =
+$checks['semantic model exposes timestamp and personnel-card SVG measures'] =
     str_contains($metricsTmdl, "measure 'آخرین بروزرسانی'") &&
-    str_contains($metricsTmdl, "measure 'دایره تحقق SVG'") &&
     str_contains($metricsTmdl, "measure 'کارت پرسنل SVG'") &&
     str_contains($metricsTmdl, "measure 'عنوان عملکرد'");
-$checks['both SVG measures are categorized as images'] =
+$checks['personnel card and profile image measures are categorized as images'] =
     substr_count($metricsTmdl, 'dataCategory: ImageUrl') >= 2;
 $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون چپ'") &&
@@ -67,48 +66,46 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
     str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
     str_contains($staffTmdl, 'column DisplaySide =');
-$checks['employee SVG cards use the Web left/right blue and teal accents and safe image lengths'] =
+$checks['employee SVG cards preserve Web blue/teal accents and use the authenticated image endpoint'] =
     str_contains($metricsTmdl, 'ProgressTextColor') &&
     str_contains($metricsTmdl, 'ProgressStartColor') &&
     str_contains($metricsTmdl, 'ProgressEndColor') &&
-    str_contains($metricsTmdl, 'LEN(RankData) <= 1250') &&
+    str_contains($metricsTmdl, 'StaffAssignments[ImageUrlBase]') &&
+    str_contains($metricsTmdl, 'seller_id=') &&
+    str_contains($metricsTmdl, '&rank=') &&
+    str_contains($metricsTmdl, 'SafeImageUrl') &&
     str_contains($metricsTmdl, 'M488 100L494 114L500 107L506 114L512 100Z');
-$checks['employee SVG cards use a white background and compact readable text'] =
+$checks['employee SVG cards retain the original 526x180 composition and embedded endpoint image'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
     str_contains($metricsTmdl, "font-size='34'") &&
     str_contains($metricsTmdl, "font-size='23'") &&
     str_contains($metricsTmdl, "font-size='22'") &&
     str_contains($metricsTmdl, "stop-color='#ffffff'") &&
-    str_contains($metricsTmdl, 'StaffAssignments[PhotoDataUri]') &&
-    str_contains($metricsTmdl, 'RankImages[ImageDataUri]') &&
-    str_contains($metricsTmdl, "x='440' y='14'") &&
-    str_contains($metricsTmdl, "x='482' y='73'") &&
-    str_contains($metricsTmdl, "xmlns='http://www.w3.org/2000/svg'") &&
+    str_contains($metricsTmdl, 'StaffAssignments[ImageUrlBase]') &&
+    str_contains($metricsTmdl, "x='414' y='4'") &&
+    str_contains($metricsTmdl, "xmlns='http://www.w&#x33;.org/2000/svg'") &&
+    !str_contains($metricsTmdl, "xmlns='http://www.w3.org/2000/svg'") &&
     str_contains($metricsTmdl, "href='") &&
-    !str_contains($metricsTmdl, 'xlink:href') &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
-    str_contains($metricsTmdl, 'LEN(PhotoData) <= 4000') &&
-    str_contains($metricsTmdl, 'LEN(RankData) <= 1250');
+    str_contains($metricsTmdl, 'SUBSTITUTE(ImageUrl, "&", "&amp;")');
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table RankImages');
-$checks['employee photos are embedded as strictly size-limited thumbnail data URIs'] =
-    str_contains($staffTmdl, 'StaffPhotosFolder') &&
-    str_contains($staffTmdl, 'powerbi') &&
-    str_contains($staffTmdl, 'PhotoDataUri') && str_contains($staffTmdl, '[PhotoPath]') && str_contains($staffTmdl, 'OriginalBinary =') &&
-    str_contains($staffTmdl, 'Binary.Length(ImageBinary) > 1800') &&
-    str_contains($staffTmdl, 'Binary.ToText') &&
-    str_contains($staffTmdl, 'File.Contents') &&
+$checks['employee photos are served from the authenticated Web image endpoint'] =
+    str_contains($staffTmdl, 'ImageUrlBase') &&
+    str_contains($staffTmdl, 'PowerBIImageBaseUrl') &&
+    str_contains($staffTmdl, 'PowerBIImageToken') &&
+    str_contains($staffTmdl, 'FROM report_staff AS rs') &&
     !str_contains($staffTmdl, 'file:///');
-$checks['rank badges are loaded directly from TargetPicturesFolder without a generated subfolder'] =
-    str_contains($rankTmdl, 'Folder.Contents(TargetPicturesFolder)') && str_contains($rankTmdl, 'DirectFiles = Table.SelectRows(FilesAttempt') &&
+$checks['rank badges are indexed from direct files in the exact TargetPicturesFolder'] =
+    str_contains($rankTmdl, 'Folder.Contents(TargetPicturesFolder)') &&
+    str_contains($rankTmdl, 'Text.BeforeDelimiter([Name], ".")') &&
     str_contains($rankTmdl, 'List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}') &&
-    str_contains($rankTmdl, 'ImageDataUri') &&
-    str_contains($rankTmdl, 'Binary.ToText') &&
+    str_contains($rankTmdl, 'Result = Table.Distinct(Table.SelectColumns(ValidRanks, {"RankNumber"}))') &&
+    !str_contains($rankTmdl, 'ImageDataUri') &&
     !str_contains($rankTmdl, 'ThumbnailFolder') &&
     !str_contains($rankTmdl, 'powerbi') &&
-    str_contains($rankTmdl, 'Binary.Length([Content]) <= 900') &&
-    !str_contains($metricsTmdl, 'LEN(RankData) <= 4000') &&
+    !str_contains($rankTmdl, 'Folder.Files') &&
     !str_contains($rankTmdl, 'file:///');
 
 $registeredSvgFiles = glob($reportProjectRoot . '/StaticResources/RegisteredResources/*.svg') ?: [];
