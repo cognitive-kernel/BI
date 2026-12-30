@@ -328,6 +328,18 @@ foreach ($pages as $pageName => $page) {
     }
 }
 
+$visualStructureRoot = $reportRoot . '/pages';
+foreach (['store', 'project'] as $visualPage) {
+    $visualFiles = glob($visualStructureRoot . '/' . $visualPage . '/visuals/*/visual.json') ?: [];
+    foreach ($visualFiles as $visualFile) {
+        $visual = json_decode((string) file_get_contents($visualFile), true, 512, JSON_THROW_ON_ERROR);
+        $visualId = basename(dirname($visualFile));
+        $checks["{$visualPage} visual {$visualId} keeps container properties inside visual"] =
+            !array_key_exists('visualContainerObjects', $visual) &&
+            !array_key_exists('drillFilterOtherVisuals', $visual);
+    }
+}
+
 foreach ($checks as $label => $passed) {
     if (!$passed) {
         fwrite(STDERR, "FAILED: {$label}\n");
