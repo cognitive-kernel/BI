@@ -88,6 +88,19 @@
               }
             },
             "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "شاخص‌ها"
+                  }
+                },
+                "Property": "موقعیت پرسنل برای چیدمان"
+              }
+            },
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": true
