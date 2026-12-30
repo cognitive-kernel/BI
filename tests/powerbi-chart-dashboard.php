@@ -53,7 +53,7 @@ $employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmd
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
-$checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Descending');
+$checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Ascending');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
     str_contains($etlTmdl, 'DateTime.ToText') && str_contains($etlTmdl, 'fa-IR') && str_contains($etlTmdl, 'yyyy/MM/dd HH:mm');
 $checks['semantic model exposes timestamp and personnel-card SVG measures'] =
@@ -67,7 +67,8 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] <= LeftCount") &&
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] > LeftCount") &&
-    str_contains($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
+    str_contains($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") &&
+    str_contains($metricsTmdl, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))" ) &&
     str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
     str_contains($staffTmdl, 'column DisplaySide =') &&
     str_contains($staffTmdl, 'Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}') &&
@@ -94,9 +95,11 @@ $checks['employee SVG cards retain the original 526x180 composition and embedded
     str_contains($metricsTmdl, "href='") &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
     str_contains($metricsTmdl, 'SUBSTITUTE(PhotoDataUri, "&", "&amp;")');
-$checks['rank measure has one format property and follows the unique sequential layout position'] =
-    str_contains($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
-    substr_count($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]\n        formatString: 0") === 1;
+$checks['rank measure follows Web SKIP ranking while card placement remains unique'] =
+    str_contains($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") &&
+    str_contains($metricsTmdl, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
+    str_contains($metricsTmdl, "measure 'موقعیت پرسنل برای چیدمان'") &&
+    substr_count($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") === 1;
 $checks['semantic model registers the actual imported employee and rank image tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&

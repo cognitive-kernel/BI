@@ -17,7 +17,8 @@ $checks = [
     'rank badge maps rank 1 to 1.png, rank 2 to 2.png and so on' =>
         str_contains($metrics, 'LOOKUPVALUE(RankImageAssets[ImageDataUri], RankImageAssets[RankNumber], RankNo)') &&
         str_contains($metrics, 'SafeRankImageDataUri') &&
-        str_contains($metrics, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
+        str_contains($metrics, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
+        str_contains($metrics, "measure 'موقعیت پرسنل برای چیدمان'") &&
         str_contains($rankImages, 'Text.From([RankNumber], "en-US") & ".png"'),
     'employee photos are joined to the exact numeric seller thumbnail in the configured share' =>
         str_contains($employeePhotos, 'StaffPhotosFolder') &&
