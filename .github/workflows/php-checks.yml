@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist
       - name: PHP syntax checks
-        run: find app public views tests tools -name '*.php' -print0 | xargs -0 -n1 php -l && php -l bootstrap.php && php -l install.php
+        run: find app public views tests tools -name '*.php' -print0 | xargs -0 -n1 php -l && php -l bootstrap.php && php -l install.php && php -l powerbi-neil-be-hadaf/tools/prepare-images.php
       - name: SQLite schema smoke test
         run: php tests/schema-smoke.php
       - name: Report calculation tests
