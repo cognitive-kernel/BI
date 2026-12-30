@@ -28,8 +28,12 @@ $checks = [
     'rank images are loaded from exact Web-supported files in the TargetPicturesFolder root' =>
         str_contains($rankImages, 'TargetPicturesFolder') &&
         str_contains($rankImages, 'Folder.Contents(Root)') &&
-        str_contains($rankImages, 'Text.Lower([Extension]) = ".png"') &&
-        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & ".png"') &&
+        str_contains($rankImages, 'List.Contains(AllowedExtensions, Text.Lower([Extension]))') &&
+        str_contains($rankImages, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
+        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & [Extension]') &&
+        str_contains($rankImages, 'image/jpeg') &&
+        str_contains($rankImages, 'image/gif') &&
+        str_contains($rankImages, 'image/webp') &&
         !str_contains($rankImages, 'ThumbnailFolder'),
     'employee photo thumbnail generation is available and does not change originals' =>
         str_contains($photoTool, 'create_powerbi_photo_thumbnail') &&
