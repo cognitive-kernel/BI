@@ -45,101 +45,17 @@
             },
             {
               "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "StaffAssignments"
-                    }
-                  },
-                  "Property": "Seller_Name"
-                }
-              },
-              "queryRef": "StaffAssignments.Seller_Name",
-              "nativeQueryRef": "Seller_Name"
-            },
-            {
-              "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "شاخص‌ها"
                     }
                   },
-                  "Property": "رتبه فروش متن"
+                  "Property": "کارت پرسنل SVG"
                 }
               },
-              "queryRef": "شاخص‌ها.رتبه فروش متن",
-              "nativeQueryRef": "رتبه فروش متن"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "درصد تحقق هدف کارت"
-                }
-              },
-              "queryRef": "شاخص‌ها.درصد تحقق هدف کارت",
-              "nativeQueryRef": "درصد تحقق هدف کارت"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "تحقق روزانه کارت"
-                }
-              },
-              "queryRef": "شاخص‌ها.تحقق روزانه کارت",
-              "nativeQueryRef": "تحقق روزانه کارت"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "هدف ماه کارت"
-                }
-              },
-              "queryRef": "شاخص‌ها.هدف ماه کارت",
-              "nativeQueryRef": "هدف ماه کارت"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "فروش کارت"
-                }
-              },
-              "queryRef": "شاخص‌ها.فروش کارت",
-              "nativeQueryRef": "فروش کارت"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "شاخص‌ها"
-                    }
-                  },
-                  "Property": "تصویر پرسنل"
-                }
-              },
-              "queryRef": "شاخص‌ها.تصویر پرسنل",
-              "nativeQueryRef": "تصویر پرسنل"
+              "queryRef": "شاخص‌ها.کارت پرسنل SVG",
+              "nativeQueryRef": "کارت پرسنل SVG"
             }
           ]
         }
@@ -225,97 +141,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "105D"
+                  "Value": "526D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "StaffAssignments.Seller_Name"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "52D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.رتبه فروش متن"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "62D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.درصد تحقق هدف کارت"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "66D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.تحقق روزانه کارت"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "62D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.هدف ماه کارت"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "62D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.فروش کارت"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "88D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "شاخص‌ها.تصویر پرسنل"
+            "metadata": "شاخص‌ها.کارت پرسنل SVG"
           }
         }
       ],
@@ -327,7 +159,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#17233e'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -338,7 +170,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#66738b'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -349,7 +181,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#ffffff'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -360,7 +192,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#f5f8fc'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -389,14 +221,14 @@
             "imageHeight": {
               "expr": {
                 "Literal": {
-                  "Value": "88D"
+                  "Value": "180D"
                 }
               }
             },
             "imageWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "88D"
+                  "Value": "526D"
                 }
               }
             },
@@ -405,7 +237,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#e1e8f0'"
+                      "Value": "'#071b3b'"
                     }
                   }
                 }
@@ -414,7 +246,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "8L"
+                  "Value": "6L"
                 }
               }
             }
