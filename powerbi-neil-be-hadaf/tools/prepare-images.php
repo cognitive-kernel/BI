@@ -179,8 +179,13 @@ function saveThumbnail(string $sourcePath, string $targetPath, int $size, bool $
                     clearstatcache(true, $temporaryPath);
                     $outputSize = filesize($temporaryPath);
                     if (is_int($outputSize) && $outputSize > 0 && $outputSize <= MAX_THUMBNAIL_BYTES) {
-                        if (!rename($temporaryPath, $targetPath)) {
-                            throw new RuntimeException('جایگزینی thumbnail نهایی ناموفق بود.');
+                        if (!@rename($temporaryPath, $targetPath)) {
+                            // Windows may refuse rename() when the destination already exists.
+                            // copy() replaces the destination without deleting the valid old thumbnail first.
+                            if (!@copy($temporaryPath, $targetPath)) {
+                                throw new RuntimeException('جایگزینی thumbnail نهایی ناموفق بود.');
+                            }
+                            @unlink($temporaryPath);
                         }
                         return $outputSize;
                     }
