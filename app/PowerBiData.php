@@ -5,12 +5,18 @@ final class PowerBiData
 {
     private static ?PDO $dwh = null;
     private static ?array $excelRowsCache = null;
+    private static array $reportWarnings = [];
+
+    public static function reportWarnings(): array
+    {
+        return self::$reportWarnings;
+    }
 
     private static function dwh(): PDO
     {
         if (self::$dwh instanceof PDO) return self::$dwh;
 
-        $host = (string) envv('DWH_HOST', '.');
+        $host = (string) envv('DWH_HOST', '192.168.1.76');
         $database = (string) envv('DWH_DATABASE', 'DWH');
         $encrypt = filter_var(envv('DWH_ENCRYPT', 'true'), FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
         $trust = filter_var(envv('DWH_TRUST_SERVER_CERTIFICATE', 'true'), FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
@@ -391,12 +397,19 @@ final class PowerBiData
         if ((int) $query->fetchColumn() === 1) return;
 
         // Initialize all source employees; later assignments are controlled by settings.
+        // If Excel is temporarily unavailable, keep existing assignments and retry seeding later.
+        try {
+            $defaultStaff = self::excelStaff();
+        } catch (Throwable $exception) {
+            self::$reportWarnings[] = 'خواندن فهرست اولیه پرسنل از Target.xlsx ناموفق بود: ' . $exception->getMessage();
+            return;
+        }
         $insert = $pdo->prepare(
             'INSERT OR IGNORE INTO report_staff(report_key, seller_id, seller_name, sort_order, active)
              VALUES (?, ?, ?, ?, 1)'
         );
         $order = 0;
-        foreach (self::excelStaff() as $person) {
+        foreach ($defaultStaff as $person) {
             $insert->execute([$reportKey, $person['seller_id'], $person['seller_name'], $order++]);
         }
 
@@ -407,6 +420,7 @@ final class PowerBiData
     public static function report(string $reportKey, int $year, string $month): array
     {
         global $pdo;
+        self::$reportWarnings = [];
         self::seedDefaults($reportKey);
 
         $query = $pdo->prepare(
@@ -418,7 +432,12 @@ final class PowerBiData
         $query->execute([$reportKey]);
         $staff = $query->fetchAll();
 
-        $sourceTargets = self::targets($year, $month);
+        try {
+            $sourceTargets = self::targets($year, $month);
+        } catch (Throwable $exception) {
+            $sourceTargets = [];
+            self::$reportWarnings[] = 'خواندن هدف‌ها از Target.xlsx ناموفق بود: ' . $exception->getMessage();
+        }
         $targetMap = [];
         foreach ($sourceTargets as $target) {
             $targetMap[(int) $target['seller_id']] = $target;
@@ -445,14 +464,28 @@ final class PowerBiData
             static fn($person) => (int) $person['seller_id'],
             $staff
         )));
-        $allSales = self::sales($staffIds, $year, $month);
+        $salesAvailable = true;
+        try {
+            $allSales = self::sales($staffIds, $year, $month);
+        } catch (Throwable $exception) {
+            $allSales = [];
+            $salesAvailable = false;
+            self::$reportWarnings[] = 'اتصال یا خواندن فروش از DWH ناموفق بود؛ اطلاعات فروش تا برقراری اتصال در دسترس نیست: ' . $exception->getMessage();
+        }
         $rankValues = [];
         foreach ($staffIds as $id) {
             $rankValues[$id] = (float) ($allSales[$id]['sale_amount'] ?? 0);
         }
         $rankBySeller = self::competitionRanks($rankValues);
 
-        $lastDay = self::lastSaleDay($year, $month);
+        $lastDay = 0;
+        if ($salesAvailable) {
+            try {
+                $lastDay = self::lastSaleDay($year, $month);
+            } catch (Throwable $exception) {
+                self::$reportWarnings[] = 'دریافت روز آخر فروش از DWH ناموفق بود: ' . $exception->getMessage();
+            }
+        }
         $daysInMonth = self::daysInJalaliMonth((int) $month);
         $rows = [];
         foreach ($staff as $person) {
@@ -467,6 +500,7 @@ final class PowerBiData
                 'seller_name' => $person['seller_name'],
                 'target' => $target,
                 'sale' => $sale,
+                'sales_available' => $salesAvailable,
                 'progress' => self::attainmentPercent($sale, $target),
                 'target_today' => $targetToday,
                 'daily_progress' => self::attainmentPercent($sale, $targetToday),
@@ -475,7 +509,7 @@ final class PowerBiData
                 'invoice_count' => (int) ($allSales[$id]['invoice_count'] ?? 0),
                 'customer_count' => (int) ($allSales[$id]['customer_count'] ?? 0),
                 'invoice_item_count' => (int) ($allSales[$id]['invoice_item_count'] ?? 0),
-                'rank' => (int) ($rankBySeller[$id] ?? count($rankIds) + 1),
+                'rank' => (int) ($rankBySeller[$id] ?? count($rankValues) + 1),
             ];
         }
         usort($rows, static fn($a, $b) => [$a['rank'], $a['seller_name']] <=> [$b['rank'], $b['seller_name']]);

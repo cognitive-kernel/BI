@@ -9,6 +9,5 @@ relationship 6eecb18b-1d0a-4c8c-8d31-333333333333
     toColumn: Dim_Seller.Seller_ID_BK
 
 relationship 6eecb18b-1d0a-4c8c-8d31-444444444444
-    crossFilteringBehavior: bothDirections
     fromColumn: StaffAssignments.Seller_ID
     toColumn: Dim_Seller.Seller_ID_BK

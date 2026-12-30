@@ -13,6 +13,11 @@ $dailyProgress = $totalTargetToday > 0 ? ($totalSale / $totalTargetToday) * 100 
 $remaining = max(0, $totalTarget - $totalSale);
 $lastSaleDay = (int) ($rows[0]['last_sale_day'] ?? 0);
 $daysInMonth = (int) ($rows[0]['days_in_month'] ?? PowerBiData::daysInJalaliMonth((int) $month));
+$salesAvailable = !isset($rows[0]) || (bool) ($rows[0]['sales_available'] ?? true);
+$reportWarnings = PowerBiData::reportWarnings();
+if ($reportWarnings) {
+    $error = implode(' | ', array_filter(array_merge([$error], $reportWarnings)));
+}
 
 $leftCount = (int) ceil(count($rows) / 2);
 $leftRows = array_slice($rows, 0, $leftCount);
@@ -52,9 +57,9 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
         $dailyValue = (float) $person['daily_progress'];
         $rank = (int) $person['rank'];
         ?>
-        <article class="seller-card" data-seller-id="<?= e($person['seller_id']) ?>" data-seller-name="<?= e($person['seller_name']) ?>" data-target="<?= e($person['target']) ?>" data-sale="<?= e($person['sale']) ?>" data-target-today="<?= e($person['target_today']) ?>" data-last-sale-day="<?= e($person['last_sale_day']) ?>" data-days-in-month="<?= e($person['days_in_month']) ?>">
+        <article class="seller-card" data-seller-id="<?= e($person['seller_id']) ?>" data-seller-name="<?= e($person['seller_name']) ?>" data-target="<?= e($person['target']) ?>" data-sale="<?= e($person['sale']) ?>" data-target-today="<?= e($person['target_today']) ?>" data-last-sale-day="<?= e($person['last_sale_day']) ?>" data-days-in-month="<?= e($person['days_in_month']) ?>" data-sales-available="<?= !empty($person['sales_available']) ? '1' : '0' ?>">
             <div class="seller-card-top">
-                <div class="seller-progress"><?= e($percentText($progressValue)) ?></div>
+                <div class="seller-progress"><?= !empty($person['sales_available']) ? e($percentText($progressValue)) : '—' ?></div>
                 <div class="seller-identity">
                     <strong><?= e($person['seller_name']) ?></strong>
                     <small>رتبه <?= e($rank) ?></small>
@@ -74,9 +79,9 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
                 <span style="width:<?= e(max(0, min(100, $progressValue))) ?>%"></span>
             </div>
             <div class="seller-card-metrics">
-                <div><small>تحقق روز</small><b><?= $person['target_today'] > 0 ? e($percentText($dailyValue)) : '—' ?></b></div>
+                <div><small>تحقق روز</small><b><?= !empty($person['sales_available']) && $person['target_today'] > 0 ? e($percentText($dailyValue)) : '—' ?></b></div>
                 <div><small>هدف</small><b><?= e($moneyMillions($person['target'])) ?></b></div>
-                <div><small>فروش</small><b><?= e($moneyMillions($person['sale'])) ?></b></div>
+                <div><small>فروش</small><b><?= !empty($person['sales_available']) ? e($moneyMillions($person['sale'])) : '—' ?></b></div>
             </div>
         </article>
         <?php
@@ -139,24 +144,24 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
         <div class="performance-heading" id="performance-heading">عملکرد کل فروش</div>
         <div class="main-gauge" style="--gauge-value:<?= e(max(0, min(100, $progress))) ?>%;">
             <div class="gauge-inner">
-                <strong id="performance-progress"><?= e($percentText($progress)) ?></strong>
+                <strong id="performance-progress"><?= $salesAvailable ? e($percentText($progress)) : '—' ?></strong>
                 <span id="performance-subtitle">تحقق هدف ماه</span>
             </div>
         </div>
 
         <div class="performance-stats">
             <div><small>هدف ماه</small><strong id="performance-target"><?= e($moneyMillions($totalTarget)) ?></strong></div>
-            <div><small>فروش کل</small><strong id="performance-sale"><?= e($moneyMillions($totalSale)) ?></strong></div>
+            <div><small>فروش کل</small><strong id="performance-sale"><?= $salesAvailable ? e($moneyMillions($totalSale)) : '—' ?></strong></div>
         </div>
 
         <div class="remaining-box">
-            <div><small>مانده تا هدف</small><strong id="performance-remaining"><?= e($moneyMillions($remaining)) ?></strong></div>
+            <div><small>مانده تا هدف</small><strong id="performance-remaining"><?= $salesAvailable ? e($moneyMillions($remaining)) : '—' ?></strong></div>
             <span class="target-icon" aria-hidden="true">◎</span>
         </div>
 
         <div class="daily-summary">
-            <div><span>تحقق روزانه</span><b id="performance-daily"><?= $totalTargetToday > 0 ? e($percentText($dailyProgress)) : '—' ?></b></div>
-            <div><span>روز محاسبه‌شده</span><b id="performance-day"><?= $lastSaleDay > 0 ? e($lastSaleDay . ' از ' . $daysInMonth) : 'بدون فروش' ?></b></div>
+            <div><span>تحقق روزانه</span><b id="performance-daily"><?= $salesAvailable && $totalTargetToday > 0 ? e($percentText($dailyProgress)) : '—' ?></b></div>
+            <div><span>روز محاسبه‌شده</span><b id="performance-day"><?= !$salesAvailable ? 'نامشخص' : ($lastSaleDay > 0 ? e($lastSaleDay . ' از ' . $daysInMonth) : 'بدون فروش') ?></b></div>
         </div>
         <p class="unit-note">مبالغ به میلیون واحد پولی نمایش داده می‌شوند.</p>
     </section>
@@ -180,16 +185,17 @@ $renderPeople = static function (array $people) use ($moneyMillions, $percentTex
   const target=people.reduce((s,x)=>s+n(x.dataset.target),0);
   const sale=people.reduce((s,x)=>s+n(x.dataset.sale),0);
   const dailyTarget=people.reduce((s,x)=>s+n(x.dataset.targetToday),0);
+  const salesAvailable=people.every(x=>x.dataset.salesAvailable!=="0");
   const progress=target>0?sale/target*100:0;
   const daily=dailyTarget>0?sale/dailyTarget*100:0;
   const lastDay=Math.max(0,...people.map(x=>n(x.dataset.lastSaleDay)));
   const days=n(people[0]?.dataset.daysInMonth);
   put("performance-heading",selected?"عملکرد فروش "+selected.dataset.sellerName:"عملکرد کل فروش");
   put("performance-subtitle",selected?"تحقق هدف ماه شخص انتخاب‌شده":"تحقق هدف ماه همه اشخاص");
-  put("performance-progress",fmt(progress)+"٪");put("performance-target",money(target));
-  put("performance-sale",money(sale));put("performance-remaining",money(Math.max(0,target-sale)));
-  put("performance-daily",dailyTarget>0?fmt(daily)+"٪":"—");
-  put("performance-day",lastDay>0?fmt(lastDay)+" از "+fmt(days):"بدون فروش");
+  put("performance-progress",salesAvailable?fmt(progress)+"٪":"—");put("performance-target",money(target));
+  put("performance-sale",salesAvailable?money(sale):"—");put("performance-remaining",salesAvailable?money(Math.max(0,target-sale)):"—");
+  put("performance-daily",salesAvailable&&dailyTarget>0?fmt(daily)+"٪":"—");
+  put("performance-day",!salesAvailable?"نامشخص":(lastDay>0?fmt(lastDay)+" از "+fmt(days):"بدون فروش"));
   const gauge=panel.querySelector(".main-gauge");if(gauge)gauge.style.setProperty("--gauge-value",Math.max(0,Math.min(100,progress))+"%");
   cards.forEach(card=>{const active=card===selected;card.classList.toggle("is-selected",active);card.setAttribute("aria-pressed",active?"true":"false");});
  };

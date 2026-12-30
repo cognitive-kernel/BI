@@ -57,7 +57,7 @@ $photoThumbnailTool = file_get_contents($root . '/tools/generate-powerbi-photo-t
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
-$checks['invoice facts use single-table DirectQuery navigation and the Web status filter without native SQL joins'] = str_contains($factTmdl, 'mode: directQuery') && !str_contains($factTmdl, 'Value.NativeQuery') && str_contains($factTmdl, 'Item="Fact_Invoice"') && str_contains($factTmdl, 'Table.SelectRows') && str_contains($factTmdl, '[Invoice_Status] = null') && str_contains($factTmdl, '[Invoice_Status] <> 1') && str_contains($factTmdl, '[Invoice_Status] <> 6') && str_contains($metricsTmdl, 'TREATAS(VALUES(Dim_Seller[Seller_ID_BK]), Fact_Invoice[Seller_ID])');
+$checks['invoice facts use single-table DirectQuery navigation and the Web status filter without native SQL joins'] = str_contains($factTmdl, 'mode: directQuery') && !str_contains($factTmdl, 'Value.NativeQuery') && str_contains($factTmdl, 'Item="Fact_Invoice"') && str_contains($factTmdl, 'Table.SelectRows') && str_contains($factTmdl, '[Invoice_Status] = null') && str_contains($factTmdl, '[Invoice_Status] <> 1') && str_contains($factTmdl, '[Invoice_Status] <> 6') && str_contains($metricsTmdl, 'TREATAS(INTERSECT(VALUES(StaffAssignments[Seller_ID]), VALUES(Dim_Seller[Seller_ID_BK])), Fact_Invoice[Seller_ID])');
 $checks['last-sale-day source uses distinct invoice dates without status or seller filtering'] = str_contains($lastSaleDayTmdl, 'mode: directQuery') && !str_contains($lastSaleDayTmdl, 'Value.NativeQuery') && str_contains($lastSaleDayTmdl, 'Item="Fact_Invoice"') && str_contains($lastSaleDayTmdl, 'Table.Distinct') && str_contains($lastSaleDayTmdl, 'column Gr_Date') && !str_contains($lastSaleDayTmdl, 'Invoice_Status') && !str_contains($lastSaleDayTmdl, 'Dim_Seller') && str_contains($metricsTmdl, 'MAX(Fact_LastSaleDay[Gr_Date])') && str_contains($metricsTmdl, 'LOOKUPVALUE(Dim_Date[J_Day]');
 $checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Ascending');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
@@ -74,7 +74,7 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] <= LeftCount") &&
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] > LeftCount") &&
     str_contains($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") &&
-    str_contains($metricsTmdl, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))" ) &&
+    str_contains($metricsTmdl, 'RANKX(People, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)') &&
     str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
     str_contains($staffTmdl, 'column DisplaySide =') &&
     str_contains($staffTmdl, 'Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}') &&
@@ -103,7 +103,7 @@ $checks['employee SVG cards retain the original 526x180 composition and embedded
     str_contains($metricsTmdl, 'SUBSTITUTE(PhotoDataUri, "&", "&amp;")');
 $checks['rank measure follows Web SKIP ranking while card placement remains unique'] =
     str_contains($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") &&
-    str_contains($metricsTmdl, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
+    str_contains($metricsTmdl, 'RANKX(People, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)') &&
     str_contains($metricsTmdl, "measure 'موقعیت پرسنل برای چیدمان'") &&
     substr_count($metricsTmdl, "measure 'رتبه فروش' = VAR CurrentSellerId") === 1;
 $checks['semantic model registers the actual imported employee and rank image tables'] =

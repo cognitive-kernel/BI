@@ -167,8 +167,10 @@ function create_powerbi_photo_thumbnail(string $sourcePath, string $targetPath, 
     }
 
     try {
-        foreach ([64, 56, 48] as $dimension) {
-            foreach ([48, 42, 36, 30, 24] as $quality) {
+        // Retry at smaller dimensions and lower JPEG quality so complex rank images
+        // are not silently omitted when the 2.4 KB model payload limit is reached.
+        foreach ([64, 56, 48, 40, 32, 24, 16] as $dimension) {
+            foreach ([48, 42, 36, 30, 24, 20, 16, 12] as $quality) {
                 $thumbnail = imagecreatetruecolor($dimension, $dimension);
                 if ($thumbnail === false) {
                     throw new RuntimeException('ساخت تصویر کوچک Power BI ناموفق بود.');
