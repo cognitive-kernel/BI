@@ -25,7 +25,7 @@ table EmployeePhotos
                         Supported = Table.SelectRows(Files, each List.Contains({".jpg", ".jpeg", ".png"}, Text.Lower([Extension])) and (try Record.FieldOrDefault([Attributes], "Size", 0) <= MaxBytes otherwise false)),
                         WithSellerId = Table.AddColumn(Supported, "Seller_ID", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
                         Valid = Table.SelectRows(WithSellerId, each [Seller_ID] <> null and [Seller_ID] > 0),
-                        WithPhotoPath = Table.AddColumn(Valid, "PhotoPath", each [Folder Path] & [Name], type text),
+                        WithPhotoPath = Table.AddColumn(Valid, "PhotoPath", each [#"Folder Path"] & [Name], type text),
                         WithPhotoUrl = Table.AddColumn(WithPhotoPath, "PhotoUrl", each "data:" & (if Text.Lower([Extension]) = ".png" then "image/png" else "image/jpeg") & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
                         Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"})
                     in
