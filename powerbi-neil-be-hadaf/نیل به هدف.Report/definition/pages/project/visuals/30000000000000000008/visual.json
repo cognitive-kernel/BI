@@ -6,7 +6,7 @@
     "y": 180,
     "z": 10,
     "width": 530,
-    "height": 1120,
+    "height": 1150,
     "tabOrder": 2
   },
   "visual": {
@@ -84,7 +84,7 @@
                     "Entity": "شاخص‌ها"
                   }
                 },
-                "Property": "موقعیت پرسنل برای چیدمان"
+                "Property": "رتبه فروش"
               }
             },
             "direction": "Ascending"
@@ -169,7 +169,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "526D"
+                  "Value": "500D"
                 }
               }
             }
@@ -249,14 +249,14 @@
             "imageHeight": {
               "expr": {
                 "Literal": {
-                  "Value": "180D"
+                  "Value": "171D"
                 }
               }
             },
             "imageWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "526D"
+                  "Value": "500D"
                 }
               }
             },
@@ -274,7 +274,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "6L"
+                  "Value": "4L"
                 }
               }
             }

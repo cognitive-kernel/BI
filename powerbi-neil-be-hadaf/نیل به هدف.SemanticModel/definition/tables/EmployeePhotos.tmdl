@@ -37,7 +37,14 @@ table EmployeePhotos
                 WithContent = Table.AddColumn(
                     ValidMappings,
                     "Content",
-                    each try Binary.Buffer(File.Contents(ThumbnailRoot & Character.FromNumber(92) & Text.From([Seller_ID], "en-US") & ".jpg")) otherwise null,
+                    each
+                        let
+                            ThumbnailPath = ThumbnailRoot & Character.FromNumber(92) & Text.From([Seller_ID], "en-US") & ".jpg",
+                            OriginalPath = Root & Character.FromNumber(92) & Text.Replace([RelativePath], "/", Character.FromNumber(92)),
+                            Thumbnail = try Binary.Buffer(File.Contents(ThumbnailPath)) otherwise null,
+                            Original = if Thumbnail <> null then null else try Binary.Buffer(File.Contents(OriginalPath)) otherwise null
+                        in
+                            if Thumbnail <> null then Thumbnail else Original,
                     type nullable binary
                 ),
                 ReadablePhotos = Table.SelectRows(WithContent, each [Content] <> null),
