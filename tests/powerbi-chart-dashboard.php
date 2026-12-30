@@ -111,6 +111,15 @@ $checks['rank badges are loaded directly from TargetPicturesFolder without a gen
     !str_contains($metricsTmdl, 'LEN(RankData) <= 4000') &&
     !str_contains($rankTmdl, 'file:///');
 
+$registeredSvgFiles = glob($reportProjectRoot . '/StaticResources/RegisteredResources/*.svg') ?: [];
+$checks['registered SVG assets preserve their namespace without exposing a raw W3 URL'] = count($registeredSvgFiles) > 0;
+foreach ($registeredSvgFiles as $svgFile) {
+    $svgSource = (string) file_get_contents($svgFile);
+    $checks['SVG ' . basename($svgFile) . ' has encoded namespace and no raw external-looking URL'] =
+        str_contains($svgSource, 'w&#x33;.org') &&
+        !str_contains($svgSource, 'http://www.w3.org');
+}
+
 $reportJson = $readJson('report.json');
 $registeredResources = json_encode($reportJson['resourcePackages'] ?? [], JSON_UNESCAPED_UNICODE);
 $panelPath = $reportProjectRoot . '/StaticResources/RegisteredResources/performance-panel-bi.svg';
