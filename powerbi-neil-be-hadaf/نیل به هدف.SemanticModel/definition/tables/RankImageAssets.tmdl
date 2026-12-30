@@ -20,7 +20,7 @@ table RankImageAssets
                     SourceFiles,
                     each [Extension] <> null
                         and List.Contains(AllowedExtensions, Text.Lower([Extension]))
-                        and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 otherwise false)
+                        and (try Record.FieldOrDefault([Attributes], "Directory", false) <> true otherwise false)
                 ),
                 WithRankNumber = Table.AddColumn(
                     SupportedFiles,
