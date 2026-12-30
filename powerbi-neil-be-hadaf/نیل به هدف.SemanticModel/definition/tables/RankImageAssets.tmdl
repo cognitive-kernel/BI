@@ -14,11 +14,13 @@ table RankImageAssets
             let
                 Empty = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Files = try Folder.Contents(TargetPicturesFolder) otherwise Empty,
-                Supported = Table.SelectRows(Files, each List.Contains({".jpg", ".jpeg", ".png"}, Text.Lower([Extension])) and (try Record.FieldOrDefault([Attributes], "Size", 0) <= 15000 otherwise false)),
+                Supported = Table.SelectRows(Files, each List.Contains({".jpg", ".jpeg", ".png", ".bmp", ".gif"}, Text.Lower([Extension])) and (try Record.FieldOrDefault([Attributes], "Size", 0) <= 8000 otherwise false)),
                 WithRank = Table.AddColumn(Supported, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
                 ValidRanks = Table.SelectRows(WithRank, each [RankNumber] <> null and [RankNumber] > 0),
-                WithImageDataUri = Table.AddColumn(ValidRanks, "ImageDataUri", each "data:" & (if Text.Lower([Extension]) = ".png" then "image/png" else "image/jpeg") & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
-                Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri"}),
-                UniqueRanks = Table.Distinct(Table.Buffer(Selected), {"RankNumber"})
+                WithImageDataUri = Table.AddColumn(ValidRanks, "ImageDataUri", each "data:" & (if Text.Lower([Extension]) = ".png" then "image/png" else if Text.Lower([Extension]) = ".gif" then "image/gif" else if Text.Lower([Extension]) = ".bmp" then "image/bmp" else "image/jpeg") & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
+                Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri", "Name"}),
+                OrderedRanks = Table.Sort(Selected, {{"Name", Order.Ascending}}),
+                UniqueRanksWithName = Table.Distinct(Table.Buffer(OrderedRanks), {"RankNumber"}),
+                UniqueRanks = Table.SelectColumns(UniqueRanksWithName, {"RankNumber", "ImageDataUri"})
             in
                 UniqueRanks
