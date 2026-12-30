@@ -95,13 +95,13 @@ $checks['semantic model registers all image and ETL helper tables'] =
 $checks['employee photos are embedded as strictly size-limited thumbnail data URIs'] =
     str_contains($staffTmdl, 'StaffPhotosFolder') &&
     str_contains($staffTmdl, 'powerbi') &&
-    str_contains($staffTmdl, 'PhotoDataUri') &&
+    str_contains($staffTmdl, 'PhotoDataUri') && str_contains($staffTmdl, '[PhotoPath]') && str_contains($staffTmdl, 'OriginalBinary =') &&
     str_contains($staffTmdl, 'Binary.Length(ImageBinary) > 1800') &&
     str_contains($staffTmdl, 'Binary.ToText') &&
     str_contains($staffTmdl, 'File.Contents') &&
     !str_contains($staffTmdl, 'file:///');
 $checks['rank badges are loaded directly from TargetPicturesFolder without a generated subfolder'] =
-    str_contains($rankTmdl, 'Folder.Files(TargetPicturesFolder)') &&
+    str_contains($rankTmdl, 'Folder.Contents(TargetPicturesFolder)') && str_contains($rankTmdl, 'DirectFiles = Table.SelectRows(FilesAttempt') &&
     str_contains($rankTmdl, 'List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}') &&
     str_contains($rankTmdl, 'ImageDataUri') &&
     str_contains($rankTmdl, 'Binary.ToText') &&
