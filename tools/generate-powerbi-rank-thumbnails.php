@@ -59,10 +59,6 @@ function generate_powerbi_rank_thumbnails(string $sourceDirectory): array
         !is_dir($outputDirectory)) {
         throw new RuntimeException('امکان ایجاد پوشه powerbi برای تصاویر کوچک وجود ندارد.');
     }
-    if (!is_writable($outputDirectory)) {
-        throw new RuntimeException('پوشه powerbi برای تصاویر کوچک دسترسی نوشتن ندارد.');
-    }
-
     $created = 0;
     $failed = [];
     foreach ($rankFiles as $rank => $candidates) {
