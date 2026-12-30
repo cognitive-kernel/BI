@@ -50,11 +50,13 @@ $metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها.tmdl') ?:
 $staffTmdl = file_get_contents($modelRoot . '/tables/StaffAssignments.tmdl') ?: '';
 $rankTmdl = file_get_contents($modelRoot . '/tables/RankImageAssets.tmdl') ?: '';
 $factTmdl = file_get_contents($modelRoot . '/tables/Fact_Invoice.tmdl') ?: '';
+$lastSaleDayTmdl = file_get_contents($modelRoot . '/tables/Fact_LastSaleDay.tmdl') ?: '';
 $employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmdl') ?: '';
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
-$checks['invoice facts use DirectQuery with the same Web date join'] = str_contains($factTmdl, 'mode: directQuery') && str_contains($factTmdl, 'Value.NativeQuery') && str_contains($factTmdl, 'INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date');
+$checks['invoice facts use DirectQuery with the same Web joins and status filter'] = str_contains($factTmdl, 'mode: directQuery') && str_contains($factTmdl, 'Value.NativeQuery') && str_contains($factTmdl, 'INNER JOIN sale.Dim_Seller AS s ON s.Seller_ID_BK = f.Seller_ID') && str_contains($factTmdl, 'INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date') && str_contains($factTmdl, 'Invoice_Status NOT IN (1, 6)');
+$checks['last-sale-day query keeps all statuses and excludes seller filtering like Web'] = str_contains($lastSaleDayTmdl, 'mode: directQuery') && str_contains($lastSaleDayTmdl, 'MAX(d.J_Day) AS LastSaleDay') && !str_contains($lastSaleDayTmdl, 'Invoice_Status') && !str_contains($lastSaleDayTmdl, 'Dim_Seller');
 $checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Ascending');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
     str_contains($etlTmdl, 'DateTime.ToText') && str_contains($etlTmdl, 'fa-IR') && str_contains($etlTmdl, 'yyyy/MM/dd HH:mm');
@@ -105,7 +107,8 @@ $checks['rank measure follows Web SKIP ranking while card placement remains uniq
 $checks['semantic model registers the actual imported employee and rank image tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&
-    str_contains($modelTmdl, 'ref table RankImageAssets');
+    str_contains($modelTmdl, 'ref table RankImageAssets') &&
+    str_contains($modelTmdl, 'ref table Fact_LastSaleDay');
 $checks['employee and rank images are imported from Web-supported Share files without HTTP tokens'] =
     str_contains($employeePhotosTmdl, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
     str_contains($employeePhotosTmdl, 'File.Contents(Root & Character.FromNumber(92)') &&
