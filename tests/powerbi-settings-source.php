@@ -10,6 +10,7 @@ $overrides = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هد�
 $measures = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/شاخص‌ها.tmdl');
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl');
 $relationships = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/relationships.tmdl');
+$imageEndpoint = file_get_contents($root . '/public/powerbi-image.php');
 $storePage = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Report/definition/pages/store/page.json');
 $projectPage = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Report/definition/pages/project/page.json');
 
@@ -22,11 +23,12 @@ $dateTable = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هد�
 
 $checks = [
     'Power BI reads staff assignments from Web SQLite' => str_contains($staff, 'FROM report_staff AS rs'),
-    'Power BI reads staff photos from Web SQLite' => str_contains($staff, 'LEFT JOIN staff_photos AS sp'),
-    'Power BI uses bounded embedded portrait thumbnails rather than local file URLs' => str_contains($staff, 'PhotoDataUri') && str_contains($staff, '[PhotoPath]') && str_contains($staff, 'OriginalBinary =') && str_contains($staff, 'powerbi') && str_contains($staff, 'Binary.Length(ImageBinary) > 1800') && str_contains($staff, 'data:image/jpeg;base64,') && !str_contains($staff, 'file:///'),
-    'staff photo uploads generate small Power BI thumbnails' => str_contains($settings, 'create_powerbi_photo_thumbnail(') && str_contains($helpers, 'function create_powerbi_photo_thumbnail') && str_contains($helpers, 'imagejpeg($thumbnail, null, $quality)') && str_contains($helpers, '2400'),
-    'rank badges are embedded directly from the configured share with a strict size cap' => str_contains($rankImages, 'Folder.Contents(TargetPicturesFolder)') && str_contains($rankImages, 'ImageDataUri') && str_contains($rankImages, 'Binary.ToText') && str_contains($rankImages, 'Binary.Length([Content]) <= 1200') && !str_contains($rankImages, 'powerbi') && !str_contains($rankImages, 'ThumbnailFolder') && !str_contains($rankImages, 'file:///'),
-    'rank image DAX embedding rejects oversized Base64 strings' => str_contains($measures, 'LEN(RankData) <= 1650'),
+    'Power BI staff assignments expose the authenticated LAN image URL base' => str_contains($staff, 'ImageUrlBase') && str_contains($staff, 'FROM report_staff AS rs') && str_contains($staff, 'PowerBIImageBaseUrl') && str_contains($staff, 'PowerBIImageToken'),
+    'Power BI image endpoint reads employee photos from Web SQLite' => str_contains($imageEndpoint, 'SELECT photo_path FROM staff_photos WHERE seller_id=? LIMIT 1') && str_contains($imageEndpoint, 'storage') && str_contains($imageEndpoint, 'staff-photos'),
+    'Power BI image endpoint validates photo paths and image formats' => str_contains($imageEndpoint, '$insideDirectory($candidate, $staffRoot)') && str_contains($imageEndpoint, "['jpg', 'jpeg', 'png', 'webp']"),
+    'Power BI image endpoint combines employee avatar and rank badge into PNG' => str_contains($imageEndpoint, 'imagecopyresampled($avatar') && str_contains($imageEndpoint, 'imagepng($canvas, null, 6)') && str_contains($imageEndpoint, "header('Content-Type: image/png')"),
+    'rank badges are indexed from direct files in the exact configured share' => str_contains($rankImages, 'Folder.Contents(TargetPicturesFolder)') && str_contains($rankImages, 'Text.BeforeDelimiter([Name], ".")') && str_contains($rankImages, 'Result = Table.Distinct(Table.SelectColumns(ValidRanks, {"RankNumber"}))') && !str_contains($rankImages, 'ImageDataUri') && !str_contains($rankImages, 'Folder.Files') && !str_contains($rankImages, 'powerbi'),
+    'rank image endpoint reads only the numeric rank filename from TargetPicturesFolder' => str_contains($imageEndpoint, "envv('TARGET_PICTURES'") && str_contains($imageEndpoint, "glob($realRankRoot . DIRECTORY_SEPARATOR . $rank . '.*')") && str_contains($imageEndpoint, '$insideDirectory($candidate, $realRankRoot)'),
     'Power BI includes only active staff assignments' => str_contains($staff, '[Active] = 1'),
     'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),
