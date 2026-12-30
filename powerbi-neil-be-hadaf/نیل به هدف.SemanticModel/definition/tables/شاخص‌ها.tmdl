@@ -28,7 +28,7 @@ table شاخص‌ها
     measure 'هدف تا روز جاری' = VAR M = [ماه گزارش] VAR D = [روز آخر فروش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) VAR TargetValue = IF(ISINSCOPE(StaffAssignments[Seller_ID]), [هدف ماه], [هدف کل]) RETURN COALESCE(DIVIDE(TargetValue, Days, 0) * D, 0)
         formatString: #,##0
         displayFolder: هدف
-    measure 'روز آخر فروش' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) VAR LastSaleDateKey = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])) RETURN COALESCE(MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LastSaleDateKey), Dim_Date[J_Day]), 0)
+    measure 'روز آخر فروش' = VAR Y = [سال گزارش] VAR M = [ماه گزارش] VAR PeriodDateKeys = SELECTCOLUMNS(FILTER(ALL(Dim_Date), IFERROR(VALUE(Dim_Date[jyear]), BLANK()) = Y && Dim_Date[jmonthN] = M), "DateKey", Dim_Date[MiladiDateKey]) VAR LastSaleDateKey = CALCULATE(MAX(Fact_Invoice[Gr_Date]), REMOVEFILTERS(Fact_Invoice), REMOVEFILTERS(Dim_Seller), REMOVEFILTERS(StaffAssignments), TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])) VAR LastDay = COALESCE(MAXX(FILTER(ALL(Dim_Date), Dim_Date[MiladiDateKey] = LastSaleDateKey), Dim_Date[J_Day]), 0) VAR DaysInMonth = IF(M <= 6, 31, IF(M <= 11, 30, 29)) RETURN MAX(0, MIN(DaysInMonth, LastDay))
         formatString: 0
     measure 'درصد تحقق هدف' = COALESCE(DIVIDE([فروش خالص], IF(ISINSCOPE(StaffAssignments[Seller_ID]), [هدف ماه], [هدف کل]), 0) * 100, 0)
         formatString: 0.0
