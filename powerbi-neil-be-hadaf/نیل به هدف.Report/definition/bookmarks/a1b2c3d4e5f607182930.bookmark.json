@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "نمایش کل پرسنل",
+  "name": "a1b2c3d4e5f607182930",
+  "options": {
+    "targetVisualNames": ["20000000000000000008", "24000000000000000002"],
+    "suppressData": false,
+    "suppressDisplay": true,
+    "suppressActiveSection": true,
+    "applyOnlyToTargetVisuals": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "store",
+    "sections": {
+      "store": {
+        "visualContainers": {
+          "20000000000000000008": {"singleVisual": {}},
+          "24000000000000000002": {"singleVisual": {}}
+        }
+      }
+    }
+  }
+}
