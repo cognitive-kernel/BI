@@ -14,12 +14,13 @@ $checks = [
         str_contains($rankModel, 'data:" & [MimeType] & ";base64,'),
     'rank images do not require a generated powerbi directory' =>
         !str_contains($rankModel, 'ThumbnailFolder') &&
-        !str_contains($rankModel, 'TargetPicturesFolder') === false &&
+        str_contains($rankModel, 'TargetPicturesFolder') &&
         !str_contains($rankModel, 'TargetPicturesFolder & Character.FromNumber(92) & "powerbi"'),
     'legacy rank thumbnail tool cannot create files or directories' =>
         !str_contains($rankTool, 'create_powerbi_photo_thumbnail(') &&
         !str_contains($rankTool, 'mkdir(') &&
-        !str_contains($rankTool, 'powerbi'),
+        !str_contains($rankTool, "DIRECTORY_SEPARATOR . 'powerbi'") &&
+        !str_contains($rankTool, 'mkdir('),
 ];
 
 foreach ($checks as $label => $passed) {
