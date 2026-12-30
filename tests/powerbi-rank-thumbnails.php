@@ -34,7 +34,7 @@ $checks = [
     'rank badge maps the calculated SKIP rank to the matching thumbnail number' =>
         str_contains($metrics, 'LOOKUPVALUE(RankImageAssets[ImageDataUri], RankImageAssets[RankNumber], RankNo)') &&
         str_contains($metrics, 'SafeRankImageDataUri') &&
-        str_contains($metrics, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
+        str_contains($metrics, 'RANKX(People, CALCULATE([فروش خالص], REMOVEFILTERS(StaffAssignments[DisplaySide])), , DESC, SKIP)') &&
         str_contains($metrics, "measure 'موقعیت پرسنل برای چیدمان'"),
     'employee photo loading uses generated thumbnails from the same Web photo_path mapping' =>
         str_contains($employeePhotos, 'ThumbnailRoot = Root & Character.FromNumber(92) & "powerbi"') &&
