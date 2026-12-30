@@ -40,11 +40,17 @@ table Fact_Invoice
         sourceColumn: Invoice_Item_ID
 
     partition Fact_Invoice = m
-        mode: import
+        mode: directQuery
         source =
             let
                 Source = Sql.Database(DWHHost, DWHDatabase),
-                Data = Source{[Schema="sale",Item="Fact_Invoice"]}[Data],
+                Data = Value.NativeQuery(
+                    Source,
+                    "SELECT f.Seller_ID, f.Gr_Date, f.Net_Price, f.Is_Return, f.Invoice_Status, f.Invoice_ID, f.Customer_ID, f.Invoice_Item_ID FROM sale.Fact_Invoice AS f INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date",
+                    null,
+                    [EnableFolding=true]
+                ),
                 Selected = Table.SelectColumns(Data, {"Seller_ID", "Gr_Date", "Net_Price", "Is_Return", "Invoice_Status", "Invoice_ID", "Customer_ID", "Invoice_Item_ID"})
+
             in
                 Selected
