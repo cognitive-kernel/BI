@@ -19,10 +19,6 @@ table StaffAssignments
         dataType: int64
         summarizeBy: none
         sourceColumn: Active
-    column ImageUrlBase
-        dataType: string
-        summarizeBy: none
-        sourceColumn: ImageUrlBase
     column DisplaySide = VAR CurrentReportKey = StaffAssignments[ReportKey] VAR TotalPeople = COUNTROWS(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey)) VAR CurrentPositionKey = StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID] VAR Position = RANKX(FILTER(ALL(StaffAssignments), StaffAssignments[ReportKey] = CurrentReportKey), StaffAssignments[SortOrder] * 1000000000 + StaffAssignments[Seller_ID], CurrentPositionKey, ASC, DENSE) RETURN IF(Position <= ROUNDUP(DIVIDE(TotalPeople, 2), 0), "Left", "Right")
         dataType: string
         summarizeBy: none
@@ -42,7 +38,6 @@ table StaffAssignments
                 Deduplicated = Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}, {{"Assignment", each Table.FirstN(_, 1){0}, type record}}),
                 ExpandedAssignments = Table.ExpandRecordColumn(Deduplicated, "Assignment", {"Seller_Name", "SortOrder", "Active"}, {"Seller_Name", "SortOrder", "Active"}),
                 UniqueAssignments = Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"}),
-                OrderedAssignments = Table.Sort(UniqueAssignments, {{"ReportKey", Order.Ascending}, {"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}}),
-                WithImageUrlBase = Table.AddColumn(OrderedAssignments, "ImageUrlBase", each if Text.Trim(PowerBIImageToken) = "" then "" else Text.TrimEnd(PowerBIImageBaseUrl, "/") & "?token=" & Uri.EscapeDataString(PowerBIImageToken), type text)
+                OrderedAssignments = Table.Sort(UniqueAssignments, {{"ReportKey", Order.Ascending}, {"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}})
             in
-                WithImageUrlBase
+                OrderedAssignments

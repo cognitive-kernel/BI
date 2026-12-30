@@ -6,6 +6,9 @@ $staff = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.Se
 $settings = file_get_contents($root . '/public/settings.php');
 $helpers = file_get_contents($root . '/app/helpers.php');
 $rankImages = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/RankImages.tmdl');
+$rankAssets = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/RankImageAssets.tmdl');
+$employeePhotos = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/EmployeePhotos.tmdl');
+$model = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/model.tmdl');
 $overrides = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/TargetOverrides.tmdl');
 $measures = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/شاخص‌ها.tmdl');
 $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/expressions.tmdl');
@@ -23,12 +26,12 @@ $dateTable = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هد�
 
 $checks = [
     'Power BI reads staff assignments from Web SQLite' => str_contains($staff, 'FROM report_staff AS rs'),
-    'Power BI staff assignments expose the authenticated LAN image URL base' => str_contains($staff, 'ImageUrlBase') && str_contains($staff, 'FROM report_staff AS rs') && str_contains($staff, 'PowerBIImageBaseUrl') && str_contains($staff, 'PowerBIImageToken'),
-    'Power BI image endpoint reads employee photos from Web SQLite' => str_contains($imageEndpoint, 'SELECT photo_path FROM staff_photos WHERE seller_id=? LIMIT 1') && str_contains($imageEndpoint, 'storage') && str_contains($imageEndpoint, 'staff-photos'),
-    'Power BI image endpoint validates photo paths and image formats' => str_contains($imageEndpoint, '$insideDirectory($candidate, $staffRoot)') && str_contains($imageEndpoint, "['jpg', 'jpeg', 'png', 'webp']"),
-    'Power BI image endpoint combines employee avatar and rank badge into PNG' => str_contains($imageEndpoint, 'imagecopyresampled($avatar') && str_contains($imageEndpoint, 'imagepng($canvas, null, 6)') && str_contains($imageEndpoint, "header('Content-Type: image/png')"),
-    'rank badges are indexed from direct files in the exact configured share' => str_contains($rankImages, 'Folder.Contents(TargetPicturesFolder)') && str_contains($rankImages, 'Text.BeforeDelimiter([Name], ".")') && str_contains($rankImages, 'Result = Table.Distinct(Table.SelectColumns(ValidRanks, {"RankNumber"}))') && !str_contains($rankImages, 'ImageDataUri') && !str_contains($rankImages, 'Folder.Files') && !str_contains($rankImages, 'powerbi'),
-    'rank image endpoint reads only the numeric rank filename from TargetPicturesFolder' => str_contains($imageEndpoint, "envv('TARGET_PICTURES'") && str_contains($imageEndpoint, "glob(\$realRankRoot . DIRECTORY_SEPARATOR . \$rank . '.*')") && str_contains($imageEndpoint, '$insideDirectory($candidate, $realRankRoot)'),
+    'Power BI staff assignments load from Web SQLite without image-token configuration' => str_contains($staff, 'FROM report_staff AS rs') && !str_contains($staff, 'PowerBIImageToken') && !str_contains($staff, 'ImageUrlBase'),
+    'Power BI imports employee photos from the shared staff-photo directory' => str_contains($employeePhotos, 'Folder.Contents(Root)') && str_contains($employeePhotos, 'StaffPhotosFolder') && str_contains($employeePhotos, 'Binary.ToText([Content], BinaryEncoding.Base64)') && str_contains($employeePhotos, 'Grouped = Table.Group(Buffered, {"Seller_ID"}'),
+    'Power BI imports exact numeric rank files from TargetPicturesFolder' => str_contains($rankAssets, 'TargetPicturesFolder') && str_contains($rankAssets, 'Folder.Contents(Root)') && str_contains($rankAssets, 'Text.BeforeDelimiter([Name], ".")') && str_contains($rankAssets, 'Binary.ToText([Content], BinaryEncoding.Base64)') && str_contains($rankAssets, 'Grouped = Table.Group(Buffered, {"RankNumber"}'),
+    'employee and rank image tables are part of the active semantic model' => str_contains($model, 'ref table EmployeePhotos') && str_contains($model, 'ref table RankImageAssets'),
+    'image preparation tool creates numeric employee and rank thumbnails' => str_contains(file_get_contents($root . '/powerbi-neil-be-hadaf/tools/prepare-images.php'), 'findNumericImages') && str_contains(file_get_contents($root . '/powerbi-neil-be-hadaf/tools/prepare-images.php'), 'saveThumbnail'),
+
     'Power BI includes only active staff assignments' => str_contains($staff, '[Active] = 1'),
     'Staff assignments filter the seller dimension in both directions' => str_contains($relationships, 'fromColumn: StaffAssignments.Seller_ID') && str_contains($relationships, 'toColumn: Dim_Seller.Seller_ID_BK') && str_contains($relationships, 'crossFilteringBehavior: bothDirections'),
     'Power BI reads target overrides from Web SQLite' => str_contains($overrides, 'FROM report_targets'),

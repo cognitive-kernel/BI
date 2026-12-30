@@ -6,9 +6,11 @@ model Model
 
 ref table Dim_Date
 ref table ETL_Last_Update
+ref table EmployeePhotos
 ref table GaugeSegments
 ref table Dim_Seller
 ref table Fact_Invoice
+ref table RankImageAssets
 ref table StaffAssignments
 ref table SQLiteDiagnostics
 ref table Target

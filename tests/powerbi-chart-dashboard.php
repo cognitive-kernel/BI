@@ -48,7 +48,8 @@ $measureNameFromProjection = static function (array $projection): ?string {
 $etlTmdl = file_get_contents($modelRoot . '/tables/ETL_Last_Update.tmdl') ?: '';
 $metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها.tmdl') ?: '';
 $staffTmdl = file_get_contents($modelRoot . '/tables/StaffAssignments.tmdl') ?: '';
-$rankTmdl = file_get_contents($modelRoot . '/tables/RankImages.tmdl') ?: '';
+$rankTmdl = file_get_contents($modelRoot . '/tables/RankImageAssets.tmdl') ?: '';
+$employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmdl') ?: '';
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
@@ -65,48 +66,44 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] <= LeftCount") &&
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] > LeftCount") &&
+    str_contains($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
     str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
     str_contains($staffTmdl, 'column DisplaySide =');
-$checks['employee SVG cards preserve Web blue/teal accents and use the authenticated image endpoint'] =
+$checks['employee SVG cards preserve Web blue/teal accents and embed the exact imported images'] =
     str_contains($metricsTmdl, 'ProgressTextColor') &&
     str_contains($metricsTmdl, 'ProgressStartColor') &&
     str_contains($metricsTmdl, 'ProgressEndColor') &&
-    str_contains($metricsTmdl, 'StaffAssignments[ImageUrlBase]') &&
-    str_contains($metricsTmdl, 'seller_id=') &&
-    str_contains($metricsTmdl, '&rank=') &&
-    str_contains($metricsTmdl, 'SafeImageUrl') &&
-    str_contains($metricsTmdl, 'VAR AvatarMarkup = IF(SafeImageUrl <> "", "<image href=') &&
+    str_contains($metricsTmdl, 'EmployeePhotos[PhotoUrl]') &&
+    str_contains($metricsTmdl, 'RankImageAssets[ImageDataUri]') &&
+    str_contains($metricsTmdl, 'SafePhotoDataUri') &&
+    str_contains($metricsTmdl, 'SafeRankImageDataUri') &&
+    str_contains($metricsTmdl, 'VAR AvatarMarkup = IF(SafePhotoDataUri <> "", "<image href=') &&
     str_contains($metricsTmdl, 'M488 100L494 114L500 107L506 114L512 100Z');
-$checks['employee SVG cards retain the original 526x180 composition and embedded endpoint image'] =
+$checks['employee SVG cards retain the original 526x180 composition and embedded image data'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
     str_contains($metricsTmdl, "font-size='34'") &&
     str_contains($metricsTmdl, "font-size='23'") &&
     str_contains($metricsTmdl, "font-size='22'") &&
     str_contains($metricsTmdl, "stop-color='#ffffff'") &&
-    str_contains($metricsTmdl, 'StaffAssignments[ImageUrlBase]') &&
     str_contains($metricsTmdl, "x='414' y='4'") &&
     str_contains($metricsTmdl, "xmlns='http://www.w&#x33;.org/2000/svg'") &&
     !str_contains($metricsTmdl, "xmlns='http://www.w3.org/2000/svg'") &&
     str_contains($metricsTmdl, "href='") &&
     str_contains($metricsTmdl, 'SUBSTITUTE(SUBSTITUTE(CardSvg, "%", "%25"), "#", "%23")') &&
-    str_contains($metricsTmdl, 'SUBSTITUTE(ImageUrl, "&", "&amp;")');
-$checks['semantic model registers all image and ETL helper tables'] =
+    str_contains($metricsTmdl, 'SUBSTITUTE(PhotoDataUri, "&", "&amp;")');
+$checks['semantic model registers the actual imported employee and rank image tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
-    !str_contains($modelTmdl, 'ref table EmployeePhotos') &&
-    !str_contains($modelTmdl, 'ref table RankImageAssets') &&
-    !str_contains($modelTmdl, 'ref table RankImages');
-$checks['employee photos are served from the authenticated Web image endpoint'] =
-    str_contains($staffTmdl, 'ImageUrlBase') &&
-    str_contains($staffTmdl, 'PowerBIImageBaseUrl') &&
-    str_contains($staffTmdl, 'PowerBIImageToken') &&
-    str_contains($staffTmdl, 'FROM report_staff AS rs') &&
-    !str_contains($staffTmdl, 'file:///');
-$imageEndpoint = file_get_contents($root . '/public/powerbi-image.php') ?: '';
-$checks['rank badges use the same Web endpoint and numeric rank filenames'] =
-    str_contains($metricsTmdl, 'SafeImageUrl') &&
-    str_contains($imageEndpoint, "glob(\$realRankRoot . DIRECTORY_SEPARATOR . \$rank . '.*')") &&
-    str_contains($imageEndpoint, "envv('TARGET_PICTURES'") &&
-    str_contains($imageEndpoint, 'imagecopyresampled($badge');
+    str_contains($modelTmdl, 'ref table EmployeePhotos') &&
+    str_contains($modelTmdl, 'ref table RankImageAssets');
+$checks['employee and rank images are imported from numeric Share files without HTTP tokens'] =
+    str_contains($employeePhotosTmdl, 'Folder.Contents(Root)') &&
+    str_contains($employeePhotosTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
+    str_contains($employeePhotosTmdl, 'Seller_ID') &&
+    str_contains($rankTmdl, 'Folder.Contents(Root)') &&
+    str_contains($rankTmdl, 'RankNumber') &&
+    str_contains($rankTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
+    !str_contains($staffTmdl, 'PowerBIImageToken') &&
+    !str_contains($staffTmdl, 'ImageUrlBase');
 
 $registeredSvgFiles = glob($reportProjectRoot . '/StaticResources/RegisteredResources/*.svg') ?: [];
 $checks['registered SVG assets preserve their namespace without exposing a raw W3 URL'] = count($registeredSvgFiles) > 0;
@@ -156,9 +153,24 @@ foreach ($pages as $pageName => $page) {
         ($logo['visual']['visualType'] ?? null) === 'image' &&
         (($logo['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'brand-logo.svg');
 
+    $bookmarkFile = $pageName === 'store' ? 'a1b2c3d4e5f607182930' : 'a1b2c3d4e5f607182931';
+    $resetBookmark = json_decode((string) file_get_contents($reportRoot . '/bookmarks/' . $bookmarkFile . '.bookmark.json'), true, 512, JSON_THROW_ON_ERROR);
+    $expectedResetTargets = [$page['leftTable'], $page['rightTable']];
+    foreach (($pageJson['visualInteractions'] ?? []) as $interaction) {
+        if (in_array($interaction['source'] ?? '', [$page['leftTable'], $page['rightTable']], true) && ($interaction['type'] ?? '') === 'DataFilter') {
+            $expectedResetTargets[] = (string) $interaction['target'];
+        }
+    }
+    $expectedResetTargets = array_values(array_unique($expectedResetTargets));
+    $bookmarkTargets = $resetBookmark['options']['targetVisualNames'] ?? [];
+    $bookmarkContainers = $resetBookmark['explorationState']['sections'][$pageName]['visualContainers'] ?? [];
+    $checks["{$pageName} reset bookmark restores every visual affected by employee selection"] =
+        array_diff($expectedResetTargets, $bookmarkTargets) === [] &&
+        array_diff($expectedResetTargets, array_keys($bookmarkContainers)) === [];
+
     $centerReset = $readJson("pages/{$pageName}/visuals/37000000000000000002/visual.json");
-    $checks["{$pageName} transparent center reset covers the entire panel without hiding its visuals"] =
-        (int) ($centerReset['position']['z'] ?? 0) === 40 &&
+    $checks["{$pageName} panel reset stays below the panel and does not cover central data visuals"] =
+        (int) ($centerReset['position']['z'] ?? 999) === 0 &&
         (int) ($centerReset['position']['width'] ?? 0) === 480 &&
         (int) ($centerReset['position']['height'] ?? 0) === 700;
     $pageReset = $readJson("pages/{$pageName}/visuals/37000000000000000001/visual.json");
