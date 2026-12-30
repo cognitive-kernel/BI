@@ -54,7 +54,7 @@ $checks = [
     'Sales are filtered by active assigned sellers and valid Web seller dimension rows' => str_contains($measures, 'TREATAS(VALUES(StaffAssignments[Seller_ID]), Fact_Invoice[Seller_ID])') && str_contains($measures, 'TREATAS(VALUES(StaffAssignments[Seller_ID]), Dim_Seller[Seller_ID_BK])'),
     'Sales and targets use the same Jalali period date keys' => str_contains($measures, 'TREATAS(PeriodDateKeys, Fact_Invoice[Gr_Date])') && str_contains($measures, 'VAR Y = [سال گزارش] VAR M = [ماه گزارش]'),
     'Last sale day is derived from the latest invoice date' => str_contains($measures, 'VAR LastSaleDateKey = CALCULATE(MAX(Fact_Invoice[Gr_Date])') && str_contains($measures, 'Dim_Date[MiladiDateKey] = LastSaleDateKey'),
-    'Invoice item measure has a closed DISTINCTCOUNT argument' => str_contains($measures, 'DISTINCTCOUNT(Fact_Invoice[Invoice_Item_ID]), KEEPFILTERS'),
+    'Invoice item measure has a closed DISTINCTCOUNT argument' => str_contains($measures, 'COUNTROWS(FILTER(VALUES(Fact_Invoice[Invoice_Item_ID]), NOT ISBLANK(Fact_Invoice[Invoice_Item_ID])))'),
     'Target lookup normalizes the selected Jalali year' => str_contains($measures, 'IFERROR(VALUE(Dim_Date[jyear]), BLANK())'),
     'Store page is scoped to store assignments' => str_contains($storePage, "'store'"),
     'Project page is scoped to project assignments' => str_contains($projectPage, "'project'"),
