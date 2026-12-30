@@ -10,9 +10,10 @@ $expressions = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به ه�
 
 $checks = [
     'rank image imports safely buffer and encode each readable file without row-level errors' =>
-        str_contains($rankImages, 'Binary.Buffer([Content])') &&
+        str_contains($rankImages, 'Binary.Buffer(File.Contents(FilePath))') &&
         str_contains($rankImages, 'try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null') &&
-        str_contains($rankImages, 'ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null)'),
+        str_contains($rankImages, 'ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null)') &&
+        str_contains($rankImages, 'FilePath = [Folder Path] & [Name]'),
     'rank image formats exactly match the Web photo endpoint' =>
         str_contains($rankImages, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
         !str_contains($rankImages, '".bmp"'),
