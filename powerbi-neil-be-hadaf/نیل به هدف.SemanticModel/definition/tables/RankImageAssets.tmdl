@@ -15,13 +15,44 @@ table RankImageAssets
                 EmptyFiles = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Root = Text.TrimEnd(TargetPicturesFolder, {Character.FromNumber(92), "/"}),
                 SourceFiles = try Folder.Contents(Root) otherwise EmptyFiles,
-                PngFiles = Table.SelectRows(SourceFiles, each [Extension] <> null and Text.Lower([Extension]) = ".png" and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 and Record.FieldOrDefault([Attributes], "Size", 0) <= 20971520 otherwise false)),
-                WithRankNumber = Table.AddColumn(PngFiles, "RankNumber", each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null, Int64.Type),
-                ValidRanks = Table.SelectRows(WithRankNumber, each [RankNumber] <> null and [RankNumber] > 0 and [Name] = Text.From([RankNumber], "en-US") & ".png"),
-                WithImageDataUri = Table.AddColumn(ValidRanks, "ImageDataUri", each "data:image/png;base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
-                Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri"}),
-                Ordered = Table.Sort(Selected, {{"RankNumber", Order.Ascending}}),
-                Buffered = Table.Buffer(Ordered),
+                AllowedExtensions = {".jpg", ".jpeg", ".png", ".gif", ".webp"},
+                SupportedFiles = Table.SelectRows(
+                    SourceFiles,
+                    each [Extension] <> null
+                        and List.Contains(AllowedExtensions, Text.Lower([Extension]))
+                        and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 otherwise false)
+                ),
+                WithRankNumber = Table.AddColumn(
+                    SupportedFiles,
+                    "RankNumber",
+                    each try Int64.From(Number.FromText(Text.BeforeDelimiter([Name], "."), "en-US")) otherwise null,
+                    Int64.Type
+                ),
+                ValidRanks = Table.SelectRows(
+                    WithRankNumber,
+                    each [RankNumber] <> null
+                        and [RankNumber] > 0
+                        and [RankNumber] <= 9999
+                        and [Name] = Text.From([RankNumber], "en-US") & [Extension]
+                ),
+                Ordered = Table.Sort(ValidRanks, {{"RankNumber", Order.Ascending}, {"Name", Order.Ascending}}),
+                WithMimeType = Table.AddColumn(
+                    Ordered,
+                    "MimeType",
+                    each if Text.Lower([Extension]) = ".jpg" or Text.Lower([Extension]) = ".jpeg" then "image/jpeg"
+                        else if Text.Lower([Extension]) = ".png" then "image/png"
+                        else if Text.Lower([Extension]) = ".gif" then "image/gif"
+                        else "image/webp",
+                    type text
+                ),
+                WithImageDataUri = Table.AddColumn(
+                    WithMimeType,
+                    "ImageDataUri",
+                    each "data:" & [MimeType] & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64),
+                    type text
+                ),
+                Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri", "Name"}),
+                Buffered = Table.Buffer(Selected),
                 Grouped = Table.Group(Buffered, {"RankNumber"}, {{"SelectedImage", each Table.FirstN(_, 1){0}, type record}}),
                 UniqueRanks = Table.ExpandRecordColumn(Grouped, "SelectedImage", {"ImageDataUri"}, {"ImageDataUri"})
             in
