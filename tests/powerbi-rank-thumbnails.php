@@ -27,7 +27,7 @@ $checks = [
         str_contains($metrics, 'SafeRankImageDataUri') &&
         str_contains($metrics, "1 + COUNTROWS(FILTER(SalesByPerson, [__Sales] > CurrentSale)))") &&
         str_contains($metrics, "measure 'موقعیت پرسنل برای چیدمان'") &&
-        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & [Extension]'),
+        str_contains($rankImages, 'Text.StartsWith([Name], Text.From([RankNumber], "en-US") & ".")'),
     'employee photos load the exact original Web file using the SQLite photo_path mapping' =>
         str_contains($employeePhotos, 'StaffPhotosFolder') &&
         str_contains($employeePhotos, 'File.Contents(Root & Character.FromNumber(92)') &&
@@ -39,7 +39,7 @@ $checks = [
         str_contains($rankImages, 'Folder.Contents(Root)') &&
         str_contains($rankImages, 'List.Contains(AllowedExtensions, Text.Lower([Extension]))') &&
         str_contains($rankImages, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
-        str_contains($rankImages, 'Text.From([RankNumber], "en-US") & [Extension]') &&
+        str_contains($rankImages, 'Text.StartsWith([Name], Text.From([RankNumber], "en-US") & ".")') &&
         str_contains($rankImages, 'image/jpeg') &&
         str_contains($rankImages, 'image/gif') &&
         str_contains($rankImages, 'image/webp') &&

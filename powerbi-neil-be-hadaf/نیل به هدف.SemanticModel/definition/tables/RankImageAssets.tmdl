@@ -12,16 +12,14 @@ table RankImageAssets
         mode: import
         source =
             let
-                EmptyFiles = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 Root = Text.TrimEnd(TargetPicturesFolder, {Character.FromNumber(92), "/"}),
-                SourceFiles = try Folder.Contents(Root) otherwise EmptyFiles,
-                // Keep exactly the formats served by public/photo.php in the Web version.
+                SourceFiles = Folder.Contents(Root),
+                // Match public/photo.php: rank.* with a supported image extension.
                 AllowedExtensions = {".jpg", ".jpeg", ".png", ".gif", ".webp"},
                 SupportedFiles = Table.SelectRows(
                     SourceFiles,
                     each [Extension] <> null
                         and List.Contains(AllowedExtensions, Text.Lower([Extension]))
-                        and (try Record.FieldOrDefault([Attributes], "Directory", false) <> true otherwise false)
                 ),
                 WithRankNumber = Table.AddColumn(
                     SupportedFiles,
@@ -34,7 +32,7 @@ table RankImageAssets
                     each [RankNumber] <> null
                         and [RankNumber] > 0
                         and [RankNumber] <= 9999
-                        and [Name] = Text.From([RankNumber], "en-US") & [Extension]
+                        and Text.StartsWith([Name], Text.From([RankNumber], "en-US") & ".")
                 ),
                 Ordered = Table.Sort(ValidRanks, {{"RankNumber", Order.Ascending}, {"Name", Order.Ascending}}),
                 WithImageDataUri = Table.AddColumn(
@@ -42,7 +40,8 @@ table RankImageAssets
                     "ImageDataUri",
                     each
                         let
-                            FileContent = try Binary.Buffer([Content]) otherwise null,
+                            FilePath = [Folder Path] & [Name],
+                            FileContent = try Binary.Buffer(File.Contents(FilePath)) otherwise null,
                             Encoded = if FileContent = null then null
                                 else try Binary.ToText(FileContent, BinaryEncoding.Base64) otherwise null,
                             Extension = Text.Lower([Extension]),
@@ -57,7 +56,11 @@ table RankImageAssets
                 ReadableImages = Table.SelectRows(WithImageDataUri, each [ImageDataUri] <> null),
                 Selected = Table.SelectColumns(ReadableImages, {"RankNumber", "ImageDataUri", "Name"}),
                 Buffered = Table.Buffer(Selected),
-                Grouped = Table.Group(Buffered, {"RankNumber"}, {{"SelectedImage", each Table.FirstN(Table.Sort(_, {{"Name", Order.Ascending}}, Comparer.Ordinal), 1){0}, type record}}),
+                Grouped = Table.Group(
+                    Buffered,
+                    {"RankNumber"},
+                    {{"SelectedImage", each Table.FirstN(Table.Sort(_, {{"Name", Order.Ascending}}), 1){0}, type record}}
+                ),
                 UniqueRanks = Table.ExpandRecordColumn(Grouped, "SelectedImage", {"ImageDataUri"}, {"ImageDataUri"})
             in
                 UniqueRanks
