@@ -86,5 +86,5 @@ table شاخص‌ها
         formatString: "General"
         displayFolder: داشبورد
 
-    measure 'عنوان عملکرد' = VAR SelectedSellerId = SELECTEDVALUE(StaffAssignments[Seller_ID]) VAR SelectedSellerName = SELECTEDVALUE(StaffAssignments[Seller_Name]) RETURN IF(NOT ISBLANK(SelectedSellerId), "عملکرد فروش " & COALESCE(SelectedSellerName, "پرسنل"), "عملکرد کل فروش")
+    measure 'عنوان عملکرد' = VAR SelectedSellerId = SELECTEDVALUE(StaffAssignments[Seller_ID]) VAR SelectedSellerName = SELECTEDVALUE(StaffAssignments[Seller_Name]) RETURN IF(ISFILTERED(StaffAssignments[Seller_ID]) && NOT ISBLANK(SelectedSellerId), "عملکرد فروش " & COALESCE(SelectedSellerName, "پرسنل"), "عملکرد کل فروش")
         displayFolder: داشبورد
