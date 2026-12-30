@@ -1,74 +1,32 @@
 <?php
 declare(strict_types=1);
 
-if (!extension_loaded('gd')) {
-    fwrite(STDERR, "GD extension is required for rank thumbnail tests.\n");
-    exit(1);
-}
-
 $root = dirname(__DIR__);
-$directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bi-rank-test-' . bin2hex(random_bytes(6));
-$source = $directory . DIRECTORY_SEPARATOR . '1.png';
-$nonNumeric = $directory . DIRECTORY_SEPARATOR . 'badge.png';
-$target = $directory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . '1.jpg';
-$process = null;
+$rankModel = file_get_contents($root . '/powerbi-neil-be-hadaf/نیل به هدف.SemanticModel/definition/tables/RankImages.tmdl');
+$rankTool = file_get_contents($root . '/tools/generate-powerbi-rank-thumbnails.php');
 
-try {
-    if (!mkdir($directory, 0770, true)) {
-        throw new RuntimeException('Cannot create temporary rank-image directory.');
-    }
+$checks = [
+    'rank images are read directly from the configured TargetPicturesFolder' =>
+        str_contains($rankModel, 'Folder.Files(TargetPicturesFolder)'),
+    'rank image names are mapped from their numeric filename stem' =>
+        str_contains($rankModel, 'Text.BeforeDelimiter([Name], ".")'),
+    'rank image MIME type is preserved when creating the data URI' =>
+        str_contains($rankModel, 'data:" & [MimeType] & ";base64,'),
+    'rank images do not require a generated powerbi directory' =>
+        !str_contains($rankModel, 'ThumbnailFolder') &&
+        !str_contains($rankModel, 'TargetPicturesFolder') === false &&
+        !str_contains($rankModel, 'TargetPicturesFolder & Character.FromNumber(92) & "powerbi"'),
+    'legacy rank thumbnail tool cannot create files or directories' =>
+        !str_contains($rankTool, 'create_powerbi_photo_thumbnail(') &&
+        !str_contains($rankTool, 'mkdir(') &&
+        !str_contains($rankTool, 'powerbi'),
+];
 
-    $image = imagecreatetruecolor(320, 320);
-    if (!$image instanceof GdImage) {
-        throw new RuntimeException('Cannot create the rank test image.');
+foreach ($checks as $label => $passed) {
+    if (!$passed) {
+        fwrite(STDERR, "FAILED: {$label}\n");
+        exit(1);
     }
-    $gold = imagecolorallocate($image, 232, 190, 75);
-    imagefill($image, 0, 0, $gold);
-    if (!imagepng($image, $source) || !imagepng($image, $nonNumeric)) {
-        throw new RuntimeException('Cannot write rank test images.');
-    }
-    imagedestroy($image);
-
-    $command = [PHP_BINARY, $root . '/tools/generate-powerbi-rank-thumbnails.php', $directory];
-    $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-    $process = proc_open($command, $descriptors, $pipes);
-    if (!is_resource($process)) {
-        throw new RuntimeException('Cannot start the rank thumbnail utility.');
-    }
-    fclose($pipes[0]);
-    $stdout = stream_get_contents($pipes[1]);
-    $stderr = stream_get_contents($pipes[2]);
-    fclose($pipes[1]);
-    fclose($pipes[2]);
-    $exitCode = proc_close($process);
-    $process = null;
-
-    if ($exitCode !== 0) {
-        throw new RuntimeException('Rank thumbnail utility failed: ' . trim((string) $stderr . ' ' . (string) $stdout));
-    }
-    $info = getimagesize($target);
-    $bytes = filesize($target);
-    if (!is_array($info) || ($info['mime'] ?? null) !== 'image/jpeg') {
-        throw new RuntimeException('Rank thumbnail output is not JPEG.');
-    }
-    if ((int) $info[0] > 64 || (int) $info[1] > 64 || !is_int($bytes) || $bytes <= 0 || $bytes > 2400) {
-        throw new RuntimeException('Rank thumbnail dimensions or size exceed the Power BI limits.');
-    }
-    if (is_file($directory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . 'badge.jpg')) {
-        throw new RuntimeException('A non-numeric image filename must not be treated as a rank.');
-    }
-
-    echo "Power BI rank thumbnail tests passed: JPEG dimensions {$info[0]}x{$info[1]}, {$bytes} bytes.\n";
-} finally {
-    if (is_resource($process)) {
-        proc_terminate($process);
-        proc_close($process);
-    }
-    foreach (glob($directory . DIRECTORY_SEPARATOR . 'powerbi' . DIRECTORY_SEPARATOR . '*') ?: [] as $file) {
-        if (is_file($file)) @unlink($file);
-    }
-    @rmdir($directory . DIRECTORY_SEPARATOR . 'powerbi');
-    @unlink($source);
-    @unlink($nonNumeric);
-    @rmdir($directory);
 }
+
+echo "Power BI direct rank-image source tests passed: " . count($checks) . " checks.\n";
