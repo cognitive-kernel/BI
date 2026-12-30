@@ -16,19 +16,45 @@ table EmployeePhotos
         mode: import
         source =
             let
-                EmptyFiles = #table({"Content", "Name", "Extension", "Attributes"}, {}),
                 PhotoMappingsSource = Odbc.Query(SQLiteConnectionString, "SELECT seller_id AS Seller_ID, photo_path AS PhotoPath FROM staff_photos WHERE photo_path IS NOT NULL AND TRIM(photo_path) <> ''"),
-                PhotoMappingsTyped = Table.TransformColumnTypes(PhotoMappingsSource, {{"Seller_ID", Int64.Type}, {"PhotoPath", type text}}),
-                WithFileName = Table.AddColumn(PhotoMappingsTyped, "FileName", each List.Last(Text.Split(Text.Replace(Text.From([PhotoPath]), Character.FromNumber(92), "/"), "/")), type text),
-                ValidMappings = Table.SelectRows(WithFileName, each [Seller_ID] <> null and [Seller_ID] > 0 and [FileName] <> null and Text.StartsWith([FileName], Text.From([Seller_ID], "en-US") & ".")),
-                WithThumbnailName = Table.AddColumn(ValidMappings, "ThumbnailName", each Text.From([Seller_ID], "en-US") & ".jpg", type text),
+                PhotoMappingsTyped = Table.TransformColumnTypes(PhotoMappingsSource, {{ "Seller_ID", Int64.Type }, { "PhotoPath", type text }}),
+                WithNormalizedPath = Table.AddColumn(PhotoMappingsTyped, "NormalizedPath", each Text.Replace(Text.Trim([PhotoPath]), Character.FromNumber(92), "/"), type text),
+                WithRelativePath = Table.AddColumn(WithNormalizedPath, "RelativePath", each if Text.StartsWith([NormalizedPath], "storage/staff-photos/") then Text.Range([NormalizedPath], Text.Length("storage/staff-photos/")) else [NormalizedPath], type text),
+                WithFileName = Table.AddColumn(WithRelativePath, "FileName", each List.Last(Text.Split([RelativePath], "/")), type text),
+                WithExtension = Table.AddColumn(WithFileName, "Extension", each "." & Text.Lower(List.Last(Text.Split([FileName], "."))), type text),
+                AllowedExtensions = {".jpg", ".jpeg", ".png", ".webp"},
+                ValidMappings = Table.SelectRows(
+                    WithExtension,
+                    each [Seller_ID] <> null
+                        and [Seller_ID] > 0
+                        and [FileName] = Text.From([Seller_ID], "en-US") & [Extension]
+                        and List.Contains(AllowedExtensions, [Extension])
+                        and not Text.StartsWith([RelativePath], "/")
+                        and not Text.Contains([RelativePath], ":")
+                        and not List.Contains(Text.Split([RelativePath], "/"), "..")
+                ),
                 Root = Text.TrimEnd(StaffPhotosFolder, {Character.FromNumber(92), "/"}),
-                ThumbnailFolder = Root & Character.FromNumber(92) & "powerbi",
-                ThumbnailFiles = try Folder.Contents(ThumbnailFolder) otherwise EmptyFiles,
-                SupportedThumbnails = Table.SelectRows(ThumbnailFiles, each [Extension] <> null and Text.Lower([Extension]) = ".jpg" and (try Record.FieldOrDefault([Attributes], "Size", 0) > 0 and Record.FieldOrDefault([Attributes], "Size", 0) <= 2400 otherwise false)),
-                JoinedThumbnails = Table.NestedJoin(WithThumbnailName, {"ThumbnailName"}, SupportedThumbnails, {"Name"}, "Thumbnail", JoinKind.Inner),
-                ExpandedThumbnails = Table.ExpandTableColumn(JoinedThumbnails, "Thumbnail", {"Content"}, {"Content"}),
-                WithPhotoUrl = Table.AddColumn(ExpandedThumbnails, "PhotoUrl", each "data:image/jpeg;base64," & Binary.ToText([Content], BinaryEncoding.Base64), type text),
+                WithContent = Table.AddColumn(
+                    ValidMappings,
+                    "Content",
+                    each try File.Contents(Root & Character.FromNumber(92) & Text.Replace([RelativePath], "/", Character.FromNumber(92))) otherwise null,
+                    type binary
+                ),
+                ReadablePhotos = Table.SelectRows(WithContent, each [Content] <> null),
+                WithMimeType = Table.AddColumn(
+                    ReadablePhotos,
+                    "MimeType",
+                    each if [Extension] = ".jpg" or [Extension] = ".jpeg" then "image/jpeg"
+                        else if [Extension] = ".png" then "image/png"
+                        else "image/webp",
+                    type text
+                ),
+                WithPhotoUrl = Table.AddColumn(
+                    WithMimeType,
+                    "PhotoUrl",
+                    each "data:" & [MimeType] & ";base64," & Binary.ToText([Content], BinaryEncoding.Base64),
+                    type text
+                ),
                 Selected = Table.SelectColumns(WithPhotoUrl, {"Seller_ID", "PhotoPath", "PhotoUrl"}),
                 Ordered = Table.Sort(Selected, {{"Seller_ID", Order.Ascending}, {"PhotoPath", Order.Ascending}}),
                 Buffered = Table.Buffer(Ordered),
