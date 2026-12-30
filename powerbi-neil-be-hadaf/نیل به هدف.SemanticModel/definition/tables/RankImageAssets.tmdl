@@ -53,7 +53,7 @@ table RankImageAssets
                 ),
                 Selected = Table.SelectColumns(WithImageDataUri, {"RankNumber", "ImageDataUri", "Name"}),
                 Buffered = Table.Buffer(Selected),
-                Grouped = Table.Group(Buffered, {"RankNumber"}, {{"SelectedImage", each Table.FirstN(_, 1){0}, type record}}),
+                Grouped = Table.Group(Buffered, {"RankNumber"}, {{"SelectedImage", each Table.FirstN(Table.Sort(_, {{"Name", Order.Ascending}}, Comparer.Ordinal), 1){0}, type record}}),
                 UniqueRanks = Table.ExpandRecordColumn(Grouped, "SelectedImage", {"ImageDataUri"}, {"ImageDataUri"})
             in
                 UniqueRanks
