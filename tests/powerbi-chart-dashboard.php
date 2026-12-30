@@ -49,10 +49,12 @@ $etlTmdl = file_get_contents($modelRoot . '/tables/ETL_Last_Update.tmdl') ?: '';
 $metricsTmdl = file_get_contents($modelRoot . '/tables/شاخص‌ها.tmdl') ?: '';
 $staffTmdl = file_get_contents($modelRoot . '/tables/StaffAssignments.tmdl') ?: '';
 $rankTmdl = file_get_contents($modelRoot . '/tables/RankImageAssets.tmdl') ?: '';
+$factTmdl = file_get_contents($modelRoot . '/tables/Fact_Invoice.tmdl') ?: '';
 $employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmdl') ?: '';
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
+$checks['invoice facts use DirectQuery with the same Web date join'] = str_contains($factTmdl, 'mode: directQuery') && str_contains($factTmdl, 'Value.NativeQuery') && str_contains($factTmdl, 'INNER JOIN sale.Dim_Date AS d ON d.MiladiDateKey = f.Gr_Date');
 $checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Ascending');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
     str_contains($etlTmdl, 'DateTime.ToText') && str_contains($etlTmdl, 'fa-IR') && str_contains($etlTmdl, 'yyyy/MM/dd HH:mm');
@@ -106,9 +108,10 @@ $checks['semantic model registers the actual imported employee and rank image ta
     str_contains($modelTmdl, 'ref table RankImageAssets');
 $checks['employee and rank images are imported from Web-supported Share files without HTTP tokens'] =
     str_contains($employeePhotosTmdl, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
-    str_contains($employeePhotosTmdl, 'Folder.Contents(ThumbnailFolder)') &&
-    str_contains($employeePhotosTmdl, 'Table.NestedJoin(WithThumbnailName') &&
+    str_contains($employeePhotosTmdl, 'File.Contents(Root & Character.FromNumber(92)') &&
+    str_contains($employeePhotosTmdl, '{".jpg", ".jpeg", ".png", ".webp"}') &&
     str_contains($employeePhotosTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
+    !str_contains($employeePhotosTmdl, 'ThumbnailFolder') &&
     str_contains($rankTmdl, 'Folder.Contents(Root)') &&
     str_contains($rankTmdl, 'Text.Lower([Extension])') &&
     str_contains($rankTmdl, '{".jpg", ".jpeg", ".png", ".gif", ".webp"}') &&
