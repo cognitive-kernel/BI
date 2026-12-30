@@ -53,6 +53,7 @@ $employeePhotosTmdl = file_get_contents($modelRoot . '/tables/EmployeePhotos.tmd
 $modelTmdl = file_get_contents($modelRoot . '/model.tmdl') ?: '';
 
 $checks['ETL timestamp uses the same DWH source as Web'] = str_contains($etlTmdl, 'Last_ETL_Date');
+$checks['ETL timestamp selects the newest source record, not the oldest'] = str_contains($etlTmdl, '"Last_Date", Order.Descending');
 $checks['ETL timestamp is converted using the Persian calendar locale'] =
     str_contains($etlTmdl, 'DateTime.ToText') && str_contains($etlTmdl, 'fa-IR') && str_contains($etlTmdl, 'yyyy/MM/dd HH:mm');
 $checks['semantic model exposes timestamp and personnel-card SVG measures'] =
@@ -68,7 +69,9 @@ $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] > LeftCount") &&
     str_contains($metricsTmdl, "measure 'رتبه فروش' = [موقعیت پرسنل برای چیدمان]") &&
     str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
-    str_contains($staffTmdl, 'column DisplaySide =');
+    str_contains($staffTmdl, 'column DisplaySide =') &&
+    str_contains($staffTmdl, 'Table.Group(BufferedOrder, {"ReportKey", "Seller_ID"}') &&
+    str_contains($staffTmdl, 'Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"}');
 $checks['employee SVG cards preserve Web blue/teal accents and embed the exact imported images'] =
     str_contains($metricsTmdl, 'ProgressTextColor') &&
     str_contains($metricsTmdl, 'ProgressStartColor') &&
@@ -99,11 +102,14 @@ $checks['semantic model registers the actual imported employee and rank image ta
     str_contains($modelTmdl, 'ref table EmployeePhotos') &&
     str_contains($modelTmdl, 'ref table RankImageAssets');
 $checks['employee and rank images are imported from numeric Share files without HTTP tokens'] =
-    str_contains($employeePhotosTmdl, 'Folder.Contents(Root)') &&
+    str_contains($employeePhotosTmdl, 'FROM staff_photos WHERE photo_path IS NOT NULL') &&
+    str_contains($employeePhotosTmdl, 'Folder.Contents(ThumbnailFolder)') &&
+    str_contains($employeePhotosTmdl, 'Table.NestedJoin(WithThumbnailName') &&
     str_contains($employeePhotosTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
-    str_contains($employeePhotosTmdl, 'Seller_ID') &&
     str_contains($rankTmdl, 'Folder.Contents(Root)') &&
-    str_contains($rankTmdl, 'RankNumber') &&
+    str_contains($rankTmdl, 'Text.Lower([Extension]) = ".png"') &&
+    str_contains($rankTmdl, 'Text.From([RankNumber], "en-US") & ".png"') &&
+    !str_contains($rankTmdl, 'ThumbnailFolder') &&
     str_contains($rankTmdl, 'Binary.ToText([Content], BinaryEncoding.Base64)') &&
     !str_contains($staffTmdl, 'PowerBIImageToken') &&
     !str_contains($staffTmdl, 'ImageUrlBase');
@@ -137,7 +143,18 @@ $checks['Web radial page background and brand logo are registered assets'] =
 
 foreach ($pages as $pageName => $page) {
     $pageJson = $readJson("pages/{$pageName}/page.json");
+    $reportFilters = $pageJson['filterConfig']['filters'] ?? [];
+    $hasLockedReportKeyFilter = false;
+    foreach ($reportFilters as $reportFilter) {
+        if (($reportFilter['name'] ?? '') === 'ReportKeyFilter' &&
+            ($reportFilter['field']['Column']['Property'] ?? '') === 'ReportKey' &&
+            str_contains(json_encode($reportFilter, JSON_UNESCAPED_UNICODE), $page['reportKey']) &&
+            ($reportFilter['isLockedInViewMode'] ?? false) === true) {
+            $hasLockedReportKeyFilter = true;
+        }
+    }
     $checks["{$pageName} page keeps its report filter and Web-width layout"] =
+        $hasLockedReportKeyFilter &&
         (int) ($pageJson['width'] ?? 0) === 1600 &&
         (int) ($pageJson['height'] ?? 0) === 1600 &&
         ($pageJson['displayOption'] ?? null) === 'FitToWidth' &&
@@ -173,7 +190,7 @@ foreach ($pages as $pageName => $page) {
 
     $centerReset = $readJson("pages/{$pageName}/visuals/37000000000000000002/visual.json");
     $checks["{$pageName} panel reset stays below the panel and does not cover central data visuals"] =
-        (int) ($centerReset['position']['z'] ?? 999) === 0 &&
+        (int) ($centerReset['position']['z'] ?? 999) === 20 &&
         (int) ($centerReset['position']['width'] ?? 0) === 480 &&
         (int) ($centerReset['position']['height'] ?? 0) === 700;
     $pageReset = $readJson("pages/{$pageName}/visuals/37000000000000000001/visual.json");

@@ -10,7 +10,7 @@ table ETL_Last_Update
                 Source = Sql.Database(DWHHost, DWHDatabase),
                 Data = Source{[Schema="dbo", Item="Last_ETL_Date"]}[Data],
                 WithDate = Table.SelectRows(Data, each [Last_Date] <> null),
-                Latest = Table.FirstN(Table.Sort(WithDate, {{"Last_Date", Order.Ascending}}), 1),
+                Latest = Table.FirstN(Table.Sort(WithDate, {{"Last_Date", Order.Descending}}), 1),
                 Typed = Table.TransformColumnTypes(Latest, {{"Last_Date", type datetime}}),
                 WithPersianDate = Table.AddColumn(Typed, "LastUpdatedText", each if [Last_Date] = null then null else DateTime.ToText([Last_Date], [Format="yyyy/MM/dd HH:mm", Culture="fa-IR"]), type text),
                 Digits = {{"0","۰"},{"1","۱"},{"2","۲"},{"3","۳"},{"4","۴"},{"5","۵"},{"6","۶"},{"7","۷"},{"8","۸"},{"9","۹"}},
