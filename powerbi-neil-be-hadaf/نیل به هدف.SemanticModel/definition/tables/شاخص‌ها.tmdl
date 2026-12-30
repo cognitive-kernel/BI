@@ -68,11 +68,6 @@ table شاخص‌ها
     measure 'روز محاسبه‌شده' = VAR M = [ماه گزارش] VAR Days = IF(M <= 6, 31, IF(M <= 11, 30, 29)) VAR D = [روز آخر فروش] RETURN IF(D > 0, FORMAT(D, "0", "fa-IR") & " از " & FORMAT(Days, "0", "fa-IR"), "بدون فروش")
         displayFolder: داشبورد
 
-        formatString: "General"
-        displayFolder: داشبورد
-        formatString: "General"
-        displayFolder: داشبورد
-
     measure 'تصویر پرسنل' = VAR SellerId = SELECTEDVALUE(StaffAssignments[Seller_ID]) VAR ImageBase = SELECTEDVALUE(StaffAssignments[ImageUrlBase]) VAR RankNo = COALESCE([رتبه فروش], 0) RETURN IF(NOT ISBLANK(SellerId) && NOT ISBLANK(ImageBase), ImageBase & "&type=avatar&seller_id=" & FORMAT(SellerId, "0", "en-US") & "&rank=" & FORMAT(RankNo, "0", "en-US"), BLANK())
         dataCategory: ImageUrl
     measure 'رتبه فروش متن' = "رتبه " & FORMAT([رتبه فروش], "0", "fa-IR")
