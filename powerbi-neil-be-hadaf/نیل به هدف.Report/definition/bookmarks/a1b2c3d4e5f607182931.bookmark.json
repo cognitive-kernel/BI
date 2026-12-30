@@ -5,7 +5,8 @@
   "options": {
     "targetVisualNames": [
       "30000000000000000008",
-      "34000000000000000002"
+      "34000000000000000002",
+      "34000000000000000003"
     ],
     "suppressData": false,
     "suppressDisplay": true,
@@ -22,6 +23,9 @@
             "singleVisual": {}
           },
           "34000000000000000002": {
+            "singleVisual": {}
+          },
+          "34000000000000000003": {
             "singleVisual": {}
           }
         }

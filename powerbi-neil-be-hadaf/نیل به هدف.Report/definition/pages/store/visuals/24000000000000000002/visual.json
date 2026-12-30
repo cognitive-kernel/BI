@@ -23,6 +23,20 @@
                       "Entity": "شاخص‌ها"
                     }
                   },
+                  "Property": "موقعیت پرسنل برای چیدمان"
+                }
+              },
+              "queryRef": "شاخص‌ها.موقعیت پرسنل برای چیدمان",
+              "nativeQueryRef": "موقعیت پرسنل برای چیدمان"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "شاخص‌ها"
+                    }
+                  },
                   "Property": "رتبه فروش"
                 }
               },
@@ -70,7 +84,7 @@
                     "Entity": "شاخص‌ها"
                   }
                 },
-                "Property": "رتبه فروش"
+                "Property": "موقعیت پرسنل برای چیدمان"
               }
             },
             "direction": "Ascending"
@@ -108,6 +122,20 @@
         }
       ],
       "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "شاخص‌ها.موقعیت پرسنل برای چیدمان"
+          }
+        },
         {
           "properties": {
             "value": {

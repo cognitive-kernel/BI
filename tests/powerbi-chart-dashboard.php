@@ -27,7 +27,7 @@ $expectedKpis = [
     '20000000000000000001' => ['هدف کل میلیون', 810, 570, 205, 62],
     '20000000000000000002' => ['فروش خالص میلیون', 590, 570, 205, 62],
     '20000000000000000003' => ['مانده تا هدف میلیون', 735, 665, 190, 60],
-    '20000000000000000004' => ['درصد تحقق روزانه', 810, 785, 205, 44],
+    '20000000000000000004' => ['متن تحقق روزانه', 810, 785, 205, 44],
     '20000000000000000005' => ['روز محاسبه‌شده', 590, 785, 205, 44],
 ];
 $checks = [];
@@ -63,8 +63,8 @@ $checks['personnel card and profile image measures are categorized as images'] =
 $checks['dynamic staff split measures follow sales rank and report scope'] =
     str_contains($metricsTmdl, "measure 'نمایش ستون چپ'") &&
     str_contains($metricsTmdl, "measure 'نمایش ستون راست'") &&
-    str_contains($metricsTmdl, "[رتبه فروش] <= LeftCount") &&
-    str_contains($metricsTmdl, "[رتبه فروش] > LeftCount") &&
+    str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] <= LeftCount") &&
+    str_contains($metricsTmdl, "[موقعیت پرسنل برای چیدمان] > LeftCount") &&
     str_contains($metricsTmdl, "TREATAS({PersonId}, StaffAssignments[Seller_ID])") &&
     str_contains($staffTmdl, 'column DisplaySide =');
 $checks['employee SVG cards preserve Web blue/teal accents and use the authenticated image endpoint'] =
@@ -75,6 +75,7 @@ $checks['employee SVG cards preserve Web blue/teal accents and use the authentic
     str_contains($metricsTmdl, 'seller_id=') &&
     str_contains($metricsTmdl, '&rank=') &&
     str_contains($metricsTmdl, 'SafeImageUrl') &&
+    str_contains($metricsTmdl, 'VAR AvatarMarkup = IF(SafeImageUrl <> "", "<image href=') &&
     str_contains($metricsTmdl, 'M488 100L494 114L500 107L506 114L512 100Z');
 $checks['employee SVG cards retain the original 526x180 composition and embedded endpoint image'] =
     str_contains($metricsTmdl, "width='526' height='180'") &&
@@ -91,23 +92,21 @@ $checks['employee SVG cards retain the original 526x180 composition and embedded
     str_contains($metricsTmdl, 'SUBSTITUTE(ImageUrl, "&", "&amp;")');
 $checks['semantic model registers all image and ETL helper tables'] =
     str_contains($modelTmdl, 'ref table ETL_Last_Update') &&
-    str_contains($modelTmdl, 'ref table RankImages');
+    !str_contains($modelTmdl, 'ref table EmployeePhotos') &&
+    !str_contains($modelTmdl, 'ref table RankImageAssets') &&
+    !str_contains($modelTmdl, 'ref table RankImages');
 $checks['employee photos are served from the authenticated Web image endpoint'] =
     str_contains($staffTmdl, 'ImageUrlBase') &&
     str_contains($staffTmdl, 'PowerBIImageBaseUrl') &&
     str_contains($staffTmdl, 'PowerBIImageToken') &&
     str_contains($staffTmdl, 'FROM report_staff AS rs') &&
     !str_contains($staffTmdl, 'file:///');
-$checks['rank badges are indexed from direct files in the exact TargetPicturesFolder'] =
-    str_contains($rankTmdl, 'Folder.Contents(TargetPicturesFolder)') &&
-    str_contains($rankTmdl, 'Text.BeforeDelimiter([Name], ".")') &&
-    str_contains($rankTmdl, 'List.Contains({".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}') &&
-    str_contains($rankTmdl, 'Result = Table.Distinct(Table.SelectColumns(ValidRanks, {"RankNumber"}))') &&
-    !str_contains($rankTmdl, 'ImageDataUri') &&
-    !str_contains($rankTmdl, 'ThumbnailFolder') &&
-    !str_contains($rankTmdl, 'powerbi') &&
-    !str_contains($rankTmdl, 'Folder.Files') &&
-    !str_contains($rankTmdl, 'file:///');
+$imageEndpoint = file_get_contents($root . '/public/powerbi-image.php') ?: '';
+$checks['rank badges use the same Web endpoint and numeric rank filenames'] =
+    str_contains($metricsTmdl, 'SafeImageUrl') &&
+    str_contains($imageEndpoint, "glob(\$realRankRoot . DIRECTORY_SEPARATOR . \$rank . '.*')") &&
+    str_contains($imageEndpoint, "envv('TARGET_PICTURES'") &&
+    str_contains($imageEndpoint, 'imagecopyresampled($badge');
 
 $registeredSvgFiles = glob($reportProjectRoot . '/StaticResources/RegisteredResources/*.svg') ?: [];
 $checks['registered SVG assets preserve their namespace without exposing a raw W3 URL'] = count($registeredSvgFiles) > 0;
@@ -158,8 +157,15 @@ foreach ($pages as $pageName => $page) {
         (($logo['visual']['objects']['general'][0]['properties']['imageUrl']['expr']['ResourcePackageItem']['ItemName'] ?? null) === 'brand-logo.svg');
 
     $centerReset = $readJson("pages/{$pageName}/visuals/37000000000000000002/visual.json");
-    $checks["{$pageName} transparent center reset remains behind KPI and gauge visuals"] =
-        (int) ($centerReset['position']['z'] ?? 999) === 10;
+    $checks["{$pageName} transparent center reset covers the entire panel without hiding its visuals"] =
+        (int) ($centerReset['position']['z'] ?? 0) === 40 &&
+        (int) ($centerReset['position']['width'] ?? 0) === 480 &&
+        (int) ($centerReset['position']['height'] ?? 0) === 700;
+    $pageReset = $readJson("pages/{$pageName}/visuals/37000000000000000001/visual.json");
+    $checks["{$pageName} transparent page reset catches blank canvas clicks behind data visuals"] =
+        (int) ($pageReset['position']['z'] ?? 999) === 2 &&
+        (int) ($pageReset['position']['width'] ?? 0) === 1600 &&
+        (int) ($pageReset['position']['height'] ?? 0) === 1600;
     $visibleReset = $readJson("pages/{$pageName}/visuals/38000000000000000001/visual.json");
     $checks["{$pageName} visible reset-all-employees button is available"] =
         ($visibleReset['visual']['visualType'] ?? null) === 'actionButton' &&
@@ -238,11 +244,13 @@ foreach ($pages as $pageName => $page) {
         $columnName = null;
         $cardMeasure = null;
         $rankMeasure = null;
+        $layoutMeasure = null;
         foreach ($projections as $projection) {
             $columnName ??= $projection['field']['Column']['Property'] ?? null;
             $property = $measureNameFromProjection($projection);
             if ($property === 'کارت پرسنل SVG') $cardMeasure = $property;
             if ($property === 'رتبه فروش') $rankMeasure = $property;
+            if ($property === 'موقعیت پرسنل برای چیدمان') $layoutMeasure = $property;
         }
         $imageHeight = $table['visual']['objects']['grid'][0]['properties']['imageHeight']['expr']['Literal']['Value'] ?? null;
         $imageWidth = $table['visual']['objects']['grid'][0]['properties']['imageWidth']['expr']['Literal']['Value'] ?? null;
@@ -252,6 +260,7 @@ foreach ($pages as $pageName => $page) {
         }
         $hiddenKeyWidth = $widths['StaffAssignments.Seller_ID'] ?? null;
         $rankColumnWidth = $widths['شاخص‌ها.رتبه فروش'] ?? null;
+        $layoutColumnWidth = $widths['شاخص‌ها.موقعیت پرسنل برای چیدمان'] ?? null;
         $cardColumnWidth = $widths['شاخص‌ها.کارت پرسنل SVG'] ?? null;
         $checks["{$pageName} {$side} employee list uses rounded SVG profile cards"] =
             ($table['visual']['visualType'] ?? null) === 'tableEx' &&
@@ -259,10 +268,11 @@ foreach ($pages as $pageName => $page) {
             (int) ($table['position']['y'] ?? -1) === 180 &&
             (int) ($table['position']['height'] ?? 0) === 1120 &&
             $columnName === 'Seller_ID' &&
-            $cardMeasure === 'کارت پرسنل SVG' && $rankMeasure === 'رتبه فروش' &&
+            $cardMeasure === 'کارت پرسنل SVG' && $rankMeasure === 'رتبه فروش' && $layoutMeasure === 'موقعیت پرسنل برای چیدمان' &&
             ($table['visual']['query']['sortDefinition']['sort'][0]['direction'] ?? null) === 'Ascending' &&
             $imageHeight === '180D' && $imageWidth === '526D' &&
-            $hiddenKeyWidth === '1D' && $rankColumnWidth === '1D' && $cardColumnWidth === '526D' &&
+            $hiddenKeyWidth === '1D' && $rankColumnWidth === '1D' && $layoutColumnWidth === '1D' && $cardColumnWidth === '526D' &&
+            (($table['visual']['query']['sortDefinition']['sort'][0]['field']['Measure']['Property'] ?? null) === 'موقعیت پرسنل برای چیدمان') &&
             str_contains($filterJson, $side === 'Left' ? 'نمایش ستون چپ' : 'نمایش ستون راست') &&
             str_contains($filterJson, '1D') &&
             str_contains(json_encode($table['visual']['visualContainerObjects'] ?? [], JSON_UNESCAPED_UNICODE), "'None'") &&

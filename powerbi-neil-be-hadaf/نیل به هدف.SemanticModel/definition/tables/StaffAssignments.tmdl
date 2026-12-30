@@ -43,6 +43,6 @@ table StaffAssignments
                 ExpandedAssignments = Table.ExpandRecordColumn(Deduplicated, "Assignment", {"Seller_Name", "SortOrder", "Active"}, {"Seller_Name", "SortOrder", "Active"}),
                 UniqueAssignments = Table.Distinct(ExpandedAssignments, {"ReportKey", "Seller_ID"}),
                 OrderedAssignments = Table.Sort(UniqueAssignments, {{"ReportKey", Order.Ascending}, {"SortOrder", Order.Ascending}, {"Seller_ID", Order.Ascending}}),
-                WithImageUrlBase = Table.AddColumn(OrderedAssignments, "ImageUrlBase", each Text.TrimEnd(PowerBIImageBaseUrl, "/") & "?token=" & Uri.EscapeDataString(PowerBIImageToken), type text)
+                WithImageUrlBase = Table.AddColumn(OrderedAssignments, "ImageUrlBase", each if Text.Trim(PowerBIImageToken) = "" then "" else Text.TrimEnd(PowerBIImageBaseUrl, "/") & "?token=" & Uri.EscapeDataString(PowerBIImageToken), type text)
             in
                 WithImageUrlBase

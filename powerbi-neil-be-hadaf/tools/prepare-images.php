@@ -282,7 +282,7 @@ $staffSources = findNumericImages($staffRoot, ['jpg', 'jpeg', 'png', 'webp'], '�
 $rankSources = findNumericImages($rankRoot, ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'], 'تصاویر رتبه');
 
 $staffFailures = prepareSet($staffRoot, $staffSources, 'پرسنل', 64, true);
-$rankFailures = prepareSet($rankRoot, $rankSources, 'رتبه', 40, true);
+$rankFailures = prepareSet($rankRoot, $rankSources, 'رتبه', 40, false);
 
 if ($staffFailures || $rankFailures) {
     exit(1);
